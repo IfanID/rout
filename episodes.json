@@ -1,0 +1,115 @@
+{
+  "dibuat": "2026-12-01T08:29:18.744811830Z",
+  "episode": [
+    {
+      "pemutar": "https://player.abyssplayer.com/kRbn6QFZC",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 888,
+      "tanggal": "2026-12-01",
+      "nomor": 1
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/btcjjDwL7",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 727,
+      "tanggal": "2026-12-01",
+      "nomor": 2
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/s2oXems_a",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 692,
+      "tanggal": "2026-12-01",
+      "nomor": 3
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/GX660FuzW",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 731,
+      "tanggal": "2026-12-01",
+      "nomor": 4
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/O8GSGRQUj",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 716,
+      "tanggal": "2026-12-01",
+      "nomor": 5
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/-KYn1AwWv",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 795,
+      "tanggal": "2026-12-01",
+      "nomor": 6
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/W0ogCZd2T",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 714,
+      "tanggal": "2026-12-01",
+      "nomor": 7
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/nk1OaevyF",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 761,
+      "tanggal": "2026-12-01",
+      "nomor": 8
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/TkzsKP1lkG",
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 776,
+      "tanggal": "2026-12-01",
+      "nomor": 9
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/mYblYwhtB",
+      "resolusi": [
+        "mHD",
+        "HD"
+      ],
+      "adaSubtitle": false,
+      "ukuranMb": 756,
+      "tanggal": "2026-12-01",
+      "nomor": 10
+    }
+  ]
+}
