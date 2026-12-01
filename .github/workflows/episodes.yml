@@ -1,0 +1,80 @@
+name: Terbitkan episode
+
+# Membangun episodes.json dari akun abyss lalu menerbitkannya ke gh-pages.
+# Kunci abyss hanya ada sebagai Actions Secret, jadi tidak pernah masuk repo
+# maupun APK yang disebar.
+
+on:
+  schedule:
+    # Selasa 00.00 WIB (UTC+7) = Senin 17.00 UTC. Jam GitHub selalu UTC, dan
+    # jadwalnya bisa tertunda saat antrean padat.
+    - cron: "0 17 * * 1"
+  # Tombol jalan manual dari tab Actions, dipakai saat baru menambah episode
+  # dan tidak mau menunggu Selasa.
+  workflow_dispatch:
+
+# Token bawaan cukup untuk mendorong berkas terbitan ke cabang gh-pages.
+permissions:
+  contents: write
+
+# Satu penerbitan saja pada satu waktu. Yang sedang jalan diselesaikan, bukan
+# dibatalkan, supaya berkas terbitan tidak pernah tertinggal separuh.
+concurrency:
+  group: terbit-episode
+  cancel-in-progress: false
+
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Alatnya Kotlin/JVM, jadi tidak perlu Android SDK sama sekali.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Susun episodes.json
+        env:
+          ABYSS_API_KEY: ${{ secrets.ABYSS_API_KEY }}
+        # Tugas run berjalan di direktori modul, jadi tujuannya ditulis absolut
+        # supaya hasilnya mendarat di akar ruang kerja. configure-on-demand
+        # mencegah modul Android ikut dikonfigurasi sehingga runner tidak perlu
+        # SDK; configuration cache dimatikan karena tidak cocok dengannya.
+        run: >-
+          ./gradlew :penerbit:run
+          --args="${{ github.workspace }}/terbit/episodes.json"
+          --configure-on-demand --no-configuration-cache
+
+      # Tanpa langkah ini, tiap sepuluh menit muncul komit walau daftar
+      # episodenya tidak berubah: 144 komit sehari dan jatah penerbitan Pages
+      # ikut terkuras. Yang dibandingkan hanya daftar episodenya, bukan waktu
+      # terbit yang selalu berubah.
+      - name: Bandingkan dengan yang sudah terbit
+        id: banding
+        run: |
+          set -euo pipefail
+          berubah=true
+          if git fetch --depth=1 origin gh-pages 2>/dev/null \
+             && git show FETCH_HEAD:episodes.json > /tmp/lama.json 2>/dev/null; then
+            if python3 -c 'import json,sys
+          lama = json.load(open("/tmp/lama.json"))["episode"]
+          baru = json.load(open("terbit/episodes.json"))["episode"]
+          sys.exit(0 if lama == baru else 1)'; then
+              echo "Daftar episode tidak berubah, penerbitan dilewati."
+              berubah=false
+            fi
+          fi
+          echo "berubah=$berubah" >> "$GITHUB_OUTPUT"
+
+      - name: Terbitkan ke gh-pages
+        if: steps.banding.outputs.berubah == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./terbit
+          publish_branch: gh-pages

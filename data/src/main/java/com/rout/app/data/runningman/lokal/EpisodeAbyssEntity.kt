@@ -8,20 +8,15 @@ import java.time.LocalDate
 /**
  * Satu episode abyss yang sudah bisa diputar.
  *
- * Tabelnya menyimpan hasil unduhan supaya halaman episode bisa langsung tampil
- * dari HP, dan unduhan ulangnya berjalan di belakang.
+ * Tabelnya menyimpan hasil unduhan berkas terbitan supaya halaman episode bisa
+ * langsung tampil dari HP, dan unduhan ulangnya berjalan di belakang.
  *
- * [idFolder] ikut disimpan karena daftar folder dari abyss dipakai untuk tahu
- * folder mana yang belum ada di sini: penyegaran berikutnya hanya membuka folder
- * itu, bukan seluruh arsip.
- *
- * [adaSubtitle] diingat supaya lencana SUB tidak perlu menunggu pemeriksaan
+ * [adaSubtitle] diingat supaya lencana SUB bisa tampil dari HP, tanpa menunggu
  * jaringan setiap kali halaman episode dibuka.
  */
 @Entity(tableName = "episode_abyss")
 data class EpisodeAbyssEntity(
     @PrimaryKey val nomor: Int,
-    val idFolder: String,
     val tanggal: LocalDate,
     val ukuranMb: Int,
     val resolusi: List<String>,
@@ -38,9 +33,8 @@ internal fun EpisodeAbyssEntity.keModel(): Episode = Episode(
     adaSubtitle = adaSubtitle,
 )
 
-internal fun Episode.keEntity(idFolder: String): EpisodeAbyssEntity = EpisodeAbyssEntity(
+internal fun Episode.keEntity(): EpisodeAbyssEntity = EpisodeAbyssEntity(
     nomor = nomor,
-    idFolder = idFolder,
     tanggal = tanggal,
     ukuranMb = ukuranMb,
     resolusi = resolusi,

@@ -1,20 +1,17 @@
 package com.rout.app.data.runningman.abyss
 
 import com.rout.app.data.runningman.model.Episode
-import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
 /** Satu folder episode di abyss: nomornya dan id foldernya. */
-internal data class FolderEpisode(val nomor: Int, val id: String)
+data class FolderEpisode(val nomor: Int, val id: String)
 
 /** Hasil membuka satu folder episode. */
-internal sealed interface IsiFolder {
+sealed interface IsiFolder {
 
     /** Ada berkas yang siap diputar. */
     data class Siap(val episode: Episode) : IsiFolder
@@ -54,7 +51,7 @@ internal sealed interface IsiFolder {
  * Seluruh fungsi di berkas ini menghalangi (blocking) karena memakai
  * `HttpURLConnection`. Pemanggilnya wajib sudah berada di `Dispatchers.IO`.
  */
-internal object SumberAbyss {
+object SumberAbyss {
 
     private const val ENDPOINT = "https://api.abyss.to"
 
@@ -66,8 +63,6 @@ internal object SumberAbyss {
 
     /** Batas item per halaman. Seratus adalah batas abyss. */
     private const val PER_HALAMAN = 100
-
-    private const val BATAS_TUNGGU_MS = 12_000
 
     private val PolaNomor = Regex("episode\\s*(\\d+)", RegexOption.IGNORE_CASE)
     private val PolaSekat = Regex("\\s+")
@@ -183,7 +178,7 @@ internal object SumberAbyss {
                 nomor = folder.nomor,
                 tanggal = keTanggal(diubahTerpilih),
                 ukuranMb = (berkas.optLong("size", 0L) / 1_000_000L).toInt(),
-                resolusi = keResolusi(berkas.optJSONArray("resolutions")),
+                resolusi = resolusiDari(berkas.optJSONArray("resolutions")),
                 pemutar = "$PEMUTAR/$idBerkas",
                 adaSubtitle = adaSubtitle(kunci, idBerkas) == true,
             ),
@@ -217,22 +212,6 @@ internal object SumberAbyss {
     private fun normalisasi(nama: String): String =
         PolaSekat.replace(nama.trim().lowercase(), " ")
 
-    /**
-     * Mutu yang benar-benar ada, apa adanya. Sengaja tidak disaring ke daftar
-     * tetap: abyss pernah mengirim label di luar dokumentasinya, dan saringan
-     * seperti itu akan diam-diam membuang mutu yang sebenarnya bisa diputar.
-     */
-    private fun keResolusi(daftar: JSONArray?): List<String> {
-        if (daftar == null) return emptyList()
-
-        val hasil = mutableListOf<String>()
-        for (i in 0 until daftar.length()) {
-            val satu = daftar.optString(i)
-            if (satu.isNotBlank()) hasil += satu
-        }
-        return hasil
-    }
-
     /** Waktu unggah berbentuk ISO dari abyss, dijadikan tanggal setempat. */
     private fun keTanggal(iso: String): LocalDate {
         return try {
@@ -246,40 +225,11 @@ internal object SumberAbyss {
         val query = param.entries.joinToString("&") { (kunci, nilai) ->
             "$kunci=" + URLEncoder.encode(nilai, Charsets.UTF_8.name())
         }
-        val teks = ambilTeks("$ENDPOINT$jalur?$query") ?: return null
+        val teks = unduhTeks("$ENDPOINT$jalur?$query") ?: return null
 
         return try {
             JSONObject(teks)
         } catch (e: Exception) {
-            null
-        }
-    }
-
-    /**
-     * Satu permintaan GET.
-     *
-     * Sambungannya sengaja tidak diputus setelah berhasil dibaca. Puluhan folder
-     * dibuka bergiliran, dan membiarkan koneksinya masuk kolam berarti jabat
-     * tangan TLS-nya tidak diulang tiap permintaan. Yang gagal tetap diputus
-     * karena isinya memang tidak dibaca sampai habis.
-     */
-    private fun ambilTeks(alamat: String): String? {
-        return try {
-            val sambungan = URL(alamat).openConnection() as HttpURLConnection
-            sambungan.connectTimeout = BATAS_TUNGGU_MS
-            sambungan.readTimeout = BATAS_TUNGGU_MS
-            sambungan.requestMethod = "GET"
-            sambungan.setRequestProperty("Accept", "application/json")
-            sambungan.setRequestProperty("User-Agent", "Rout/0.0.1")
-            if (sambungan.responseCode != HttpURLConnection.HTTP_OK) {
-                sambungan.disconnect()
-                null
-            } else {
-                sambungan.inputStream.bufferedReader().use { it.readText() }
-            }
-        } catch (e: Exception) {
-            // Semua kegagalan jaringan diperlakukan sama: tidak ada jawaban yang
-            // bisa dipakai, dan pemanggilnya akan mencoba lagi nanti.
             null
         }
     }

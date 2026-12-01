@@ -7,7 +7,6 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.rout.app.data.runningman.lokal.AbyssMetaEntity
 import com.rout.app.data.runningman.lokal.EpisodeAbyssEntity
 import com.rout.app.data.runningman.lokal.JadwalEntity
 import com.rout.app.data.runningman.lokal.KlipEntity
@@ -21,23 +20,22 @@ const val NAMA_BASIS_DATA = "rout.db"
 
 /**
  * Basis data aplikasi. Isinya arsip klip, satu baris jadwal tayang terakhir,
- * dan daftar episode abyss beserta keadaan unduhannya.
+ * dan daftar episode abyss.
  *
  * Daftar episode abyss disimpan supaya halaman episode bisa tampil seketika dan
  * hanya disegarkan di belakang; mengandalkan tahanan memori saja berarti setiap
- * proses aplikasi yang baru menunggu puluhan permintaan jaringan.
+ * proses aplikasi yang baru menunggu unduhan jaringan.
  */
 @Database(
     entities = [
         KlipEntity::class,
         JadwalEntity::class,
         EpisodeAbyssEntity::class,
-        AbyssMetaEntity::class,
         LabelEpisodeEntity::class,
         LabelREntity::class,
         LabelTersediaEntity::class,
     ],
-    version = 6,
+    version = 7,
 )
 @TypeConverters(Konversi::class)
 abstract class RoutDatabase : RoomDatabase() {
@@ -152,6 +150,29 @@ private val MigrasiKeLabel = object : Migration(5, 6) {
 }
 
 /**
+ * Daftar episode tidak lagi diunduh dari abyss langsung oleh aplikasi, melainkan
+ * dari berkas terbitan yang isinya sudah lengkap. Kolom folder dan tabel keadaan
+ * unduhan kehilangan gunanya, jadi keduanya dibuang. Isi tabel episodenya cuma
+ * simpanan hasil unduhan; penyegaran berikutnya mengisinya ulang.
+ */
+private val MigrasiKeTerbitan = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `episode_abyss`")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `episode_abyss` (" +
+                "`nomor` INTEGER NOT NULL, " +
+                "`tanggal` INTEGER NOT NULL, " +
+                "`ukuranMb` INTEGER NOT NULL, " +
+                "`resolusi` TEXT NOT NULL, " +
+                "`pemutar` TEXT NOT NULL, " +
+                "`adaSubtitle` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`nomor`))",
+        )
+        db.execSQL("DROP TABLE IF EXISTS `abyss_meta`")
+    }
+}
+
+/**
  * Membuka basis data yang dipakai bersama seluruh repositori.
  *
  * Kalau tiap repositori membuat contohnya sendiri, berkas yang sama dibuka dua
@@ -187,5 +208,6 @@ private fun buatBasisData(konteks: Context): RoutDatabase =
             MigrasiKeEpisodeAbyss,
             MigrasiKeSubtitle,
             MigrasiKeLabel,
+            MigrasiKeTerbitan,
         )
         .build()

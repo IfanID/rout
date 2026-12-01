@@ -34,36 +34,17 @@ interface RunningManDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun simpanEpisodeAbyss(daftar: List<EpisodeAbyssEntity>)
 
-    /**
-     * Membuang episode yang foldernya tidak ada lagi di abyss. Dipanggil
-     * sesudah daftar folder yang lengkap didapat, bukan sebelumnya: daftar yang
-     * belum lengkap akan menghapus baris yang sebenarnya masih sah.
-     */
-    @Query("DELETE FROM episode_abyss WHERE idFolder NOT IN (:idFolder)")
-    suspend fun hapusEpisodeAbyssTanpa(idFolder: List<String>)
+    /** Membuang seluruh simpanan, dipakai saat berkas terbitan tidak berisi episode. */
+    @Query("DELETE FROM episode_abyss")
+    suspend fun hapusEpisodeAbyss()
 
     /**
-     * Id folder yang sudah punya baris. Dipakai penyegaran tambahan untuk tahu
-     * folder mana yang belum pernah dibuka.
+     * Membuang episode yang tidak ada lagi di berkas terbitan. Dipanggil
+     * sesudah baris baru disimpan, jadi yang tersisa hanya episode yang masih
+     * ada di sana.
      */
-    @Query("SELECT idFolder FROM episode_abyss")
-    suspend fun idFolderAbyss(): List<String>
-
-    @Query("SELECT * FROM abyss_meta WHERE id = 0")
-    suspend fun metaAbyss(): AbyssMetaEntity?
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun simpanMetaAbyss(meta: AbyssMetaEntity)
-
-    /** Episode yang lencana SUB-nya belum menyala, untuk diperiksa ulang. */
-    @Query("SELECT * FROM episode_abyss WHERE adaSubtitle = 0")
-    suspend fun episodeAbyssTanpaSubtitle(): List<EpisodeAbyssEntity>
-
-    @Query("UPDATE episode_abyss SET adaSubtitle = :adaSubtitle WHERE nomor = :nomor")
-    suspend fun tandaSubtitle(nomor: Int, adaSubtitle: Boolean)
-
-    @Query("UPDATE abyss_meta SET terakhirSubtitle = :waktu WHERE id = 0")
-    suspend fun perbaruiTerakhirSubtitle(waktu: Long)
+    @Query("DELETE FROM episode_abyss WHERE nomor NOT IN (:nomor)")
+    suspend fun hapusEpisodeAbyssTanpa(nomor: List<Int>)
 
     /** Semua label biasa yang menempel, satu baris per episode. */
     @Query("SELECT * FROM label_episode")

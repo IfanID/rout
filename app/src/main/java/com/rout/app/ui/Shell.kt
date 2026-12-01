@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.rout.app.BuildConfig
 import com.rout.app.R
 import com.rout.app.data.runningman.abyss.buatAbyssRepositori
 import com.rout.app.data.runningman.label.buatLabelRepositori
@@ -84,12 +83,10 @@ fun Shell(
     val konteks = LocalContext.current
     val repositoriRunningMan = remember(konteks) { buatRunningManRepositori(konteks) }
     val repositoriViu = remember { buatViuRepositori() }
-    // Kuncinya datang dari BuildConfig, jadi aplikasi tidak membawa berkas
-    // rahasianya sendiri. Daftarnya tetap baru dibaca saat halaman episode
+    // Daftarnya datang dari berkas terbitan di GitHub, jadi APK tidak membawa
+    // kunci abyss sama sekali. Daftarnya tetap baru dibaca saat halaman episode
     // dibuka, bukan saat aplikasi dibuka.
-    val repositoriAbyss = remember(konteks) {
-        buatAbyssRepositori(konteks, BuildConfig.ABYSS_API_KEY)
-    }
+    val repositoriAbyss = remember(konteks) { buatAbyssRepositori(konteks) }
     // Label episode milik pemakai: dibaca dan ditulis di HP, tidak menyentuh
     // jaringan.
     val repositoriLabel = remember(konteks) { buatLabelRepositori(konteks) }
