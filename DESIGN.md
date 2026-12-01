@@ -1,0 +1,562 @@
+# Arah Desain rout
+
+Status: **sebagian**. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+Dokumen ini sumber keputusan visual untuk rout. Palet dan tipografinya sudah
+tetap. Kerangka tetap (header dan navbar) sudah dibentuk; bagian Alur dan
+Status berkas menyusul saat layar fitur pertama dirancang. Layar `Placeholder`
+masih penanda bahwa kerangka jalan.
+
+## Identitas
+
+rout adalah alat pelacak Running Man, bukan aplikasi sosial, dan dibuka cepat
+dengan satu ibu jari. Kerangka tetapnya: header di atas, isi layar di tengah,
+navbar di bawah.
+
+Header menyusun merek (ikon crosshair cyan + kata "Rout"), judul layar, dan
+lonceng notifikasi berlatar `hull` dengan garis bawah 1 dp. Navbar punya lima
+slot tetap: Home, Cari, Running Man, Pengaturan, Profil, berlatar `ridge`
+dengan sudut atas rata. Slot Running Man memakai mark huruf "R", bukan ikon.
+
+Kerangka ini belum lengkap, tetapi beberapa bagian sudah hidup. Navbar punya
+penanda tetesan yang bergeser ke slot yang ditekan, dan lonceng header membuka
+panel aktivitas. Empat layar slot sudah ada: Beranda, Cari, Running Man, dan
+Pengaturan. Beranda masih kerangka. Pengingat tayang Running Man sudah berjalan
+di tingkat aplikasi, dan tombolnya duduk di kartu tayang berikutnya di beranda
+Running Man. Slot Profil, serta halaman aktivitas yang dituju kaki panel, masih
+rangka sementara.
+
+## Palet
+
+Cyan adalah satu-satunya aksen, dan nilainya diambil dari wordmark ikon
+peluncur `#00FFFF` supaya ikon dan UI memakai warna yang sama. Dynamic color
+tidak dipakai supaya warna Rout tidak berubah mengikuti wallpaper.
+
+| Nama | Hex | Peran |
+|---|---|---|
+| laut dalam | `#0A1220` | latar utama mode gelap |
+| foam | `#F4F7FB` | teks utama mode gelap, latar mode terang |
+| muted | `#8FA0B5` | teks sekunder |
+| cyan | `#00FFFF` | aksen mode gelap: tetesan navbar, ikon crosshair, titik lonceng |
+| cyan gelap | `#006B7B` | aksen mode terang, cyan digelapkan |
+| teks aksen | `#062B33` | teks dan ikon yang duduk di atas aksen cyan |
+| hull | `#14233A` | permukaan kartu dan header |
+| ridge | `#22344F` | navbar, badan panel lonceng, garis pemisah |
+| ridge terang | `#304564` | border panel dan garis yang berdiri di atas `ridge` |
+| pit | `#0D1524` | kolom input dan bidang sisip |
+| coral | `#FF7A6E` | error, satu-satunya warna hangat |
+
+Pemetaan ke peran Material 3 ada di
+`app/src/main/java/com/rout/app/ui/theme/Theme.kt`.
+
+## Tipografi
+
+Huruf sistem (`FontFamily.Default`) tanpa berkas font tambahan. Monospace
+hanya untuk angka yang perlu disejajarkan; sejauh ini belum ada.
+
+## Bentuk dan Jarak
+
+Radius: 8 dp (kecil), 12 dp (chip dan kontrol), 16 dp (tombol), 20 dp (kartu),
+28 dp (permukaan besar). Jarak memakai skala 4/8/12/16/24/32 dp. Target sentuh
+minimal 48 dp.
+
+Header dan navbar memakai angka berikut: header tinggi 32,6 dp (3 dp
+vertikal, tinggi baris 25,6 sp, zona tepi 56 dp, ikon 18 dp, titik notifikasi
+8 dp), navbar tinggi 72 dp TERMASUK garis atas 1 dp dengan ikon 24 dp dan
+kotak mark 24 dp.
+
+Sudut atas varian navbar yang menempel sengaja dibiarkan rata, bukan
+melengkung 12 dp. Lengkungan itu hanya terbaca di sudut kiri (tetesan cyan
+ada di situ), sedangkan sudut kanan hampir tidak terlihat karena latar navbar
+dan latar halaman hanya berbeda 1,26:1, jadi navbar tampak melengkung
+sebelah. Varian mengambang tetap bersudut 12 dp di keempat sisi karena
+keempat sudutnya terlihat sama.
+
+Posisi slot navbar dibagi rata: lima kotak 24 dp, ruang tepi dan ruang antar
+item sama besar, lalu tetesan 94 x 56 dp dianker di tepi atas dan membesar
+1,1 kali di slot aktif. Di lebar 768 dp ke atas navbar berhenti menempel tepi
+layar dan menjadi kotak mengambang selebar 440 dp, 24 dp di atas dasar,
+bersudut 12 dp di keempat sisi dan bergaris penuh. Ruang gesture bar
+ditambahkan di kedua bentuk lewat `navigationBarsPadding()`.
+
+Tiga penyimpangan sadar di navbar. Dua di antaranya demi R-32 dan R-39 yang
+tidak bisa ditawar: penanda tekan Material tetap dipakai supaya tiap slot
+punya state tekan, dan saat difokus keyboard ikonnya diterangkan dari `muted`
+ke `foam` sebagai penanda fokus. Kalau kesederhanaan lebih penting, dua baris
+itu yang dicabut lebih dulu. Yang ketiga, sudut atas varian menempel dibuat
+rata, seperti dijelaskan di atas.
+
+Padding samping header dan jarak antar kolom memakai satu nilai: 16 dp di
+layar yang lebarnya 480 dp ke bawah dan 24 dp di atasnya. Isi header dibatasi
+1152 dp lalu dipusatkan, jadi di layar lebar merek dan lonceng tetap duduk di
+dalam kolom isi, tidak menempel ke dinding layar seperti kalau batas itu
+tidak ada.
+
+Kotak merek dan kotak lonceng sama-sama 56 dp, jadi header simetris dan kotak
+judul terpusat oleh konstruksi, bukan oleh perkiraan lebar huruf "Rout". Kotak
+lonceng tingginya 24 dp dan ikonnya rata kanan, jadi penanda tekan dan cincin
+fokusnya lonjong dan sejajar dengan merek di kiri. Kotak itu digeser 7 dp ke
+kanan supaya ikonnya berhenti tepat di tepi kolom isi. Area sentuh 48 dp
+didapat dari penegakan minimum target sentuh Compose, tanpa memperbesar kotak
+visualnya.
+
+Panel lonceng: lebar 320 dp (dibatasi lebar layar dikurangi 32 dp), tinggi
+maksimum 384 dp, dan sudut 12 dp. Jarak atas dan kanannya sama, 8 dp: 8 dp di
+bawah garis header dan 8 dp dari tepi kanan layar, jadi panelnya duduk tepat
+di bawah lonceng. Warnanya satu lapis lebih terang dari header (`ridge` di
+atas `hull`), sedangkan border dan pemisah barisnya memakai `ridge terang`
+supaya terlihat di atas `ridge`. Panel memakai bayang lembut 8 dp sebagai
+pemisah dari isi layar.
+
+## Layar
+
+Layar Cari dan Pengaturan memakai satu kerangka isi: kolom maksimum 1152 dp
+yang dipusatkan, jarak sisi 16 dp di lebar 480 dp ke bawah dan 24 dp di
+atasnya, jarak atas 24/32 dp, jarak bawah 48/64 dp, dan judul 30 sp bold
+dengan tinggi baris 37,5 sp serta letter-spacing −0,02 em. Kerangka ini sengaja
+tidak disatukan dalam kode: kedua layar harus tampak identik, tetapi satu layar
+tidak boleh ikut bergeser saat layar lain diubah.
+
+Halaman Pengaturan isinya dua kontrol. Di kanan judul ada pemilih bahasa:
+tombol sekunder bersudut 8 dp berisi ikon bahasa 16 dp, kode bahasa, dan chevron
+14 dp yang berputar saat menunya terbuka; area sentuhnya 48 dp walau kotak
+visualnya sekitar 32 dp. Area kode bahasanya 28 dp tetap dan rata tengah, jadi
+tombolnya tidak berubah bentuk saat kode berganti antara EN, ID, dan KO.
+Menunya tumbuh ke bawah, rata kanan dengan tombol, dan lebarnya mengikuti opsi
+terpanjang. Di bawah label "Slot tengah" ada pemilih isi slot: baris pemicu
+berisi mark 24 dp dan nama opsi, lalu panel yang naik dari dasar layar (bottom
+sheet) dengan tirai gelap 60%, sudut atas 12 dp, dan lebar maksimum 544 dp.
+Kepala panelnya bertuliskan "Pilih isi slot tengah" beserta tombol tutup, lalu
+grid dua kolom berisi empat kartu (mark 28 dp, nama 14 sp, keterangan dipangkas
+dua baris). Pilihan slot hanya tersimpan sebagai keadaan layar; navbar belum
+ikut berubah.
+
+### Pengingat tayang
+
+Rout mengingatkan saat episode Running Man tayang lewat satu alarm di jam
+tayangnya, bukan lewat kabar dari server. Jam tayangnya dihitung dari jadwal SBS
+yang sama dengan kartu beranda, lalu diubah ke waktu Korea `Asia/Seoul` supaya
+zona HP tidak ikut menggesernya.
+
+Pengingatnya dipasang dari lonceng di kanan baris tanggal dan waktu pada kartu
+"Tayang berikutnya" di beranda Running Man: satu tekanan memasang, tekanan
+berikutnya melepas.
+Loncengnya sengaja di kartu itu dan bukan di layar Pengaturan, karena di situlah
+tanggal tayangnya terlihat, jadi pengingatnya dipasang tepat untuk episode yang
+sedang dibaca. Tidak ada aset baru: loncengnya ikon yang sama dengan lonceng
+header. Keadaannya dibaca dari bentuknya, lonceng berisi berwarna aksen saat
+terpasang dan lonceng garis sewarna teks keterangan saat belum, dan perannya
+diminta `toggleable` supaya pembaca layar menyebut keadaan beserta tindakannya,
+bukan cuma tindakannya. Modul `:running-man` tidak mengenal alarm maupun
+simpanan app, jadi keadaan dan tindakannya masuk sebagai parameter dari `app`,
+dan jadwal yang dipasang ikut dari kartunya, bukan dibaca ulang di sana.
+
+Saat alarmnya berbunyi, penerimanya menampilkan kartu notifikasi lalu memasang
+alarm minggu depan dari waktu itu sendiri, tanpa membaca jaringan lagi, karena
+tayangannya mingguan dan Seoul tidak memakai daylight saving. Alarm tidak
+bertahan melewati HP yang dimatikan, jadi waktunya disimpan di berkas preferensi
+dan dipasang ulang oleh penerima siaran saat HP menyala lagi. Kalau HP-nya lama
+mati sampai waktunya lewat, tanggalnya dimajukan per minggu beserta nomor
+episodenya.
+
+Notifikasinya dikirim lewat satu kanal bernama "Pengingat tayang" dengan tingkat
+gangguan tinggi, supaya kartunya muncul sekilas di layar, bukan cuma mengendap di
+panel notifikasi. Kanal di sistem tidak bisa diubah lagi setelah dibuat, jadi
+kanalnya dinamai khusus pengingat tayang, bukan nama umum. Ikon kecilnya memakai
+crosshair yang sama dengan merek di header, jadi tidak ada aset baru. Menekan
+kartunya membuka aplikasi.
+
+Izinnya tiga, dan ketiganya berdiri di manifes `:app`. `POST_NOTIFICATIONS`
+diminta saat aplikasi dibuka, lalu sekali lagi saat pengingatnya baru dipasang;
+sejak episode baru Viu menyusul, ada dua notifikasi Rout, dan keduanya memakai
+izin yang sama.
+`RECEIVE_BOOT_COMPLETED` dipakai penerima siaran untuk memasang ulang pengingat
+setelah HP menyala. `SCHEDULE_EXACT_ALARM` yang paling merepotkan: di Android 13
+ke atas izin ini tidak diberikan otomatis dan tidak bisa diminta dari dalam
+aplikasi, jadi kalau pemakainya memasang pengingat tanpa izin itu, muncul pesan
+sebentar yang menyebutkan bahwa pengingatnya bisa telat dan izinnya ada di
+pengaturan "Alarm dan pengingat" milik Android. Tanpa izin itu alarmnya tetap
+berbunyi dengan `setAndAllowWhileIdle`, tetapi bisa telat sampai sekitar satu jam
+di perangkat yang sedang tidur.
+
+### Episode baru Viu
+
+Rout juga memberi tahu begitu episode baru Running Man muncul di Viu, dan bagian
+ini tidak perlu dinyalakan: kartunya menyusul sendiri. Sumber waktunya sama
+dengan pengingat tayang, yaitu jadwal tayang SBS, karena Viu mengunggah episode
+baru beberapa jam sampai sehari setelah tayang di Korea. Jendelanya dibuka 36 jam
+sejak jam tayang, dan di dalamnya daftar Viu diperiksa tiap 6 jam. Di luar
+jendela itu tidak ada pemeriksaan sama sekali, jadi jaringan dan baterai tidak
+terpakai sepanjang minggu hanya untuk menunggu satu episode. Setelah episodenya
+ketemu, atau setelah 36 jam lewat tanpa apa-apa, jendelanya ditutup dan menunggu
+tayang berikutnya.
+
+Yang menentukan "baru" adalah catatan nomor episode terbesar yang sudah diketahui
+di perangkat. Catatan itu ditulis dua pihak: pemeriksa latar belakang saat
+menemukan nomor yang lebih besar, dan halaman Episode by.viu setiap kali daftarnya
+dibuka. Pemeriksaan pertama sengaja hanya mencatat tanpa mengirim kartu, supaya
+episode yang sudah ada sebelum bagian ini pernah jalan (termasuk yang sudah
+ditonton pemakai) tidak disebut baru.
+
+Alarmnya sengaja alarm tidak-tepat. Ketepatan jamnya tidak penting di sini, dan
+dengan begitu izin `SCHEDULE_EXACT_ALARM` tidak dibutuhkan; titik periksa selalu
+jatuh pada kelipatan 6 jam dari jam tayang, bukan dari pemeriksaan terakhir,
+supaya membuka aplikasi berkali-kali tidak mempercepat pemeriksaannya. Penerima
+siarannya juga mendengar HP menyala dan memasang ulang jendelanya, karena
+alarmnya hilang saat HP dimatikan.
+
+Notifikasinya memakai kanal sendiri, "Episode baru Viu", dengan tingkat gangguan
+menengah. Terpisah dari kanal pengingat tayang supaya pemakai bisa mematikan
+salah satunya saja, dan menengah karena kartunya tidak perlu menyergap layar
+seperti pengingat tayang yang waktunya memang ditunggu. Ikon kecilnya crosshair
+yang sama dengan merek, jadi tidak ada aset baru. Menekan kartunya membuka
+halaman Episode by.viu langsung, bukan sekadar membuka aplikasi: kartunya sendiri
+yang menyebut halaman itu, jadi tekanan atasnya sampai ke sana. Sumber daftar dan
+model episodenya tidak disentuh sama sekali; pemeriksanya memakai jalur data Viu
+yang sudah ada.
+
+### Running Man
+
+Bagian Running Man berdiri sebagai modul Gradle sendiri (`:running-man`, paket
+`com.rout.app.runningman`) dan tidak mengimpor apa pun dari modul `app`. Modul
+memuat teks, drawable, dan kerangka halamannya sendiri karena hampir semua
+komponen `app` bertanda `internal`. Perpindahan antar halaman memakai keadaan
+rute di dalam modul plus tombol kembali sistem, jadi `app` hanya memanggil satu
+pintu masuk dan navigasinya tidak menyentuh slot navbar.
+
+Kerangka isi tiap halaman mengulang angka yang sama dengan layar lain (kolom
+maksimum 1152 dp, jarak sisi 16/24 dp, jarak atas 24/32 dp, jarak bawah 48/64 dp,
+judul 30 sp bold). Angkanya ditulis ulang di dalam modul, bukan disatukan dengan
+kerangka layar Cari dan Pengaturan, supaya perubahan di satu tempat tidak
+menggeser yang lain.
+
+Delapan halaman itu: beranda, info acara, daftar episode, halaman menonton,
+daftar klip, satu klip, daftar episode Viu, dan pemutar episode Viu. Halaman Viu
+dipisah dari daftar episode Running Man biasa karena sumbernya beda: jadwal dan
+arsip Running Man datang dari SBS, sedangkan daftar episode Viu datang dari Viu.
+Yang bisa diputar di dalam Rout cuma episode yang ada di Viu, jadi beranda
+menaruh dua pintasan episode berdampingan di bagian Daftar Episode: kartu
+"Sub Indo" ke daftar abyss dan kartu "Viu" ke daftar Viu. Keduanya berbobot
+sama, karena dua-duanya sumber setara dan bukan sumber utama dengan tambahan;
+kartu kiri membawa lencana SUB sebagai pembeda nyata, dan tinggi keduanya
+disamakan supaya kartu tanpa lencana tidak terlihat setengah jadi. Info acara
+tidak lagi sebaris dengan pintasan episode: kartunya sendiri, selebar penuh,
+tepat di bawah pil rekap episode, karena isinya soal acaranya dan bukan soal
+daftar tontonan. Daftar Viu dibaca hanya saat halamannya dibuka, bukan ikut
+dibaca saat beranda Running Man dibuka, supaya beranda tidak menunggu dua
+sumber jaringan sekaligus.
+
+Seluruh isi daftar episode dan klip Running Man masih data contoh. Tiga hal yang
+belum punya sumber nyata digantikan penanda jujur, bukan tiruan: foto anggota
+menjadi kotak bergaris berisi huruf pertama nama, thumbnail video menjadi kotak
+16:9 bergaris berisi ikon putar, dan pemutar klip menjadi kotak 16:9 berisi
+keterangan bahwa pemutar belum ada. Tombol buka halaman klip dan tombol cadangan
+di bagian live membuka tautan di aplikasi lain lewat `Intent.ACTION_VIEW`; kalau
+tidak ada aplikasi yang bisa membukanya, muncul pesan singkat. Karena Rout hanya
+punya satu aksen cyan, tanda status memakai aksen `primary` dengan latar 10% dan
+tidak ada warna sukses tersendiri. Jadwal tayang tidak lagi contoh: nomor dan
+tanggalnya diambil dari menu 다시보기 SBS, dengan lantai cadangan yang disimpan di
+basis data supaya kartunya tetap berisi angka saat jaringan gagal.
+
+Halaman Viu juga bukan contoh, dan tidak memakai pemberitahuan data contoh di
+kakinya. Daftarnya diambil dari API Viu yang sama seperti yang dipakai halaman
+Viu sendiri (tiga seri musim 2024 sampai 2026, seratus episode), dikelompokkan
+per tahun, dan episodenya diputar di dalam Rout lewat `WebView` yang membuka
+halaman episode di Viu. Kendali putar, mutu, dan suaranya tetap milik Viu, dan
+pendaftaran Viu di `WebView` itu ikut terbawa karena kukinya dipakai bersama.
+Daftarnya diunduh ulang setiap kali halaman dibuka supaya episode baru ikut
+terlihat, dan hasil terakhir ditahan di memori hanya sebagai cadangan saat
+jaringan gagal. Dua hal karena itu selalu ikut segar: pil jumlah episode dan
+satu baris jangkauan nomor (episode paling lama, tanda hubung, paling baru)
+tepat di bawahnya.
+
+Halaman daftar Viu memakai kerangka isi yang sama dengan halaman lain, lalu
+ditambah dua hal yang tidak ada di tempat lain. Pertama, judul tahun menempel
+di atas saat daftar digulir dan bisa diketuk untuk menutup atau membukanya;
+jumlah episode selalu ikut tertulis di sebelah tahun dan chevron menunjuk ke
+bawah saat terbuka dan ke kanan saat tertutup, jadi keadaannya tidak
+bergantung warna. Kedua, kotak cari dipaku di kaki halaman dan naik di atas
+papan ketik memakai tinggi keyboard yang sudah dikurangi tinggi area bawah
+layar, sama seperti panel pencarian di app. Kotak itu menyaring nomor, judul,
+dan tahun tanpa peduli besar-kecil huruf; saat ada kueri, daftarnya jadi datar
+tanpa judul tahun supaya hasilnya tidak tersembunyi di balik tahun yang
+tertutup, dan bagian judul yang cocok dicetak tebal beraksen. Satu baris status
+di atas kotak menyebut jumlah episode, jumlah hasil, atau jumlah yang sedang
+tampil di antara tahun yang tertutup. Baris episodenya sendiri tetap menulis
+"Episode N" ditambah tanggal dan durasinya, dengan sampul Viu di kiri; judul
+penuh dari Viu ikut tersimpan dan ikut dicari, tetapi tidak ditampilkan karena
+nomor sudah cukup di baris itu.
+
+Menonton episode Viu berjalan di dalam shell, jadi header dan navbar Rout tetap
+tampil selama videonya jalan, sama seperti halaman menonton abyss. Layar penuh
+dari halaman Viu tetap memutar layarnya mendatar, dan activity shell sudah
+menangani `configChanges`, jadi putaran itu tidak membangun ulang `WebView`-nya
+dan videonya tidak berhenti. Halaman Viu menolak
+`WebView` sebelum skrip fokus menyembunyikan bagian di luar pemutar, jadi ada
+layar sapaan (sampul, nomor episode, "Menyiapkan pemain…") yang menutup layar
+sampai penanda kesiapan dari skrip datang, dengan batas waktu sebagai jaring
+pengaman. Di bawah gambarnya ada panel yang bisa digulir: keterangan episode
+(nomor, tanggal, durasi, "Buka di Viu"), kartu episode yang sedang diputar,
+tombol episode sebelum dan sesudah, lalu daftar episode lain bersampul. Panel itu
+ditempel tepat di bawah gambar, bukan di dasar layar: titik atasnya diukur dari
+halaman (rasio bawah video dikali tinggi `WebView`), dan sisanya mengisi sampai
+kaki layar. Kalau sisanya terlalu sempit, misalnya saat layar mendatar tanpa
+layar penuh, panel disembunyikan dan yang tampak cuma videonya. Menekan episode
+lain pada panel menukar halaman di `WebView` yang sama, jadi tidak ada layar yang
+bertumpuk; daftar episode dibawa dari halaman Episode by.viu dan ditahan di
+keadaan rute, jadi pemutarnya tidak mengunduh ulang dari Viu. Gambarnya sendiri
+dibuat 16:9 selebar layar, dan posisinya tidak diatur
+Rout: halaman Viu sudah menaruh
+kotak pemutarnya lewat aturannya sendiri (`position:fixed` dengan jarak 56 px
+dari puncak dokumen), tepat seperti yang dipakai pemutar ViuSub. Yang ditambal
+cuma tingginya, sebab wadah pemutar di halaman itu terukur nol setelah pemutus
+rasionya dilepas saat pemain terpasang: rantai dari zona pemutar sampai ke
+`video` diberi lebar penuh, dan videonya diberi rasio 16:9, jadi wadahnya terisi
+dan lapisan pemain yang menempel padanya (bilah kontrol di dasarnya, badge mutu
+di tepi atasnya) jatuh tepat pada gambar. Satu hal wajib dijauhi di sini: satuan
+`vh`. Di `WebView` Rout, `100vh` halaman ini terukur nol, dan `max-height` nol
+mematikan gambarnya sementara suaranya tetap jalan. Karena itu tinggi zona
+diambil dari pasangan `top` dan `bottom`, `max-height` dibiarkan `none`, dan
+tinggi dijadikan jaring pengaman terakhir kalau wadahnya tetap nol. Karena
+pemutarnya berada di dalam shell, insets bilah sistem tidak lagi dipasang di
+layarnya: header dan navbar shell yang menanganinya, dan gambarnya duduk tepat
+di bawah header dengan latar hitam penuh di antaranya. Bingkai pemutarnya diklip
+ke batas isi sendiri, sama seperti wadah pemutar abyss, supaya WebView-nya tidak
+bisa menggambar menimpa header pada frame pertama saat episodenya dibuka. Tidak ada tombol kembali
+di layar menonton, supaya sudut kiri atas gambarnya bersih; keluarnya lewat
+tombol atau gesture kembali sistem, dan urutannya tetap berlapis: layar penuh
+ditutup lebih dulu, baru halamannya. Layar menontonnya tetap memakai skema
+gelapnya sendiri (`TemaPemutarViu`), sebab isinya berlatar hitam dan tema terang
+aplikasi tidak terbaca di sana; komponen bersama dipakai di bawah skema itu
+supaya kartu, tombol, dan labelnya tampil benar di atas hitam. Permintaan layar
+penuh dari halaman
+ditangani dengan menempelkan view videonya ke dekor jendela, satu lapis di atas
+seluruh isi layar, karena view itu tidak bisa ditaruh di dalam Compose.
+
+### Sampul dan lencana episode abyss
+
+Baris daftar episode abyss memakai sampul aslinya kalau abyss punya. Sampulnya
+diturunkan dari alamat pemutarnya: abyss memberi poster berkas video dengan id
+yang sama seperti videonya, di `img.freeimagecdn.net`, dan tanpa header `Referer`
+bermuatan ranah abyss (Cloudflare menolak dengan 403). Tidak ada kolom basis data
+baru untuk ini, id berkasnya cukup dibaca dari alamat pemutar yang sudah
+tersimpan. Abyss tidak membuat poster untuk sebagian berkas, jadi baris abyss
+yang posternya kosong atau gagal turun tidak jatuh ke kotak kosong: kotaknya
+berisi mark play bergaris aksen cyan dengan huruf R yang juga cyan, jadi
+marknya satu warna. Segitiganya sengaja tidak diisi penuh, sebab cyan di atas
+bidang abu cuma 2,1:1 di tema gelap dan 1,1:1 di tema terang; di dalam garis
+segitiga, R duduk di atas latar kotak, dan di situ cyan lolos 4,5:1 di kedua
+mode. Tidak ada gambar yang ditebak, marknya sama untuk semua
+episode seperti itu, dan tinggi barisnya tetap sama seperti kotak sebelumnya,
+jadi judul tidak bergeser. R-nya duduk di titik berat segitiga, bukan di tengah
+kotak, supaya terlihat seimbang di bentuk yang runcing ke kanan; mark ini mark
+Rout, beda dari lencana R "Awal Cerita" yang menempel di baris meta. Kotak
+pengganti di luar baris abyss, termasuk Viu, tetap kotak bernomor.
+Pemuat gambarnya satu berkas bersama dengan sampul Viu: `HttpURLConnection`
+dengan `LruCache`, tanpa pustaka pihak ketiga, yang berbeda cuma perujuknya.
+
+Nomor episodenya tidak cuma duduk di dalam kotak pengganti. Setiap baris abyss
+menaruh nomor itu sebagai pil monospace 10 sp tepat di atas judul, beraksen cyan
+seperti label, sebab tanpa itu baris yang sampulnya tampil jadi sulit dibedakan:
+judul dan tanggalnya sama semua. Karena nomornya sudah dibawa pil, kotak
+pengganti di baris abyss tidak lagi menulis nomornya sendiri. Baris Viu tidak
+ikut berubah: kotak penggantinya tetap bernomor, dan tidak ada pil di atas
+judulnya.
+
+Subtitle di abyss menempel ke id berkas videonya, bukan ke folder, jadi subtitle
+yang diunggah lewat menu Subtitle di dashboard muncul sendiri sebagai track di
+pemutar tanpa ubah kode pemutarnya. Baris episode yang berkasnya bersubtitle
+diberi lencana `SUB`: pil netral 10 sp di depan penanda mutu, bukan aksen, sebab
+ini metadata berkasnya dan bukan keadaan yang perlu diperhatikan. Statusnya
+disimpan di baris episode, diperiksa saat foldernya dibuka ulang, dan diperiksa
+ulang sekelompok untuk episode yang belum berlencana paling cepat sekali per jam.
+
+Satu pengerasan menyertainya: kalau ada berkas berakhiran video di folder
+episode, hanya berkas itu yang dihitung saat memilih episodenya. Sebelumnya
+berkas dengan waktu ubah terbaru selalu menang, dan `.srt` yang ikut diunggah ke
+folder episode bisa terpilih sebagai videonya.
+
+### Label episode
+
+Pemakai boleh menempelkan satu label pada tiap episode abyss, dan labelnya
+tersimpan permanen. Sebelumnya label hanya hidup selama halaman dibuka, jadi
+begitu layarnya ditinggalkan ia hilang; sekarang ia dibaca dan ditulis dari basis
+data yang sama dengan daftar episode. Labelnya terpisah dari kolom episode, di
+tabel sendiri (`label_episode` per nomor episode), sebab penyegaran abyss menulis
+ulang baris episode dengan `INSERT ... REPLACE`; label yang menempel di tabel itu
+akan terhapus tiap penyegaran. Daftar label yang bisa dipilih juga disimpan
+(`label_tersedia`), jadi label buatan pemakai tidak ikut hilang. Isi bawaannya
+`Favorit`, `Belum ditonton`, dan `Sudah ditonton`, ditulis sekali saat halaman
+pertama dibuka.
+
+Satu label istimewa berupa tanda huruf R, mark yang sama dengan garis tengah
+navbar. Namanya "Awal Cerita": tanda itu menandai episode Running Man yang pertama
+kali ditonton, titik mulai pemakai mengenal serinya. Hanya boleh ada satu di
+seluruh daftar, jadi tempatnya di tabel `label_r` yang kunci utamanya dipaku di
+satu baris. Di episode yang belum memakainya, opsinya tampil sebagai baris biasa
+yang diredupkan, dan nomor episode pemakainya tampil sebagai pil nomor penuh
+terang di kanan (sisanya yang redup), bukan kalimat "dipakai di episode 729":
+bentuknya harus sama dengan baris label
+lain supaya panelnya tidak memanjang, dan keterangan lengkapnya hanya dibunyikan
+TalkBack. Karena satu episode hanya memuat satu label biasa, susunan yang mungkin
+cuma satu dari tiga: satu label, satu label plus R, atau R saja.
+
+Di barisnya, nomor episode, tanda R, dan label duduk sejajar dalam satu baris
+kecil di atas judul. Nomornya berdiri sendiri sebagai identitas baris, sedangkan R
+dan label berkelompok setelahnya: jarak dari nomor ke kelompok itu 20 dp, dan di
+dalam kelompoknya 4 dp. Dengan begitu label jelas bukan bagian dari nomor episode.
+Tinggi baris meta ini dijaga tetap walau labelnya belum ada, sebab lencana label
+lebih tinggi daripada pil nomor; kalau tidak, judul episode bergeser turun begitu
+label dipasang.
+Tanpa label, tinggal pil nomornya seperti semula. Dial bagian ini tetap
+ENERGY 2 / RHYTHM 2 / MOTION 1: tidak ada gerak baru, dan tanda R memakai latar
+aksen penuh supaya beda dari label biasa yang latarnya aksen tipis.
+
+### Masuk Viu dan episode premium
+
+Sebagian episode Viu hanya bisa ditonton dengan akun, jadi halaman Episode
+by.viu punya penanda akun di kepala daftarnya. Masuk dan keluar berdiri di situ,
+bukan di layar Pengaturan, karena yang butuh sesi adalah episode premium di
+daftar itu juga. Tombolnya duduk di kanan judul halaman, sejajar dengannya,
+sedangkan kartunya tinggal menulis keadaan sesinya. Kredensial tidak pernah dibaca aplikasi: setelah masuk, JWT
+akunnya tinggal di cookie `token` milik `WebView`, dan penanda sesinya cuma
+`SharedPreferences` yang dipakai UI. Karena halaman masuk butuh tinggi penuh dan
+papan ketiknya tidak boleh berebut ruang dengan header dan navbar, layar itu
+berdiri sebagai activity sendiri di luar shell dengan tema gelap
+`Theme.Rout.Pemutar`. Berhasilnya masuk dinilai dari perubahan cookie antara
+saat layar dibuka dan saat ditutup; itu satu-satunya petunjuk yang bisa dibaca
+sisi Rout tanpa menyentuh sandi, jadi sifatnya perkiraan yang jujur.
+
+Status premium sebuah episode datang dari `user_level` di jawaban API Viu:
+nilainya 2 untuk episode berbayar, 0 untuk yang gratis. Baris episodenya
+menandai episode premium dengan label kecil "Premium", dan mengetuknya tanpa
+sesi memunculkan ajakan masuk; setelah masuknya berhasil, episode yang tertunda
+langsung dibuka. Daftar episodenya tetap tampil tanpa masuk, sebab yang butuh
+sesi hanya pemutaran episode premium.
+
+Permintaan iklan Viu ditolak di `WebView`, sebelum keluar. Tag iklannya datang
+dari Google Ad Manager dan alamatnya tertulis di konfigurasi halaman Viu sendiri
+(`pubads.g.doubleclick.net/gampad/ads`, akun `94348418`), jadi menolak host itu
+sudah cukup. Yang dibalas bukan galat, melainkan VAST kosong, yaitu jawaban
+"tidak ada iklan" yang sah, sehingga pemutar langsung lanjut ke konten. Ini
+penyaringan yang disengaja dan dicatat sebagai penyimpangan: lapisan iklan
+Bitmovin jatuh di luar cabang pemutar yang dipertahankan skrip fokus, jadi iklan
+yang muncul hanya suaranya tanpa gambarnya, dan iklan seperti itu lebih baik
+tidak diunduh sekaligus. Tidak ada tampilan atau kendali Rout yang berubah
+karenanya; yang berubah cuma isi sambungan keluar.
+
+Bilah persetujuan Viu dan lembar "Nonton di Aplikasi" tidak disaring dari DOM.
+Keduanya muncul karena halaman tidak menemukan cookie penandanya, lalu Viu
+sendiri menutupnya beberapa saat kemudian, dan itulah yang sempat terlihat
+sekejap di atas pemain. Cookie penanda itu, `cookie_consent_accept` untuk
+persetujuan dan `home_web_to_app_banner` untuk ajakan aplikasi, ditanam lewat
+`CookieManager` sebelum halaman dimuat, dengan nama, domain, dan nilai yang
+sama seperti yang ditulis halaman ketika tombolnya ditekan. Karena halaman
+membacanya saat komponen Viu pertama dirender, kedua lapisan itu tidak pernah
+terbentuk. Cara ini menutup penyebabnya tanpa menyentuh halaman sama sekali.
+
+Tayangan langsung dan halaman Viu adalah dua bagian yang benar-benar berjalan.
+Tayangan langsung diputar di dalam Rout memakai `WebView` berisi penyisipan
+resmi YouTube, jalan sendiri dan senyap sejak halaman beranda dibuka, dan
+kendali putar, mutu, serta suara tetap milik YouTube. Izin `INTERNET` dan `ACCESS_NETWORK_STATE` berdiri di
+manifes `:app`, sebab izin Android berlaku untuk seluruh aplikasi dan halaman
+lain menyusul memakainya.
+
+Lima keputusan teknis menyertainya, dan dua yang pertama terbukti menentukan
+lewat pengujian di HP. Pertama, identitas embedder-nya jujur: halaman pembungkus
+berpangkalan di ranah aplikasi sendiri (`https://rout.app/`), dan pangkalan itu
+menjadi perujuk bagi frame di dalamnya. Memakai `youtube.com` sebagai pangkalan
+berarti mengaku sebagai YouTube sendiri, dan YouTube menolaknya dengan galat 152
+("embedder.identity.denied"; namanya terbaca di `base.js` pemutar YouTube).
+Kedua, ukuran pemutar ditetapkan dalam piksel dan mode ringkasan `WebView`
+(`loadWithOverviewMode`) dimatikan. Dengan mode ringkasan menyala, `WebView`
+menentukan viewport tata letaknya dari tinggi isi halaman; halaman pembungkus ini
+isinya setinggi nol, jadi seluruh satuan persen dan `vh` di dalamnya ikut nol dan
+kotak pemutarnya tidak pernah tergambar walau isinya jalan. Ketiga, penanda
+`; wv` dan `Version/4.0` dibuang dari user agent `WebView`, sebab penanda itu tidak
+pernah ada di Chrome dan pemutar YouTube memutuskan berdasarkan lingkungan
+pemanggilnya; ini dikerjakan bersamaan dengan perubahan identitas, jadi
+perannya sendiri belum dipisahkan pengujiannya. Keempat, dokumen pembungkus itu
+memuat pemutarnya lewat IFrame API resmi YouTube, sebab API-nya melapor saat
+pemutarnya siap dan bisa memerintahkan putar saat itu juga; siaran senyap tidak
+selalu jalan sendiri di `WebView`. Kelima, pemutarnya dijeda saat aplikasi
+ditinggalkan supaya siarannya tidak berbunyi di latar.
+
+Di dalam kotak 16:9 hanya ada dua keadaan: keterangan memuat sampai gambar
+pertamanya tergambar, lalu kotak pemutarnya. Keadaan itu ditanyakan berkala tiap
+satu detik sampai tujuh detik, sebab pemutar yang dibungkus tidak melapor sendiri
+ke sisi aplikasi; begitu jawabannya jelas, keterangannya langsung dibuka. Pesan
+gagal sengaja tidak ditaruh menutupi pemutar, melainkan di bawah kotak, supaya
+pesan yang datang dari YouTube sendiri tetap terbaca; di situ juga ada tombol
+coba lagi. Tombol "Buka di YouTube" tetap ada sebagai jalan cadangan. Layar penuh
+milik YouTube belum ditangani, jadi tombolnya belum berbuat apa-apa.
+
+## Motion
+
+MOTION 1: hanya transisi Material untuk perubahan state nyata. Tidak ada
+animasi masuk per elemen, loop dekoratif, atau glow.
+
+Pengecualian: kerangka memuat (skeleton) berdenyut halus selagi data dibaca.
+Denyutnya menandakan proses masih berjalan, dan ia cuma muncul selama
+pemuatan, bukan sepanjang pemakaian. Bloknya memakai `surfaceContainerHigh`,
+alpha turun dari 1 ke 0,55 dalam 1,3 detik, dan berhenti bergerak bila animasi
+sistem dimatikan. Kerangka ini dipakai di beranda Running Man dan halaman
+daftar episode Viu.
+
+## Ikon
+
+Ikon peluncur memakai berkas dari pemilik produk: cincin putus-putus dan
+tulisan 라우트 `#00FFFF` di atas latar hitam. Lapisan latar adaptive icon
+disetel `#000000` agar pinggiran gambar tidak terbaca sebagai kotak, dan
+lapisan monokrom sengaja tidak dibuat karena latarnya opaque (versi monokrom
+hanya akan jadi bidang penuh tanpa bentuk).
+
+Kanvas 108 dp dipakai apa adanya: di berkas sumber cincinnya hanya 60% dari
+kanvas, jadi diameternya 64,5 dp dan masuk di lingkaran aman 72 dp tanpa
+terpotong mask launcher.
+
+Ikon header dan navbar mengikuti geometri set ikon lucide. Enam ikon
+(home, search, settings, person, notifications, arrow-forward) diambil dari
+`material-icons-core` varian outlined. Artifact itu bukan lagi bawaan
+`material3` 1.5.0, jadi ditambahkan eksplisit dan versinya tetap diatur
+compose-bom. Ikon crosshair tidak ada di set core, jadi digambar sebagai vector
+drawable `res/drawable/ic_crosshair.xml`: lingkaran r=10 plus empat garis
+pendek di jam 12/3/6/9, goresan 2. Ikon mark Pengaturan (star, bookmark,
+activity, languages) juga tidak ada di set core, jadi digambar sebagai vector
+drawable bergoresan 2 dengan geometri lucide. Mark huruf "R" dirender sebagai
+teks, bukan ikon, karena bentuknya huruf.
+
+## Splash
+
+Latar `#0A1220` tetap di kedua mode, dan itu keputusan kontras: wordmark
+`#00FFFF` punya 14,95:1 di atas latar gelap, tetapi di atas `#F4F7FB` tinggal
+sekitar 1,1:1. Wordmark dari berkas transparan diletakkan pada kanvas 288 dp
+dengan tinta di lingkaran 192 dp, sesuai ukuran resmi splash tanpa latar ikon.
+Sistem merender kanvas itu ke kotak 192 dp (160 dp dikali faktor 1,2 dari
+`starting_surface_icon_size`), jadi tintanya tampil sekitar 118 dp, sebanding
+dengan ikon adaptif di launcher. Isinya dipusatkan pada kanvas: di berkas
+sumber wordmark duduk 20 px di bawah titik tengah, lalu dinaikkan sebanyak itu.
+
+Tidak ada spinner atau teks tambahan di splash. Sesuai panduan Android,
+splash hanya ditutup setelah konten siap, jadi indikator terpisah justru
+mengaburkan kesan selesai.
+
+Penyimpangan dari panduan: dokumen Android meminta ikon splash berupa vector
+drawable. Berkas pemilik produk adalah bitmap, dan wordmark yang sudah jadi
+tidak masuk akal digambar ulang sebagai vector. Karena itu dipakai PNG per
+densitas (`ic_splash_logo`), dan fitur yang hilang cuma animasi keluar-masuk
+ikon, yang memang tidak diinginkan di dial MOTION 1.
+
+## Kontras
+
+Teks normal minimal 4.5:1, batas komponen minimal 3:1. Pasangan yang sudah
+dihitung: cyan di atas laut dalam 14.95:1, cyan di atas hull 12.58:1, cyan di
+atas ridge 10.02:1, teks aksen di atas cyan 11.95:1, cyan gelap di atas foam
+5.77:1, foam di atas laut dalam 17.45:1, muted 7.02:1, coral 7.37:1, cyan ikon
+di atas hitam 16.75:1, foam pesan panel di atas ridge 11.69:1, muted judul dan
+teks kosong panel di atas ridge 4.70:1, cyan kaki panel di atas ridge 10.02:1.
+
+Garis pemisah dan border (`ridge` di atas `hull` 1.26:1, `ridge terang` di
+atas `ridge` 1.29:1) memang di bawah 3:1 dan itu disengaja: ia hiasan, bukan
+satu-satunya penanda. Batas panel ditentukan oleh bayang 8 dp dan perbedaan
+lapisan terhadap isi layar di bawahnya.

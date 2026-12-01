@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Label peluncur versi debug. Versi rilis tetap "rout", jadi dua ikon yang
+         terpasang berdampingan bisa dibedakan. -->
+    <string name="app_name">rout dev</string>
+</resources>

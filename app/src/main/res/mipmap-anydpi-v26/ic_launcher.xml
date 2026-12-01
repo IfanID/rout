@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lapisan monokrom tidak dibuat: berkas ikon berlatar hitam opaque, jadi
+     versi monokrom hanya akan jadi bidang penuh tanpa bentuk. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ikon_latar" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

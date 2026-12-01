@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Layar masuk Viu berdiri sendiri di luar shell Rout: formulir Viu butuh tinggi
+  penuh, dan papan ketiknya tidak boleh berebut ruang dengan header dan navbar.
+  Halaman episode Viu sendiri berjalan di dalam shell, jadi tidak didaftarkan
+  lagi di sini.
+
+  `configChanges` wajib ada di sini: tanpa itu layar masuk dibangun ulang saat
+  diputar dan isian yang sedang diketik hilang.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <activity
+            android:name="com.rout.app.runningman.viu.ViuLoginActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@style/Theme.Rout.Pemutar"
+            android:windowSoftInputMode="adjustResize" />
+
+    </application>
+
+</manifest>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">rout</string>
+
+    <!-- Merek di header. Dipisah dari app_name supaya label peluncur tetap
+         huruf kecil sementara wordmark header memakai huruf besar. -->
+    <string name="merek">Rout</string>
+
+    <string name="penanda_keterangan">Kerangka proyek siap. Belum ada layar fitur.</string>
+
+    <!-- Label tombol yang dipakai lebih dari satu layar. -->
+    <string name="tutup">Tutup</string>
+
+    <!-- Header dan navbar. Label yang sama dipakai untuk ikon TalkBack dan
+         judul layar di header. -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_cari">Cari</string>
+    <string name="nav_running_man">Running Man</string>
+    <string name="nav_pengaturan">Pengaturan</string>
+    <string name="nav_profil">Profil</string>
+
+    <!-- Panel lonceng. -->
+    <string name="notifikasi_buka">Buka riwayat aktivitas</string>
+    <string name="notifikasi_buka_baru">Buka riwayat aktivitas, %1$d belum dibaca</string>
+    <string name="notifikasi_ringkas">Aktivitas terbaru</string>
+    <string name="notifikasi_kosong">Belum ada aktivitas tercatat di perangkat ini. Notifikasi akan muncul di sini setelah muncul di layar.</string>
+    <string name="notifikasi_lihat">Lihat semua aktivitas</string>
+
+    <!-- Layar Cari. -->
+    <string name="cari_jumlah">%1$s hasil untuk %2$s</string>
+    <string name="cari_tak_ada">Tidak ada hasil untuk %1$s</string>
+    <string name="cari_panel">Pencarian</string>
+    <string name="cari_petunjuk">Ketuk ikon Cari untuk membuka pencarian</string>
+    <string name="cari_label_input">Kata kunci pencarian</string>
+    <string name="cari_placeholder">Ketik kata kunci</string>
+    <string name="cari_bersihkan">Hapus teks pencarian</string>
+    <string name="cari_terlalu_pendek">Tambahkan satu huruf lagi, atau ketik nomor episode.</string>
+    <string name="cari_saran">Coba kata yang lebih pendek, periksa ejaan, atau cari nomor episode.</string>
+    <string name="cari_memuat">Mencari…</string>
+    <string name="cari_memperbarui">Memperbarui hasil…</string>
+    <string name="cari_jenis_halaman">Halaman</string>
+    <string name="cari_jenis_anggota">Anggota</string>
+    <string name="cari_jenis_episode">Episode</string>
+    <string name="cari_jenis_klip">Klip</string>
+    <string name="cari_lebih">Menampilkan %1$s dari %2$s</string>
+    <string name="cari_selengkapnya">Lihat semua</string>
+    <string name="cari_muat_lagi">Muat lebih banyak (%1$s dari %2$s)</string>
+    <string name="cari_selesai">Semua hasil sudah ditampilkan</string>
+    <string name="cari_belum_ada_tujuan">Layar untuk hasil ini belum tersedia.</string>
+
+    <!-- Layar Pengaturan. -->
+    <string name="pengaturan_pilih_bahasa">Pilih bahasa</string>
+    <string name="pengaturan_slot">Slot tengah</string>
+    <string name="pengaturan_pilih_slot">Pilih isi slot tengah</string>
+
+    <!-- Opsi isi slot tengah beserta keterangannya. -->
+    <string name="slot_running_man">Running Man</string>
+    <string name="slot_favorit">Favorit</string>
+    <string name="slot_tersimpan">Tersimpan</string>
+    <string name="slot_aktivitas">Aktivitas</string>
+    <string name="slot_ket_running_man">Mark Running Man, dari acara variety show Korea Selatan.</string>
+    <string name="slot_ket_favorit">Produk atau menu yang paling sering kamu buka.</string>
+    <string name="slot_ket_tersimpan">Koleksi yang kamu simpan untuk dibaca lain kali.</string>
+    <string name="slot_ket_aktivitas">Riwayat aktivitas Rout di perangkat ini.</string>
+
+    <!-- Nama bahasa ditulis dalam bahasanya sendiri, jadi tidak diterjemahkan. -->
+    <string name="bahasa_en">English</string>
+    <string name="bahasa_id">Indonesian</string>
+    <string name="bahasa_ko">Korean</string>
+
+    <!-- Pengingat tayang: notifikasi yang berbunyi sendiri di jam tayang
+         Running Man. Tombolnya ada di kartu jadwal beranda Running Man. -->
+    <string name="notif_kanal_nama">Pengingat tayang</string>
+    <string name="notif_kanal_ket">Pengingat saat episode Running Man tayang.</string>
+    <string name="notif_tayang_judul">Running Man episode %1$d</string>
+    <string name="notif_tayang_isi">Tayang sekarang di SBS. Ketuk untuk membuka Rout.</string>
+    <string name="pengingat_izin_kurang">Izin alarm tepat waktu belum ada, jadi pengingatnya bisa telat. Nyalakan di pengaturan Android, bagian Alarm dan pengingat.</string>
+
+    <!-- Notifikasi episode baru Viu: kartu yang menyusul begitu episode
+         Running Man terbaru muncul di Viu. Kanalnya sendiri supaya pemakai
+         bisa mematikan salah satunya saja, terpisah dari pengingat tayang. -->
+    <string name="notif_viu_kanal_nama">Episode baru Viu</string>
+    <string name="notif_viu_kanal_ket">Pemberitahuan saat episode Running Man terbaru muncul di Viu.</string>
+    <string name="notif_viu_judul">Episode %1$d sudah ada di Viu</string>
+    <string name="notif_viu_isi">Episode terbaru sudah bisa ditonton. Ketuk untuk membuka halaman Episode by.viu.</string>
+</resources>

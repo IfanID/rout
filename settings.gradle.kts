@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "rout"
+include(":app")
+// Sumber data berdiri sendiri supaya halaman Running Man dan halaman Cari
+// membaca katalog yang sama, dan supaya isinya bisa diganti dari contoh ke
+// jaringan tanpa menyentuh layar.
+include(":data")
+include(":running-man")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Latar jendela sebelum Compose menggambar, disamakan dengan skema awal
+         agar tidak ada kedipan warna saat aplikasi dibuka. -->
+    <color name="latar_jendela">#F4F7FB</color>
+    <!-- Latar ikon peluncur, disamakan dengan latar berkas aslinya supaya
+         pinggiran gambar tidak muncul sebagai kotak. -->
+    <color name="ikon_latar">#000000</color>
+    <!-- Latar splash sengaja gelap tetap di kedua mode: wordmark-nya #00FFFF
+         dan di atas latar terang kontrasnya hanya sekitar 1,1:1. -->
+    <color name="splash_latar">#0A1220</color>
+</resources>

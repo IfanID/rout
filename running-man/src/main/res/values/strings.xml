@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keadaan pembacaan isi halaman. Muncul menggantikan seluruh isi selama
+         pembacaan belum selesai atau gagal. -->
+    <string name="rm_memuat">Memuat isi Running Man.</string>
+    <string name="rm_gagal">Isi Running Man tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
+    <string name="rm_cobaLagi">Coba lagi</string>
+
+    <!-- Pemberitahuan yang berdiri di setiap halaman Running Man. Jadwalnya
+         sudah dari SBS dan episodenya dari abyss; daftar klipnya belum. -->
+    <string name="rm_data_contoh">Jadwal tayang sudah diambil dari SBS. Daftar klip masih data contoh sampai arsipnya terunduh.</string>
+
+    <!-- Tautan kembali dan tombol bersama. -->
+    <string name="rm_kembali_index">Beranda Running Man</string>
+    <string name="rm_kembali_episode">Semua episode</string>
+    <string name="rm_kembali_preview">Semua klip</string>
+    <string name="rm_ke_atas">Kembali ke atas</string>
+    <string name="rm_buka_sbs">Buka di SBS</string>
+    <string name="rm_buka_youtube">Buka di YouTube</string>
+    <string name="rm_tautan_gagal">Tidak ada aplikasi yang bisa membuka tautan ini.</string>
+
+    <!-- Beranda Running Man. -->
+    <string name="rm_judul">Running Man</string>
+    <string name="rm_sub">Tayang setiap Minggu di SBS.</string>
+    <string name="rm_wib">WIB</string>
+    <string name="rm_kst">KST</string>
+    <string name="rm_tayang_berikutnya">Tayang berikutnya</string>
+    <string name="rm_episode">Episode %1$d</string>
+    <string name="rm_pengingat_pasang">Pasang pengingat tayang</string>
+    <string name="rm_pengingat_lepas">Lepas pengingat tayang</string>
+    <string name="rm_lagi">%1$s lagi</string>
+    <string name="rm_durasi_hari">%1$d hari</string>
+    <string name="rm_durasi_jam">%1$d jam</string>
+    <string name="rm_durasi_menit">%1$d menit</string>
+    <string name="rm_durasi_detik">%1$d detik</string>
+    <string name="rm_sedang_tayang">Sedang tayang</string>
+    <string name="rm_tayang_hari_ini">Tayang hari ini</string>
+    <string name="rm_rekap_sudah">episode sudah tayang sejak %1$s</string>
+    <string name="rm_bagian_daftar_episode">Daftar Episode</string>
+    <string name="rm_jalan_info_judul">Info acara</string>
+    <string name="rm_jalan_info_keterangan">Anggota, tentang acara, dan statistiknya</string>
+    <string name="rm_jalan_sub_indo_judul">Sub Indo</string>
+    <string name="rm_jalan_sub_indo_keterangan">Subtitle Indonesia</string>
+    <string name="rm_jalan_viu_judul">Viu</string>
+    <string name="rm_jalan_viu_keterangan">Diputar di dalam Rout</string>
+    <string name="rm_bagian_klip">Klip</string>
+    <string name="rm_lihat_semua">Lihat semua</string>
+    <string name="rm_bagian_live">Tayangan Langsung</string>
+    <string name="rm_live_memuat">Memuat tayangan langsung.</string>
+    <string name="rm_live_gagal">Tayangan langsung tidak bisa dimuat. Coba lagi, atau buka di YouTube.</string>
+    <string name="rm_live_cobaLagi">Coba lagi</string>
+
+    <!-- Pengurutan klip, dipakai di beranda dan halaman klip. -->
+    <string name="rm_urutan_terbaru">Terbaru</string>
+    <string name="rm_urutan_terlama">Terlama</string>
+    <string name="rm_urutan_terpopuler">Terpopuler</string>
+
+    <!-- Halaman info acara. -->
+    <string name="rm_info_nama_asli">런닝맨</string>
+    <string name="rm_info_jenis">Variety show Korea Selatan</string>
+    <string name="rm_info_status">Tayang</string>
+    <string name="rm_info_meta_jaringan">SBS</string>
+    <string name="rm_info_meta_mulai">Tayang sejak 2010</string>
+    <string name="rm_info_meta_durasi">80-95 menit</string>
+    <string name="rm_info_bagian_tentang">Tentang acara</string>
+    <string name="rm_info_contoh">Teks contoh. Ringkasan acara belum diambil dari sumber resmi, jadi bagian ini hanya memuat kalimat penanda sampai jaringan tersambung.</string>
+    <string name="rm_info_contoh_lanjutan">Isi aslinya berupa ringkasan acara dan keterangan jaringannya. Kalimat penanda ini tidak akan terlihat lagi setelah datanya nyata.</string>
+    <string name="rm_info_bagian_anggota">Anggota</string>
+    <string name="rm_info_kelompok_aktif">Aktif</string>
+    <string name="rm_info_kelompok_keluar">Sudah keluar</string>
+    <string name="rm_info_keluar">Keluar %1$s</string>
+    <string name="rm_info_deskripsi_contoh">Deskripsi contoh, diisi setelah data anggota tersedia.</string>
+    <string name="rm_info_karier">Karier</string>
+    <string name="rm_info_bagian_statistik">Statistik</string>
+    <string name="rm_info_stat_anggota">Anggota tetap</string>
+    <string name="rm_info_stat_keluar">Sudah keluar</string>
+    <string name="rm_info_stat_episode">Episode</string>
+    <string name="rm_info_stat_hari">Hari tayang</string>
+    <string name="rm_info_stat_hari_nilai">Minggu</string>
+
+    <!-- Halaman daftar episode. Sumbernya abyss.to, bukan SBS, jadi halamannya
+         punya keadaan memuat dan gagalnya sendiri. -->
+    <string name="rm_episode_judul">Episode</string>
+    <string name="rm_episode_sub">Daftar episode yang tersedia untuk ditonton.</string>
+    <string name="rm_episode_memuat">Memuat daftar episode.</string>
+    <string name="rm_episode_gagal">Daftar episode tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
+    <string name="rm_episode_tersedia">episode tersedia</string>
+    <string name="rm_episode_info">Semua episode di sini sudah bersubtitle Indonesia.</string>
+    <string name="rm_episode_lencana_sub">SUB</string>
+    <string name="rm_episode_aksi_label">Label</string>
+    <string name="rm_episode_terbit">Terbit %1$s</string>
+    <string name="rm_episode_ukuran">%1$d MB</string>
+    <string name="rm_episode_kosong">Belum ada episode yang bisa dimuat. Coba lagi nanti.</string>
+
+    <!-- Panel label episode. -->
+    <string name="rm_label_judul">Label episode %1$d</string>
+    <string name="rm_label_kosong">Belum ada label. Buat yang pertama di bawah.</string>
+    <string name="rm_label_lepas">Lepas label %1$s</string>
+    <string name="rm_label_nama">Nama label</string>
+    <string name="rm_label_tambah">Tambah</string>
+    <string name="rm_label_tutup">Tutup panel label</string>
+    <string name="rm_label_bawaan_favorit">Favorit</string>
+    <string name="rm_label_bawaan_belum">Belum ditonton</string>
+    <string name="rm_label_bawaan_sudah">Sudah ditonton</string>
+    <string name="rm_label_r_tanda">R</string>
+    <string name="rm_label_r">Awal Cerita</string>
+    <string name="rm_label_r_baca">Awal Cerita, episode pertama yang ditonton</string>
+    <string name="rm_label_r_terpakai">dipakai di episode %1$d</string>
+
+    <!-- Halaman episode Viu. Sumbernya Viu, bukan SBS, jadi halamannya
+         berdiri sendiri dengan keadaan memuat dan gagalnya sendiri. -->
+    <string name="rm_viu_judul">Episode by.viu</string>
+    <string name="rm_viu_sub">Daftar episode Running Man di Viu, 2024 sampai sekarang.</string>
+    <string name="rm_viu_memuat">Memuat daftar episode Viu.</string>
+    <string name="rm_viu_gagal">Daftar episode Viu tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
+    <string name="rm_viu_tersedia">episode tersedia</string>
+    <string name="rm_viu_info">Daftar dan videonya berasal dari Viu. Videonya diputar di dalam Rout memakai halaman Viu, jadi kendali putar, mutu, dan suaranya mengikuti Viu.</string>
+    <string name="rm_viu_kosong">Belum ada episode yang bisa dimuat dari Viu.</string>
+    <string name="rm_viu_akhir">Akhir daftar.</string>
+    <string name="rm_viu_cari_placeholder">Cari judul, tahun, atau nomor episode</string>
+    <string name="rm_viu_cari_label">Kata kunci pencarian episode Viu</string>
+    <string name="rm_viu_cari_hapus">Hapus kata kunci</string>
+    <string name="rm_viu_jangkauan">%1$d - %2$d</string>
+    <string name="rm_viu_jangkauan_satu">%1$d</string>
+    <string name="rm_viu_jumlah_episode">%1$d episode</string>
+    <string name="rm_viu_tampil">%1$d dari %2$d episode tampil</string>
+    <string name="rm_viu_hasil">%1$d hasil</string>
+    <string name="rm_viu_tak_ada_hasil">Tidak ada hasil untuk %1$s.</string>
+    <string name="rm_viu_buka_episode">Buka episode %1$d</string>
+    <string name="rm_viu_buka_tahun">Buka tahun %1$d</string>
+    <string name="rm_viu_tutup_tahun">Tutup tahun %1$d</string>
+    <string name="rm_viu_tonton_judul">Episode %1$d</string>
+    <string name="rm_viu_episode_lain">Episode lain</string>
+    <string name="rm_viu_buka">Buka di Viu</string>
+    <string name="rm_viu_menyiapkan">Menyiapkan pemain…</string>
+    <string name="rm_viu_pemutar_gagal">Video tidak bisa dimuat. Coba lagi, atau buka di Viu.</string>
+
+    <!-- Masuk Viu. Layar masuk berdiri sendiri di luar shell, dan sesinya tetap
+         di WebView; baris akun di kepala daftar yang menjelaskan keadaannya. -->
+    <string name="rm_viu_akun_belum">Belum masuk Viu</string>
+    <string name="rm_viu_akun_belum_info">Episode premium butuh sesi Viu. Rout tidak menyimpan sandi.</string>
+    <string name="rm_viu_akun_sudah">Sudah masuk Viu</string>
+    <string name="rm_viu_akun_sudah_info">Sesi Viu tersimpan di WebView.</string>
+    <string name="rm_viu_masuk">Masuk Viu</string>
+    <string name="rm_viu_keluar">Keluar</string>
+    <string name="rm_viu_premium">Premium</string>
+    <string name="rm_viu_premium_judul">Episode premium</string>
+    <string name="rm_viu_premium_pesan">Episode ini perlu sesi Viu. Masuk dulu untuk menonton.</string>
+    <string name="rm_viu_batal">Batal</string>
+    <string name="rm_viu_login_selesai">Selesai</string>
+
+    <!-- Halaman menonton. -->
+    <string name="rm_tonton_judul">Episode %1$d</string>
+    <string name="rm_tonton_sub">Running Man</string>
+    <string name="rm_tonton_sedang">Sedang diputar</string>
+    <string name="rm_tonton_tak_ada">Episode ini tidak ada di daftar abyss.</string>
+    <!-- Dipakai kotak pemutar klip, yang videonya belum tersambung. -->
+    <string name="rm_tonton_pemutar">Pemutar video belum ada di aplikasi ini.</string>
+    <string name="rm_tonton_sebelum">Episode %1$d</string>
+    <string name="rm_tonton_sesudah">Episode %1$d</string>
+    <string name="rm_tonton_lain">Stream lain</string>
+    <string name="rm_tonton_paling_baru">Paling baru</string>
+
+    <!-- Halaman klip. -->
+    <string name="rm_klip_judul">Klip</string>
+    <string name="rm_klip_sub">Semua klip yang tercatat, terbaru di atas.</string>
+    <string name="rm_klip_jumlah">klip</string>
+    <string name="rm_klip_kosong">Belum ada klip yang bisa dimuat. Coba lagi nanti.</string>
+    <string name="rm_klip_akhir">Akhir daftar.</string>
+    <string name="rm_klip_lain">Klip lain</string>
+</resources>

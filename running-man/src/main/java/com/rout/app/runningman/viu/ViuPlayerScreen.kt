@@ -1,0 +1,623 @@
+package com.rout.app.runningman.viu
+
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.net.http.SslError
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
+import android.webkit.WebChromeClient
+import android.webkit.WebChromeClient.CustomViewCallback
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import com.rout.app.data.runningman.viu.EpisodeViu
+import com.rout.app.runningman.R
+import com.rout.app.runningman.beranda.KodeSambungan
+import com.rout.app.runningman.beranda.uaChrome
+import com.rout.app.runningman.ui.LayarPenuh
+import com.rout.app.runningman.ui.aktifitasDari
+import com.rout.app.runningman.ui.bukaTautan
+
+// Tinggi minimum panel bawah supaya isinya masih terbaca. Di bawah ini panel
+// disembunyikan: lebih baik cuma videonya daripada panel yang terpotong.
+private val TinggiMinPanel = 200.dp
+
+// Selang pemasangan ulang skrip fokus: halaman Viu mengganti-ganti simpulnya
+// saat hidrasi, dan penanda pada simpul yang diganti ikut hilang.
+private const val SelangSkripFokus = 2_000L
+
+// Selang pemeriksaan kesiapan dan posisi video. Cukup rapat supaya pemain
+// terasa langsung muncul, tanpa membebani halaman.
+private const val SelangPeriksa = 400L
+
+// Jaring pengaman layar sapaan: kalau penanda kesiapan tidak pernah datang,
+// pemain tetap dibuka supaya pemakai tidak terkunci di layar menunggu.
+private const val BatasSapaan = 12_000L
+
+/** Keadaan pemutar: menunggu, siap, atau gagal memuat. */
+private enum class KeadaanPemutar { MENUNGGU, SIAP, GAGAL }
+
+/**
+ * Layar menonton satu episode Viu, lengkap dengan episode sebelum, sesudah, dan
+ * daftar episode lain di bawahnya.
+ *
+ * Halaman ini berdiri di dalam shell Rout, jadi header dan navbar aplikasi tetap
+ * tampil selama videonya jalan, sama seperti halaman menonton abyss. Latarnya
+ * tetap hitam dan skema warnanya tetap skema pemutar.
+ *
+ * Yang dimuat adalah halaman episode di Viu, bukan berkas videonya. Halaman itu
+ * yang menyusun pemutarnya sendiri, lalu [ViuFokusScript] menyembunyikan seluruh
+ * bagian halaman di luar pemutar, jadi yang tampak cuma videonya. Kendali putar,
+ * mutu, subtitle, dan suaranya tetap milik Viu, dan pendaftaran Viu di WebView
+ * yang sama ikut terbawa.
+ *
+ * Menekan episode lain menukar halaman di WebView yang sama, bukan membuka layar
+ * baru: daftar episodenya datang dari halaman Episode by.viu, jadi tidak ada
+ * unduhan ulang dan tidak ada layar yang bertumpuk.
+ *
+ * Tidak ada tombol kembali di sini: sudut kiri atas gambarnya dibiarkan bersih,
+ * dan keluar dari layar menonton memakai tombol atau gesture kembali sistem.
+ * Layar penuh dari halaman Viu tetap ditangani [LayarPenuh]; yang menampungnya
+ * adalah activity shell, dan activity itu sudah menangani `configChanges`
+ * sehingga putaran mendatar tidak membangun ulang WebView-nya.
+ */
+@Composable
+internal fun ViuPlayerScreen(
+    daftar: List<EpisodeViu>,
+    nomor: Int,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val konteks = LocalContext.current
+
+    var nomorDipilih by remember { mutableStateOf(nomor) }
+    val diputar = daftar.firstOrNull { it.nomor == nomorDipilih }
+    val tautan = diputar?.tautan.orEmpty()
+
+    // Menaikkan angka ini memaksa muat ulang dari tombol coba lagi.
+    var percobaan by remember(nomorDipilih) { mutableIntStateOf(0) }
+    var keadaan by remember(nomorDipilih) { mutableStateOf(KeadaanPemutar.MENUNGGU) }
+    // Rasio bawah video (0..1) terhadap tinggi WebView, dikirim dari skrip.
+    var rasioBawah by remember(nomorDipilih) { mutableFloatStateOf(0f) }
+    var tinggiPemutar by remember { mutableIntStateOf(0) }
+
+    // Kalau penanda kesiapan tidak kunjung datang, pemain tetap dibuka.
+    LaunchedEffect(tautan, percobaan) {
+        if (keadaan != KeadaanPemutar.MENUNGGU) return@LaunchedEffect
+        delay(BatasSapaan)
+        if (keadaan == KeadaanPemutar.MENUNGGU) keadaan = KeadaanPemutar.SIAP
+    }
+
+    TemaPemutarViu {
+        // Klip ke batas sendiri: tanpa ini WebView sempat menimpa header pada frame pertama.
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .clipToBounds()
+                .background(LayarHitam),
+        ) {
+            PemutarViu(
+                tautan = tautan,
+                percobaan = percobaan,
+                keadaan = keadaan,
+                onSiap = { keadaan = KeadaanPemutar.SIAP },
+                onGagal = { keadaan = KeadaanPemutar.GAGAL },
+                onRasioBawah = { rasioBawah = it },
+                onTinggi = { tinggiPemutar = it },
+                onClose = onClose,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            when (keadaan) {
+                KeadaanPemutar.MENUNGGU -> LayarSapaan(
+                    nomor = diputar?.nomor ?: nomorDipilih,
+                    sampul = diputar?.sampul.orEmpty(),
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                KeadaanPemutar.GAGAL -> LayarGagal(
+                    onCobaLagi = {
+                        // Keadaannya dikembalikan ke menunggu dulu, bukan cuma
+                        // memuat ulang: tanpa itu layar gagal tidak pernah berganti
+                        // walau halamannya berhasil dimuat lagi.
+                        keadaan = KeadaanPemutar.MENUNGGU
+                        percobaan++
+                    },
+                    onBukaViu = { bukaTautan(konteks, tautan) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                KeadaanPemutar.SIAP -> if (diputar != null) {
+                    PanelBawahViu(
+                        daftar = daftar,
+                        diputar = diputar,
+                        tinggiPemutar = tinggiPemutar,
+                        rasioBawah = rasioBawah,
+                        onBukaViu = { bukaTautan(konteks, tautan) },
+                        onPilih = { nomorDipilih = it },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Meletakkan panel isi tepat di bawah gambar, lalu menyisakan sisa tinggi layar
+ * untuk isinya yang bisa digulir.
+ *
+ * Panel disembunyikan kalau sisanya terlalu sempit, misalnya saat layar mendatar
+ * tanpa layar penuh: lebih baik cuma videonya daripada panel yang terpotong.
+ */
+@Composable
+private fun PanelBawahViu(
+    daftar: List<EpisodeViu>,
+    diputar: EpisodeViu,
+    tinggiPemutar: Int,
+    rasioBawah: Float,
+    onBukaViu: () -> Unit,
+    onPilih: (Int) -> Unit,
+) {
+    if (rasioBawah <= 0f || tinggiPemutar <= 0) return
+
+    val rapat = LocalDensity.current
+    val atas = (rasioBawah * tinggiPemutar).toInt() + with(rapat) { 6.dp.roundToPx() }
+    val sisa = tinggiPemutar - atas
+    if (sisa < with(rapat) { TinggiMinPanel.roundToPx() }) return
+
+    PanelViu(
+        daftar = daftar,
+        diputar = diputar,
+        onBukaViu = onBukaViu,
+        onPilih = onPilih,
+        modifier = Modifier
+            .offset { IntOffset(0, atas) }
+            .height(with(rapat) { sisa.toDp() }),
+    )
+}
+
+/**
+ * Layar sapaan: sampul, nomor episode, dan status menyiapkan pemain.
+ *
+ * Sifatnya clickable tanpa aksi supaya sentuhan ditahan di sini selama pemain
+ * belum terpasang, dan tidak jatuh ke halaman Viu yang masih setengah jadi.
+ */
+@Composable
+private fun LayarSapaan(nomor: Int, sampul: String, modifier: Modifier = Modifier) {
+    val interaksi = remember { MutableInteractionSource() }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(LayarHitam)
+            .clickable(interactionSource = interaksi, indication = null, onClick = {}),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(240.dp)
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF14233A)),
+        ) {
+            SampulLayar(alamat = sampul, modifier = Modifier.fillMaxSize())
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(R.string.rm_viu_tonton_judul, nomor),
+            fontSize = 18.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.Medium,
+            color = TeksLayar,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.rm_viu_menyiapkan),
+            fontSize = 13.sp,
+            lineHeight = 19.5.sp,
+            color = TeksLayarRedup,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(20.dp))
+        CircularProgressIndicator(
+            modifier = Modifier.size(28.dp),
+            color = AksenLayar,
+            strokeWidth = 2.dp,
+        )
+    }
+}
+
+/**
+ * Tombol bergaris untuk latar gelap. Warnanya tetap, bukan dari colorScheme:
+ * aksen tema digelapkan supaya terbaca di atas putih, dan di sini justru
+ * tenggelam.
+ */
+@Composable
+private fun TombolGarisLayar(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconRes: Int? = null,
+) {
+    val shape = RoundedCornerShape(8.dp)
+
+    Row(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .border(1.dp, GarisLayar, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            fontSize = 15.sp,
+            lineHeight = 22.5.sp,
+            fontWeight = FontWeight.Medium,
+            color = AksenLayar,
+        )
+        if (iconRes != null) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = AksenLayar,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+/** Keadaan gagal halaman Viu: pesannya, tombol coba lagi, dan jalan ke Viu. */
+@Composable
+private fun LayarGagal(
+    onCobaLagi: () -> Unit,
+    onBukaViu: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(LayarHitam)
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.rm_viu_pemutar_gagal),
+            fontSize = 14.sp,
+            lineHeight = 21.sp,
+            color = TeksLayar,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        TombolGarisLayar(text = stringResource(R.string.rm_cobaLagi), onClick = onCobaLagi)
+        Spacer(Modifier.height(10.dp))
+        TombolGarisLayar(
+            text = stringResource(R.string.rm_viu_buka),
+            onClick = onBukaViu,
+            iconRes = R.drawable.ic_external_link,
+        )
+    }
+}
+
+/**
+ * Pemutar halaman Viu beserta pengelolaan layar penuhnya.
+ *
+ * Halaman Viu menolak WebView yang menandai dirinya sendiri, jadi user agent
+ * bawaannya dibersihkan dulu lewat [uaChrome], sama seperti pemutar YouTube di
+ * beranda.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun PemutarViu(
+    tautan: String,
+    percobaan: Int,
+    keadaan: KeadaanPemutar,
+    onSiap: () -> Unit,
+    onGagal: () -> Unit,
+    onRasioBawah: (Float) -> Unit,
+    onTinggi: (Int) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val konteks = LocalContext.current
+    val aktifitas = remember(konteks) { aktifitasDari(konteks) }
+    val layarPenuh = remember(aktifitas) { aktifitas?.let { LayarPenuh(it) } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    var penuh by remember { mutableStateOf(false) }
+    val pandang = remember { mutableStateOf<WebView?>(null) }
+    // Dipakai di dalam loop supaya nilainya selalu yang terbaru.
+    val keadaanKini by rememberUpdatedState(keadaan)
+
+    // Muat pertama dikerjakan dari dalam factory di bawah; efek ini hanya untuk
+    // muat berikutnya, entah karena episode ditukar (tautan berubah) atau karena
+    // tombol coba lagi ditekan.
+    var sudahMulai by remember { mutableStateOf(false) }
+
+    // Hidup saat dokumen yang sedang dimuat benar-benar sudah mulai
+    // (onPageStarted). Kesiapan pemain baru dipercaya setelah penanda ini hidup:
+    // tanpa itu penanda milik halaman lama yang masih ada di WebView terbaca,
+    // layar sapaan terangkat terlalu cepat, dan episode lama sempat terlihat
+    // sebelum halaman baru siap. Itulah kedip saat tukar episode.
+    var dokumenMulai by remember { mutableStateOf(false) }
+    val dokumenMulaiKini by rememberUpdatedState(dokumenMulai)
+
+    LaunchedEffect(tautan, percobaan) {
+        if (!sudahMulai) {
+            sudahMulai = true
+            return@LaunchedEffect
+        }
+        dokumenMulai = false
+        pandang.value?.loadUrl(tautan)
+    }
+
+    // Pemeriksaan berkala: kesiapan pemain, posisi bawah video, dan pemasangan
+    // ulang skrip fokus. Skrip halaman juga menjaga dirinya sendiri dengan
+    // interval; ini jaring pengaman kalau halamannya mengganti simpulnya.
+    LaunchedEffect(tautan) {
+        var tik = 0
+        while (true) {
+            delay(SelangPeriksa)
+            val pemutar = pandang.value ?: continue
+            if (keadaanKini == KeadaanPemutar.MENUNGGU) {
+                // Kesiapan hanya dipercaya setelah halaman baru mulai dimuat,
+                // supaya penanda halaman lama tidak mengangkat sapaan terlalu
+                // cepat.
+                if (dokumenMulaiKini) {
+                    pemutar.evaluateJavascript(ViuFokusScript.READ_READY) { mentah ->
+                        if (mentah?.trim('"') == "2") onSiap()
+                    }
+                }
+            } else if (keadaanKini == KeadaanPemutar.SIAP) {
+                pemutar.evaluateJavascript(ViuFokusScript.READ_VIDEO_BOTTOM) { mentah ->
+                    mentah?.trim('"')?.toFloatOrNull()?.let { if (it > 0f) onRasioBawah(it) }
+                }
+            }
+            if (tik % (SelangSkripFokus / SelangPeriksa).toInt() == 0) {
+                pemutar.evaluateJavascript(ViuFokusScript.SUMBER, null)
+            }
+            tik++
+        }
+    }
+
+    // Tombol kembali sistem menutup layar penuh lebih dulu, baru halamannya.
+    // Riwayat WebView sengaja tidak ditelusuri: halaman Viu kerap mengalihkan
+    // alamatnya saat memuat, sehingga kembali ke belakang justru memuat ulang
+    // halaman yang sama alih-alih menutup pemutarnya.
+    BackHandler {
+        if (penuh) {
+            // Halaman diminta keluar lebih dulu; kalau tidak menjawab, keadaan
+            // di sisi Rout tetap dibersihkan supaya tidak tersangkut.
+            layarPenuh?.mintaKeluar()
+            penuh = false
+        } else {
+            onClose()
+        }
+    }
+
+    DisposableEffect(lifecycle) {
+        val pengamat = LifecycleEventObserver { _, peristiwa ->
+            when (peristiwa) {
+                // Video yang dibiarkan jalan terus tetap berbunyi saat aplikasi
+                // ditinggalkan, jadi pemutarnya dijeda lebih dulu.
+                Lifecycle.Event.ON_STOP -> pandang.value?.onPause()
+                Lifecycle.Event.ON_START -> pandang.value?.onResume()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(pengamat)
+
+        onDispose {
+            lifecycle.removeObserver(pengamat)
+            // Layar penuh dilepas lebih dulu: view-nya menempel di luar Compose,
+            // jadi harus dicabut sebelum WebView-nya dimusnahkan.
+            layarPenuh?.lepas()
+            pandang.value?.let { pemutar ->
+                pemutar.stopLoading()
+                pemutar.loadUrl("about:blank")
+                (pemutar.parent as? ViewGroup)?.removeView(pemutar)
+                pemutar.destroy()
+            }
+            pandang.value = null
+        }
+    }
+
+    Box(modifier.background(LayarHitam)) {
+        AndroidView(
+            factory = { konteksView ->
+                WebView(konteksView).apply {
+                    setBackgroundColor(AndroidColor.BLACK)
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.loadWithOverviewMode = true
+                    settings.useWideViewPort = true
+                    settings.builtInZoomControls = true
+                    settings.displayZoomControls = false
+                    // Episode harus bisa jalan sendiri; tanpa ini Android
+                    // menunggu ketukan dan gambarnya diam di frame pertama.
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    settings.userAgentString = uaChrome(konteksView)
+                    // Halaman Viu menyisipkan pemutarnya dari ranah lain, jadi
+                    // kukinya harus diterima.
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    // Renderer tidak boleh diturunkan prioritasnya hanya karena
+                    // WebView tertutup layar sapaan; loop skrip fokus bisa mati
+                    // kalau dokumennya dianggap tersembunyi.
+                    setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(
+                            view: WebView,
+                            url: String,
+                            favicon: Bitmap?,
+                        ) {
+                            // Dokumen baru sudah mulai: mulai sekarang penanda
+                            // kesiapannya boleh dipercaya.
+                            dokumenMulai = true
+                            // Dipasang sedini mungkin supaya dokumen hasil
+                            // pengalihan pun langsung dipandu.
+                            view.evaluateJavascript(ViuFokusScript.SUMBER, null)
+                        }
+
+                        override fun onPageFinished(view: WebView, url: String) {
+                            view.evaluateJavascript(ViuFokusScript.SUMBER, null)
+                        }
+
+                        override fun onReceivedError(
+                            view: WebView,
+                            request: WebResourceRequest,
+                            error: WebResourceError,
+                        ) {
+                            // Hanya halamannya sendiri yang menentukan; isi
+                            // atau iklan yang gagal dimuat tidak.
+                            if (!request.isForMainFrame) return
+                            if (error.errorCode !in KodeSambungan) return
+                            onGagal()
+                        }
+
+                        // Permintaan iklan ditolak sebelum keluar. Fungsinya
+                        // murni karena callback ini jalan di thread latar
+                        // WebView, bukan di thread Compose.
+                        override fun shouldInterceptRequest(
+                            view: WebView,
+                            request: WebResourceRequest,
+                        ): WebResourceResponse? {
+                            if (!hostIklanViu(request.url.host.orEmpty())) return null
+                            return balasanTanpaIklan()
+                        }
+
+                        // Sambungan yang hidup tetapi halamannya ditolak tidak
+                        // pernah lewat onReceivedError, jadi tanpa ini
+                        // penolakannya hanya tampak sebagai kotak kosong.
+                        override fun onReceivedHttpError(
+                            view: WebView,
+                            request: WebResourceRequest,
+                            respons: WebResourceResponse,
+                        ) {
+                            if (!request.isForMainFrame) return
+                            if (respons.statusCode < 400) return
+                            onGagal()
+                        }
+
+                        override fun onReceivedSslError(
+                            view: WebView,
+                            handler: SslErrorHandler,
+                            error: SslError,
+                        ) {
+                            // Perilaku bawaan WebView tetap dipertahankan:
+                            // permintaan yang ssl-nya tidak sah dibatalkan.
+                            handler.cancel()
+                        }
+
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView,
+                            request: WebResourceRequest,
+                        ): Boolean {
+                            val alamat = request.url
+                            if (alamat.scheme == "http" || alamat.scheme == "https") {
+                                return false
+                            }
+                            // mailto:, tel:, whatsapp:, intent: dan sejenisnya
+                            // diserahkan ke app lain.
+                            bukaTautan(konteksView, alamat.toString())
+                            return true
+                        }
+                    }
+
+                    // Tanpa WebChromeClient, WebView menolak permintaan layar
+                    // penuh dari halaman dan tombolnya tidak berbuat apa-apa.
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onShowCustomView(
+                            view: View,
+                            callback: CustomViewCallback,
+                        ) {
+                            if (layarPenuh == null) {
+                                callback.onCustomViewHidden()
+                                return
+                            }
+                            layarPenuh.masuk(view, callback)
+                            penuh = true
+                        }
+
+                        override fun onHideCustomView() {
+                            layarPenuh?.lepas()
+                            penuh = false
+                        }
+                    }
+
+                    tanamCookieViu()
+                    pandang.value = this
+                    loadUrl(tautan)
+                }
+            },
+            modifier = modifier
+                .fillMaxSize()
+                .onSizeChanged { onTinggi(it.height) },
+        )
+    }
+}
+

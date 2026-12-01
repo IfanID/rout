@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema jendela hanya untuk frame sebelum Compose menggambar; seluruh
+         warna sesudahnya diatur oleh Theme. -->
+    <style name="Theme.Rout" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/latar_jendela</item>
+
+        <!-- Splash bawaan Android 12 ke atas. minSdk 31, jadi atribut platform
+             cukup dan pustaka core-splashscreen tidak dibutuhkan. -->
+        <item name="android:windowSplashScreenBackground">@color/splash_latar</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+    </style>
+</resources>
