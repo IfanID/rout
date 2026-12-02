@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-01T08:36:01.766692328Z",
+  "dibuat": "2026-12-02T12:42:23.631524940Z",
   "episode": [
     {
       "pemutar": "https://player.abyssplayer.com/OImAOdPnAh",
@@ -728,6 +728,30 @@
       "ukuranMb": 870,
       "tanggal": "2026-05-27",
       "nomor": 70
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/YTygdWGeV",
+      "resolusi": [
+        "mHD",
+        "HD",
+        "FullHD"
+      ],
+      "adaSubtitle": true,
+      "ukuranMb": 2585,
+      "tanggal": "2026-12-02",
+      "nomor": 729
+    },
+    {
+      "pemutar": "https://player.abyssplayer.com/ol7md8lv4",
+      "resolusi": [
+        "mHD",
+        "HD",
+        "FullHD"
+      ],
+      "adaSubtitle": true,
+      "ukuranMb": 2523,
+      "tanggal": "2026-12-02",
+      "nomor": 730
     }
   ]
 }
