@@ -11,15 +11,19 @@ import java.time.LocalDate
  * Sengaja terpisah dari [Klip] yang dipakai layar. Kolom basis data mengikuti
  * apa yang dikirim sumbernya, sedangkan model layar mengikuti apa yang
  * ditampilkan; keduanya bisa berubah sendiri-sendiri.
+ *
+ * `nomorEpisode` dan `tanggal` boleh kosong, sama seperti di sumbernya; `gambar`
+ * berisi alamat thumbnail. Tidak ada kolom urutan terpopuler: itu urutan di sisi
+ * SBS, bukan nilai yang disimpan.
  */
 @Entity(tableName = "klip")
 data class KlipEntity(
     @PrimaryKey val id: String,
     val judul: String,
-    val nomorEpisode: Int,
-    val tanggal: LocalDate,
+    val nomorEpisode: Int?,
+    val tanggal: LocalDate?,
     val detik: Int,
-    val populer: Int,
+    val gambar: String?,
 )
 
 fun KlipEntity.keModel(): Klip = Klip(
@@ -28,7 +32,7 @@ fun KlipEntity.keModel(): Klip = Klip(
     nomorEpisode = nomorEpisode,
     tanggal = tanggal,
     detik = detik,
-    populer = populer,
+    gambar = gambar,
 )
 
 fun Klip.keEntity(): KlipEntity = KlipEntity(
@@ -37,5 +41,5 @@ fun Klip.keEntity(): KlipEntity = KlipEntity(
     nomorEpisode = nomorEpisode,
     tanggal = tanggal,
     detik = detik,
-    populer = populer,
+    gambar = gambar,
 )

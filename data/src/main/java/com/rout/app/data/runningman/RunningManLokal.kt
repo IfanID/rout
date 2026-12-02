@@ -2,13 +2,11 @@ package com.rout.app.data.runningman
 
 import com.rout.app.data.runningman.lokal.RunningManDao
 import com.rout.app.data.runningman.lokal.keEntity
-import com.rout.app.data.runningman.lokal.keModel
 import com.rout.app.data.runningman.lokal.keTerakhir
 import com.rout.app.data.runningman.model.Acara
 import com.rout.app.data.runningman.model.IsiRunningMan
 import com.rout.app.data.runningman.model.Jadwal
 import com.rout.app.data.runningman.sbs.acara.KeteranganAcara
-import com.rout.app.data.runningman.sbs.contoh.RunningManContoh
 import com.rout.app.data.runningman.sbs.jadwal.SbsJadwal
 import com.rout.app.data.runningman.sbs.jadwal.berikutnyaDari
 import com.rout.app.data.runningman.sbs.jadwal.hariIniDiZonaAcara
@@ -40,7 +38,6 @@ internal class RunningManLokal(private val dao: RunningManDao) : RunningManRepos
     override fun salinanTerakhir(): IsiRunningMan? = salinan
 
     override suspend fun muat(): IsiRunningMan {
-        isiContoh()
         val jadwal = jadwalTersimpan()
 
         val isi = IsiRunningMan(
@@ -55,8 +52,8 @@ internal class RunningManLokal(private val dao: RunningManDao) : RunningManRepos
                 tautanProgram = KeteranganAcara.TAUTAN_PROGRAM,
             ),
             jadwal = jadwal,
-            klip = dao.klip().map { it.keModel() },
             anggota = KeteranganAcara.anggota,
+            tentang = KeteranganAcara.tentang,
         )
         salinan = isi
         return isi
@@ -71,17 +68,4 @@ internal class RunningManLokal(private val dao: RunningManDao) : RunningManRepos
     /** Jadwal berikutnya menurut simpanan SBS terakhir, dihitung ulang sekarang. */
     private suspend fun jadwalTersimpan(): Jadwal =
         berikutnyaDari(dao.jadwalTerakhir()?.keTerakhir(), hariIniDiZonaAcara())
-
-    /**
-     * Isi awal tabel arsip klip. Bagian ini hilang begitu sumber jaringannya
-     * tersambung, karena yang menulis tabelnya berubah jadi hasil unduhan.
-     * Ditulis hanya saat tabelnya masih kosong supaya isi yang sudah ada tidak
-     * tertimpa setiap aplikasi dibuka.
-     *
-     * Episode tidak lagi punya tabel: daftarnya dibaca dari abyss.to saat
-     * halaman episode dibuka.
-     */
-    private suspend fun isiContoh() {
-        if (dao.jumlahKlip() == 0) dao.sisipkanKlip(RunningManContoh.klip.map { it.keEntity() })
-    }
 }

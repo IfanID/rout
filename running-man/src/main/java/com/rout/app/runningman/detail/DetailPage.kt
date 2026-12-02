@@ -41,12 +41,11 @@ import java.time.LocalDate
 import com.rout.app.runningman.R
 import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.Badge
+import com.rout.app.runningman.ui.FotoAnggota
 import com.rout.app.runningman.ui.MetaItem
 import com.rout.app.runningman.ui.MicroLabel
-import com.rout.app.runningman.ui.PhotoMark
 import com.rout.app.runningman.ui.RunningManCard
 import com.rout.app.runningman.ui.RunningManPage
-import com.rout.app.runningman.ui.SampleNotice
 import com.rout.app.runningman.ui.SectionHeading
 import com.rout.app.runningman.ui.tanggalPanjang
 
@@ -69,29 +68,30 @@ internal fun DetailPage(
 
         SectionHeading(stringResource(R.string.rm_info_bagian_tentang))
         RunningManCard(padding = 24.dp) {
-            Text(
-                text = stringResource(R.string.rm_info_contoh),
-                fontSize = 15.sp,
-                lineHeight = 25.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.rm_info_contoh_lanjutan),
-                fontSize = 15.sp,
-                lineHeight = 25.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            isi.tentang.forEachIndexed { indeks, paragraf ->
+                if (indeks > 0) Spacer(Modifier.height(8.dp))
+                Text(
+                    text = paragraf,
+                    fontSize = 15.sp,
+                    lineHeight = 25.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         SectionHeading(stringResource(R.string.rm_info_bagian_anggota))
         AnggotaAktif(isi.anggota)
         AnggotaKeluar(isi.anggota)
+        Text(
+            text = stringResource(R.string.rm_info_anggota_bawah),
+            modifier = Modifier.padding(top = 12.dp),
+            fontSize = 12.sp,
+            lineHeight = 19.2.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         SectionHeading(stringResource(R.string.rm_info_bagian_statistik))
         StatistikGrid(isi.acara.episodeTercetak, isi.anggota)
-
-        SampleNotice()
     }
 }
 
@@ -164,6 +164,7 @@ private fun AcaraCard() {
 @Composable
 private fun AnggotaAktif(anggota: List<Anggota>) {
     val aktif = anggota.filter { it.aktif }
+    if (aktif.isEmpty()) return
     AnggotaKelompok(
         judul = stringResource(R.string.rm_info_kelompok_aktif),
         daftar = aktif,
@@ -182,6 +183,7 @@ private fun AnggotaKeluar(anggota: List<Anggota>) {
 
 @Composable
 private fun AnggotaKelompok(judul: String, daftar: List<Anggota>) {
+    if (daftar.isEmpty()) return
     Text(
         text = judul,
         modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
@@ -208,9 +210,7 @@ private fun AnggotaRow(anggota: Anggota) {
             modifier = Modifier.padding(vertical = 18.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            // Foto asli belum ada. Huruf pertama nama dipakai sebagai penanda
-            // yang jelas, bukan gambar karangan yang terlihat seperti data.
-            PhotoMark(initial = anggota.latin.take(1), size = 56.dp)
+            FotoAnggota(anggota)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -227,7 +227,8 @@ private fun AnggotaRow(anggota: Anggota) {
                     lineHeight = 18.2.sp,
                     color = colors.onSurfaceVariant,
                 )
-                if (!anggota.aktif && anggota.keluar != null) {
+                val keluar = anggota.keluar
+                if (!anggota.aktif && keluar != null) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -240,7 +241,7 @@ private fun AnggotaRow(anggota: Anggota) {
                         Text(
                             text = stringResource(
                                 R.string.rm_info_keluar,
-                                tanggalPanjang(LocalDate.parse(anggota.keluar)),
+                                teksKeluar(keluar),
                             ),
                             fontSize = 13.sp,
                             lineHeight = 18.2.sp,
@@ -248,17 +249,65 @@ private fun AnggotaRow(anggota: Anggota) {
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.rm_info_deskripsi_contoh),
-                    fontSize = 14.sp,
-                    lineHeight = 23.8.sp,
-                    color = colors.onSurfaceVariant,
-                )
+
+                val sapaan = anggota.sapaan
+                if (!sapaan.isNullOrBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_quote),
+                            contentDescription = null,
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = sapaan,
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.onSurface,
+                        )
+                    }
+                }
+
+                if (anggota.deskripsi.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    anggota.deskripsi.forEach { baris ->
+                        Text(
+                            text = baris,
+                            modifier = Modifier.padding(bottom = 4.dp),
+                            fontSize = 14.sp,
+                            lineHeight = 23.8.sp,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+
                 Karier(anggota.karier)
+
+                val kredit = anggota.kredit
+                if (!kredit.isNullOrBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.rm_info_foto, kredit),
+                        fontSize = 12.sp,
+                        lineHeight = 19.2.sp,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * Tanggal keluar yang cuma tahunnya ("2011") ditampilkan apa adanya; tanggal
+ * penuh ("2021-04-27") dibaca jadi "27 April 2021".
+ */
+private fun teksKeluar(keluar: String): String {
+    val tanggal = runCatching { LocalDate.parse(keluar) }.getOrNull() ?: return keluar
+    return tanggalPanjang(tanggal)
 }
 
 /** Daftar karier yang bisa dibuka-tutup, dipisah garis dari isi di atasnya. */

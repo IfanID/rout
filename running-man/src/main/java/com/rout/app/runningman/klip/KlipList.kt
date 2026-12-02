@@ -1,5 +1,7 @@
 package com.rout.app.runningman.klip
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -21,10 +24,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,15 +44,16 @@ import androidx.compose.ui.unit.sp
 import com.rout.app.data.runningman.model.Klip
 import com.rout.app.runningman.R
 import com.rout.app.runningman.ui.durasi
+import com.rout.app.runningman.ui.muatSampul
 import com.rout.app.runningman.ui.tanggalPendek
 
 private val RowShape = RoundedCornerShape(12.dp)
 
 /**
- * Daftar klip. Dipakai tiga halaman, jadi bentuknya satu kali di sini:
- * beranda memakainya dengan [tinggiMaks] supaya kotaknya tidak memanjang,
- * sedangkan halaman klip dan satu klip membiarkannya ikut meninggi bersama
- * halamannya.
+ * Daftar klip. Dipakai beranda dengan [tinggiMaks] supaya kotaknya tidak
+ * memanjang, dan halaman satu klip tanpa batas tinggi. Halaman daftar penuh
+ * memakai [BarisKlip] langsung di dalam `LazyColumn`-nya sendiri, karena daftar
+ * yang panjang tidak boleh disusun seluruhnya sekaligus.
  */
 @Composable
 internal fun KlipList(
@@ -57,7 +65,7 @@ internal fun KlipList(
     val isi: @Composable () -> Unit = {
         daftar.forEachIndexed { posisi, klip ->
             if (posisi > 0) Spacer(Modifier.height(8.dp))
-            KlipRow(klip = klip, onClick = { onOpen(klip) })
+            BarisKlip(klip = klip, onClick = { onOpen(klip) })
         }
     }
 
@@ -74,11 +82,12 @@ internal fun KlipList(
 
 /** Satu baris klip: thumbnail 16:9, judul, dan keterangan episode-tanggal. */
 @Composable
-private fun KlipRow(klip: Klip, onClick: () -> Unit) {
+internal fun BarisKlip(klip: Klip, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    val keterangan = keteranganKlip(klip)
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RowShape)
             .background(colors.surfaceContainer)
@@ -87,7 +96,7 @@ private fun KlipRow(klip: Klip, onClick: () -> Unit) {
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Thumbnail(klip.detik)
+        Thumbnail(klip)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -99,27 +108,35 @@ private fun KlipRow(klip: Klip, onClick: () -> Unit) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = keteranganKlip(klip),
-                fontSize = 13.sp,
-                lineHeight = 18.2.sp,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (keterangan.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = keterangan,
+                    fontSize = 13.sp,
+                    lineHeight = 18.2.sp,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
 
 /**
- * Pengganti thumbnail: kotak bergaris 16:9 berisi ikon putar. Gambar asli
- * belum ada, dan kotak kosong lebih jujur daripada gambar karangan.
+ * Thumbnail klip: gambar asli dari SBS, atau kotak ikon putar selama gambarnya
+ * belum turun maupun gagal. Kotak ikon putar itu juga tempat lencana durasi
+ * menumpuk, jadi letaknya tidak berubah saat gambarnya selesai dimuat.
  */
 @Composable
-private fun Thumbnail(detik: Int) {
+private fun Thumbnail(klip: Klip) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(8.dp)
+    val alamat = klip.gambar ?: ""
+
+    val gambar by produceState<Bitmap?>(initialValue = null, alamat) {
+        value = muatSampul(alamat, "")
+    }
 
     Box(
         modifier = Modifier
@@ -130,30 +147,51 @@ private fun Thumbnail(detik: Int) {
             .border(1.dp, colors.outlineVariant, shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_play),
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = durasi(detik),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(4.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color.Black.copy(alpha = 0.72f))
-                .padding(horizontal = 4.dp, vertical = 1.dp),
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            lineHeight = 14.sp,
-            color = Color.White,
-        )
+        val isi = gambar
+        if (isi != null) {
+            Image(
+                bitmap = isi.asImageBitmap(),
+                // Judulnya sudah terbaca di sebelah kanan, jadi membacakan
+                // gambar hanya mengulang isi yang sama.
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_play),
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        if (klip.detik > 0) {
+            Text(
+                text = durasi(klip.detik),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color.Black.copy(alpha = 0.72f))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+                color = Color.White,
+            )
+        }
     }
 }
 
-/** Episode dan tanggal digabung jadi satu baris, dan tanggal yang kosong pun
- *  masih terbaca sebagai keterangan yang utuh. */
+/**
+ * Episode dan tanggal digabung jadi satu baris, dan salah satunya boleh kosong.
+ * Episode ditulis lebih dulu karena itu yang dicari orang; kalau salah satunya
+ * tidak ada, barisnya tetap terbaca utuh, bukan setengah jadi.
+ */
 @Composable
-private fun keteranganKlip(klip: Klip): String =
-    stringResource(R.string.rm_episode, klip.nomorEpisode) + " · " + tanggalPendek(klip.tanggal)
+private fun keteranganKlip(klip: Klip): String {
+    val episode = klip.nomorEpisode?.let { stringResource(R.string.rm_episode, it) }
+    val tanggal = klip.tanggal?.let { tanggalPendek(it) }
+    return listOfNotNull(episode, tanggal).joinToString(" · ")
+}

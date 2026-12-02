@@ -12,14 +12,21 @@ import androidx.room.Query
 @Dao
 interface RunningManDao {
 
-    @Query("SELECT COUNT(*) FROM klip")
-    suspend fun jumlahKlip(): Int
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun sisipkanKlip(daftar: List<KlipEntity>)
 
-    @Query("SELECT * FROM klip ORDER BY tanggal DESC, id ASC")
-    suspend fun klip(): List<KlipEntity>
+    /**
+     * Satu halaman arsip klip yang tersimpan, tanggal terbaru di atas.
+     *
+     * Tanggal yang kosong jatuh ke bawah, karena SQLite menaruh NULL di ujung
+     * saat urutannya menurun. Ini urutan cadangan saat jaringan gagal; saat
+     * daring, urutannya datang dari SBS.
+     */
+    @Query("SELECT * FROM klip ORDER BY tanggal DESC, id ASC LIMIT :batas OFFSET :offset")
+    suspend fun klipBerurut(batas: Int, offset: Int): List<KlipEntity>
+
+    @Query("SELECT * FROM klip WHERE id = :id")
+    suspend fun klipMenurutId(id: String): KlipEntity?
 
     @Query("SELECT * FROM jadwal_terakhir WHERE id = 0")
     suspend fun jadwalTerakhir(): JadwalEntity?

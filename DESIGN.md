@@ -246,11 +246,24 @@ daftar tontonan. Daftar Viu dibaca hanya saat halamannya dibuka, bukan ikut
 dibaca saat beranda Running Man dibuka, supaya beranda tidak menunggu dua
 sumber jaringan sekaligus.
 
-Seluruh isi daftar episode dan klip Running Man masih data contoh. Tiga hal yang
-belum punya sumber nyata digantikan penanda jujur, bukan tiruan: foto anggota
-menjadi kotak bergaris berisi huruf pertama nama, thumbnail video menjadi kotak
-16:9 bergaris berisi ikon putar, dan pemutar klip menjadi kotak 16:9 berisi
-keterangan bahwa pemutar belum ada. Tombol buka halaman klip dan tombol cadangan
+Klip Running Man tidak lagi contoh: daftarnya diambil dari arsip klip SBS yang
+sama seperti dipakai halaman klip SBS sendiri, seratus baris tiap kali digulir,
+dengan thumbnail 16:9 aslinya yang jatuh ke kotak ikon putar saat gambarnya
+belum turun atau gagal. Urutannya tiga, Terbaru, Terlama, dan Terpopuler, dan
+ketiganya diteruskan ke SBS, bukan dihitung ulang di HP. Satu klip diputar di
+dalam aplikasi: halaman satu klip memuat pemutar berbagi milik SBS di sebuah
+WebView, lengkap dengan kendali putar, mutu, dan layar penuhnya sendiri. Untuk
+peramban mobile pemutar SBS sengaja menunggu ketukan dan memasang iklan, jadi
+di sini klipnya dimulai sendiri dan iklannya dilewati lewat alamat `noad`.
+Tombol "Buka di SBS" tetap ada di bawahnya, jadi kalau pemutarnya menolak
+jalan, jalan itu masih tersedia. Halaman info acara tidak lagi contoh:
+ringkasan resmi SBS, 12 anggota beserta sapaan, deskripsi, dan riwayat kariernya
+disalin dari halaman info rout-web, dan fotonya diambil dari CDN SBS serta
+Wikimedia. Dua anggota yang fotonya cuma ada di repo rout-web ikut dibundel, dua
+foto berlisensi Creative Commons mencantumkan kredit fotografernya, dan selama
+gambarnya belum turun atau gagal, foto jatuh ke mark huruf pertama nama supaya
+barisnya tidak pernah kosong dan tingginya tidak berubah.
+Tombol buka halaman klip dan tombol cadangan
 di bagian live membuka tautan di aplikasi lain lewat `Intent.ACTION_VIEW`; kalau
 tidak ada aplikasi yang bisa membukanya, muncul pesan singkat. Karena Rout hanya
 punya satu aksen cyan, tanda status memakai aksen `primary` dengan latar 10% dan
@@ -258,8 +271,9 @@ tidak ada warna sukses tersendiri. Jadwal tayang tidak lagi contoh: nomor dan
 tanggalnya diambil dari menu 다시보기 SBS, dengan lantai cadangan yang disimpan di
 basis data supaya kartunya tetap berisi angka saat jaringan gagal.
 
-Halaman Viu juga bukan contoh, dan tidak memakai pemberitahuan data contoh di
-kakinya. Daftarnya diambil dari API Viu yang sama seperti yang dipakai halaman
+Halaman Viu juga bukan contoh, dan pemberitahuan data contoh yang dulu ada di
+kaki setiap halaman Running Man sudah dibuang. Daftarnya diambil dari API Viu
+yang sama seperti yang dipakai halaman
 Viu sendiri (tiga seri musim 2024 sampai 2026, seratus episode), dikelompokkan
 per tahun, dan episodenya diputar di dalam Rout lewat `WebView` yang membuka
 halaman episode di Viu. Kendali putar, mutu, dan suaranya tetap milik Viu, dan

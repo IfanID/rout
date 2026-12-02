@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.rout.app.data.runningman.RunningManRepositori
 import com.rout.app.data.runningman.abyss.AbyssRepositori
+import com.rout.app.data.runningman.klip.KlipRepositori
 import com.rout.app.data.runningman.label.LabelRepositori
 import com.rout.app.data.runningman.viu.EpisodeViu
 import com.rout.app.data.runningman.viu.ViuRepositori
@@ -81,6 +82,11 @@ private sealed interface KeadaanIsi {
  * saat halaman daftar episode atau halaman menontonnya dibuka. Alasannya sama
  * dengan Viu: beranda tidak boleh ikut menunggu unduhan yang panjang.
  *
+ * Arsip klip juga terpisah lewat [repositoriKlip]. Sumbernya arsip SBS yang
+ * panjang dan dibaca sepotong-sepotong saat bagian klipnya digulir, jadi
+ * bagiannya punya keadaan memuat dan gagalnya sendiri dan tidak ikut menahan
+ * beranda.
+ *
  * Keadaan pengingat tayang tidak dibaca modul ini: modul tidak mengenal
  * `AlarmManager` maupun simpanan pengaturan app. [pengingatAktif] dan
  * [onTogglePengingat] datang dari app, yang memegang pengingatnya.
@@ -92,6 +98,7 @@ private sealed interface KeadaanIsi {
 @Composable
 fun RunningManScreen(
     repositori: RunningManRepositori,
+    repositoriKlip: KlipRepositori,
     repositoriViu: ViuRepositori,
     repositoriAbyss: AbyssRepositori,
     repositoriLabel: LabelRepositori,
@@ -140,6 +147,7 @@ fun RunningManScreen(
         )
         is KeadaanIsi.Siap -> IsiSiap(
             isi = sekarang.isi,
+            repositoriKlip = repositoriKlip,
             repositoriViu = repositoriViu,
             repositoriAbyss = repositoriAbyss,
             repositoriLabel = repositoriLabel,
@@ -162,6 +170,7 @@ fun RunningManScreen(
 @Composable
 private fun IsiSiap(
     isi: IsiRunningMan,
+    repositoriKlip: KlipRepositori,
     repositoriViu: ViuRepositori,
     repositoriAbyss: AbyssRepositori,
     repositoriLabel: LabelRepositori,
@@ -246,7 +255,7 @@ private fun IsiSiap(
         )
 
         RutePreview -> PreviewPage(
-            isi = isi,
+            repositori = repositoriKlip,
             modifier = modifier,
             urutan = urutan,
             onSortChange = gantiUrutan,
@@ -255,7 +264,7 @@ private fun IsiSiap(
         )
 
         RuteKlip -> ClipPage(
-            isi = isi,
+            repositori = repositoriKlip,
             modifier = modifier,
             id = argumen,
             onBack = { buka(RutePreview) },
@@ -292,6 +301,7 @@ private fun IsiSiap(
 
         else -> IndexPage(
             isi = isi,
+            repositoriKlip = repositoriKlip,
             modifier = modifier,
             urutan = urutan,
             onSortChange = gantiUrutan,

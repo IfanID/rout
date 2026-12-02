@@ -3,10 +3,12 @@ package com.rout.app.runningman.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -143,6 +148,58 @@ internal fun RunningManPage(
 }
 
 /**
+ * Kerangka halaman yang isinya daftar panjang.
+ *
+ * Sama seperti [RunningManPage], tetapi isinya [LazyColumn] supaya baris yang
+ * jauh di bawah tidak ikut disusun seluruhnya. Dipisah dari [RunningManPage]
+ * karena `verticalScroll` dan `LazyColumn` tidak boleh bersarang: dua penggulung
+ * vertikal di satu kolom membuat tinggi isinya tak terbatas, dan Compose
+ * menolaknya saat halamannya dibuka.
+ *
+ * Angka tepinya sengaja sama dengan [RunningManPage] supaya kedua bentuk halaman
+ * tetap segaris.
+ */
+@Composable
+internal fun RunningManListPage(
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+    backToTop: Boolean = false,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    content: LazyListScope.() -> Unit,
+) {
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val side = if (maxWidth <= SideBreakpoint) SideNarrow else SideWide
+        val top = if (maxWidth <= SideBreakpoint) TopNarrow else TopWide
+        val bottom = if (maxWidth <= SideBreakpoint) BottomNarrow else BottomWide
+
+        val scope = rememberCoroutineScope()
+
+        LazyColumn(
+            state = state,
+            contentPadding = PaddingValues(top = top, bottom = bottom),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = verticalArrangement,
+            modifier = Modifier
+                .widthIn(max = ContentMaxWidth)
+                .fillMaxSize()
+                .padding(horizontal = side),
+            content = content,
+        )
+
+        // Ambangnya baris pertama: begitu daftarnya sudah bergerak, tombolnya
+        // berguna; di halaman yang muat satu layar penuh tombolnya tidak muncul.
+        if (backToTop && state.firstVisibleItemIndex > 0) {
+            BackToTopButton(
+                onClick = { scope.launch { state.animateScrollToItem(0) } },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+            )
+        }
+    }
+}
+
+/**
  * Baris tautan ke halaman induk, berdiri di atas judul.
  *
  * Tingginya dipaku 48 dp walau teksnya hanya 13 sp: tautan teks tetap sasaran
@@ -235,22 +292,6 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
         lineHeight = 20.8.sp,
         letterSpacing = 0.08.em,
         fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-/**
- * Pemberitahuan data contoh di kaki setiap halaman. Warnanya sengaja redup:
- * ini keterangan tentang kejujuran isi, bukan peringatan yang perlu dibaca
- * lebih dulu.
- */
-@Composable
-internal fun SampleNotice(modifier: Modifier = Modifier) {
-    Text(
-        text = stringResource(R.string.rm_data_contoh),
-        modifier = modifier.padding(top = 32.dp),
-        fontSize = 12.sp,
-        lineHeight = 19.2.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

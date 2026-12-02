@@ -35,7 +35,7 @@ const val NAMA_BASIS_DATA = "rout.db"
         LabelREntity::class,
         LabelTersediaEntity::class,
     ],
-    version = 9,
+    version = 10,
 )
 @TypeConverters(Konversi::class)
 abstract class RoutDatabase : RoomDatabase() {
@@ -194,6 +194,31 @@ private val MigrasiBuangPosisiDariDelapan = object : Migration(8, 9) {
 }
 
 /**
+ * Bentuk tabel klip disamakan dengan arsip SBS: nomor episode dan tanggalnya
+ * boleh kosong, kolom `gambar` ditambahkan, dan kolom `populer` dibuang karena
+ * urutan terpopuler dikerjakan SBS, bukan disimpan di sini.
+ *
+ * Isinya cuma salinan hasil unduhan, jadi tabelnya ditulis ulang, bukan
+ * dipindahkan kolom demi kolom; arsipnya disegarkan begitu halaman klip dibuka
+ * lagi.
+ */
+private val MigrasiKeKlipSbs = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `klip`")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `klip` (" +
+                "`id` TEXT NOT NULL, " +
+                "`judul` TEXT NOT NULL, " +
+                "`nomorEpisode` INTEGER, " +
+                "`tanggal` INTEGER, " +
+                "`detik` INTEGER NOT NULL, " +
+                "`gambar` TEXT, " +
+                "PRIMARY KEY(`id`))",
+        )
+    }
+}
+
+/**
  * Membuka basis data yang dipakai bersama seluruh repositori.
  *
  * Kalau tiap repositori membuat contohnya sendiri, berkas yang sama dibuka dua
@@ -232,5 +257,6 @@ private fun buatBasisData(konteks: Context): RoutDatabase =
             MigrasiKeTerbitan,
             MigrasiBuangPosisiDariTujuh,
             MigrasiBuangPosisiDariDelapan,
+            MigrasiKeKlipSbs,
         )
         .build()

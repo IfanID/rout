@@ -7,16 +7,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.rout.app.data.runningman.model.Anggota
+import com.rout.app.runningman.R
 import com.rout.app.runningman.episode.EpisodeThumb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -73,6 +80,62 @@ internal fun SampulJaringan(
             .background(colors.surfaceContainerHigh)
             .border(1.dp, colors.outlineVariant, SampulBentuk),
     )
+}
+
+/**
+ * Foto anggota bulat, dimuat dari jaringan menurut [Anggota.foto].
+ *
+ * Selama gambarnya belum turun atau gagal, yang tampil mark huruf pertama
+ * nama, jadi barisnya tidak pernah kosong dan tingginya tidak berubah.
+ * Potongannya dibias ke atas seperti `object-position: center 25%` di
+ * halaman web, supaya wajah tidak terpotong di dagu.
+ */
+@Composable
+internal fun FotoAnggota(anggota: Anggota, modifier: Modifier = Modifier, ukuran: Dp = 56.dp) {
+    val lokal = fotoLokal(anggota.kunci)
+    if (lokal != null) {
+        Image(
+            painter = painterResource(lokal),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+                .size(ukuran)
+                .clip(CircleShape),
+        )
+        return
+    }
+
+    val alamat = anggota.foto ?: ""
+    val gambar by produceState<Bitmap?>(null, alamat) {
+        value = muatSampul(alamat, "")
+    }
+
+    val isi = gambar
+    if (isi == null) {
+        PhotoMark(initial = anggota.latin.take(1), size = ukuran, modifier = modifier)
+        return
+    }
+
+    Image(
+        bitmap = isi.asImageBitmap(),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alignment = BiasAlignment(0f, -0.5f),
+        modifier = modifier
+            .size(ukuran)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+    )
+}
+
+/**
+ * Dua anggota yang fotonya cuma ada di repo rout-web dan tidak punya alamat
+ * publik, jadi berkasnya ikut dibundel. Sisanya null dan dimuat dari jaringan.
+ */
+private fun fotoLokal(kunci: String): Int? = when (kunci) {
+    "gary" -> R.drawable.gary
+    "songjoongki" -> R.drawable.song_joong_ki
+    else -> null
 }
 
 /** Satu sampul dari jaringan, atau null kalau gagal di tahap mana pun. */

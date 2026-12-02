@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.rout.app.R
 import com.rout.app.data.runningman.abyss.buatAbyssRepositori
+import com.rout.app.data.runningman.klip.buatKlipRepositori
 import com.rout.app.data.runningman.label.buatLabelRepositori
 import com.rout.app.data.runningman.buatRunningManRepositori
 import com.rout.app.data.runningman.viu.buatViuRepositori
@@ -82,6 +83,9 @@ fun Shell(
     // guna dan dua layar bisa menampilkan isi yang berbeda.
     val konteks = LocalContext.current
     val repositoriRunningMan = remember(konteks) { buatRunningManRepositori(konteks) }
+    // Arsip klip punya sumber dan irama sendiri: dibaca sepotong-sepotong dari
+    // SBS saat bagian klipnya digulir, jadi dipisah dari isi beranda.
+    val repositoriKlip = remember(konteks) { buatKlipRepositori(konteks) }
     val repositoriViu = remember { buatViuRepositori() }
     // Daftarnya datang dari berkas terbitan di GitHub, jadi APK tidak membawa
     // kunci abyss sama sekali. Daftarnya tetap baru dibaca saat halaman episode
@@ -198,6 +202,7 @@ fun Shell(
                 } else if (active == RunningManSlot) {
                     RunningManScreen(
                         repositori = repositoriRunningMan,
+                        repositoriKlip = repositoriKlip,
                         repositoriViu = repositoriViu,
                         repositoriAbyss = repositoriAbyss,
                         repositoriLabel = repositoriLabel,

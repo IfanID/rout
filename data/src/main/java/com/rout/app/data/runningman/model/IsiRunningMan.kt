@@ -12,6 +12,6 @@ package com.rout.app.data.runningman.model
 data class IsiRunningMan(
     val acara: Acara,
     val jadwal: Jadwal,
-    val klip: List<Klip>,
     val anggota: List<Anggota>,
+    val tentang: List<String>,
 )

@@ -42,8 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rout.app.data.runningman.klip.KlipRepositori
 import com.rout.app.data.runningman.model.IsiRunningMan
 import com.rout.app.data.runningman.model.Jadwal
+import com.rout.app.data.runningman.model.Klip
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.LocalTime
@@ -53,6 +55,7 @@ import com.rout.app.runningman.R
 import com.rout.app.runningman.klip.KlipList
 import com.rout.app.runningman.ui.Badge
 import com.rout.app.runningman.ui.CountPill
+import com.rout.app.runningman.ui.EmptyNote
 import com.rout.app.runningman.ui.MetaItem
 import com.rout.app.runningman.ui.MicroLabel
 import com.rout.app.runningman.ui.PageSub
@@ -60,7 +63,6 @@ import com.rout.app.runningman.ui.PageTitle
 import com.rout.app.runningman.ui.PillButton
 import com.rout.app.runningman.ui.RunningManPage
 import com.rout.app.runningman.ui.RunningManSort
-import com.rout.app.runningman.ui.SampleNotice
 import com.rout.app.runningman.ui.SectionHeading
 import com.rout.app.runningman.ui.SortTabs
 import com.rout.app.runningman.ui.tanggalPanjang
@@ -73,10 +75,15 @@ private val ZonaSeoul = ZoneId.of("Asia/Seoul")
 // bagian live tidak terdorong jauh ke bawah.
 private val TinggiKlipBeranda = 320.dp
 
+// Berapa klip terbaru yang dimuat beranda. Lebih banyak dari yang muat di
+// kotaknya, jadi menggulir kotaknya tidak langsung kehabisan isi.
+private const val JumlahKlipBeranda = 20
+
 /** Beranda Running Man: jadwal tayang, pintasan, klip terbaru, dan live. */
 @Composable
 internal fun IndexPage(
     isi: IsiRunningMan,
+    repositoriKlip: KlipRepositori,
     urutan: RunningManSort,
     onSortChange: (RunningManSort) -> Unit,
     onOpenDetail: () -> Unit,
@@ -88,6 +95,12 @@ internal fun IndexPage(
     onTogglePengingat: (Jadwal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Klipnya datang dari arsip SBS, jadi bagian ini punya keadaannya sendiri:
+    // bagian lain beranda tetap tampil walau arsipnya belum turun atau gagal.
+    val daftarKlip by produceState<List<Klip>?>(initialValue = null, repositoriKlip, urutan) {
+        value = repositoriKlip.muat(urutan.urutan, offset = 0, batas = JumlahKlipBeranda)
+    }
+
     RunningManPage(modifier) {
         PageTitle(stringResource(R.string.rm_judul))
         PageSub(stringResource(R.string.rm_sub), iconRes = R.drawable.ic_tv)
@@ -143,11 +156,16 @@ internal fun IndexPage(
         SectionHeading(stringResource(R.string.rm_bagian_klip))
         KlipToolbar(urutan = urutan, onSortChange = onSortChange, onOpenPreview = onOpenPreview)
         Spacer(Modifier.height(12.dp))
-        KlipList(
-            daftar = isi.klip,
-            onOpen = { onOpenClip(it.id) },
-            tinggiMaks = TinggiKlipBeranda,
-        )
+        val klipBeranda = daftarKlip
+        when {
+            klipBeranda == null -> EmptyNote(stringResource(R.string.rm_klip_memuat))
+            klipBeranda.isEmpty() -> EmptyNote(stringResource(R.string.rm_klip_kosong))
+            else -> KlipList(
+                daftar = klipBeranda,
+                onOpen = { onOpenClip(it.id) },
+                tinggiMaks = TinggiKlipBeranda,
+            )
+        }
 
         SectionHeading(stringResource(R.string.rm_bagian_live))
         LiveSection(
@@ -155,8 +173,6 @@ internal fun IndexPage(
             tautan = isi.acara.tautanLive,
             modifier = Modifier.fillMaxWidth(),
         )
-
-        SampleNotice()
     }
 }
 

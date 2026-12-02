@@ -6,10 +6,6 @@
     <string name="rm_gagal">Isi Running Man tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
     <string name="rm_cobaLagi">Coba lagi</string>
 
-    <!-- Pemberitahuan yang berdiri di setiap halaman Running Man. Jadwalnya
-         sudah dari SBS dan episodenya dari abyss; daftar klipnya belum. -->
-    <string name="rm_data_contoh">Jadwal tayang sudah diambil dari SBS. Daftar klip masih data contoh sampai arsipnya terunduh.</string>
-
     <!-- Tautan kembali dan tombol bersama. -->
     <string name="rm_kembali_index">Beranda Running Man</string>
     <string name="rm_kembali_episode">Semua episode</string>
@@ -43,7 +39,7 @@
     <string name="rm_jalan_sub_indo_keterangan">Subtitle Indonesia</string>
     <string name="rm_jalan_viu_judul">Viu</string>
     <string name="rm_jalan_viu_keterangan">Diputar di dalam Rout</string>
-    <string name="rm_bagian_klip">Klip</string>
+    <string name="rm_bagian_klip">Pratinjau</string>
     <string name="rm_lihat_semua">Lihat semua</string>
     <string name="rm_bagian_live">Tayangan Langsung</string>
     <string name="rm_live_memuat">Memuat tayangan langsung.</string>
@@ -63,14 +59,13 @@
     <string name="rm_info_meta_mulai">Tayang sejak 2010</string>
     <string name="rm_info_meta_durasi">80-95 menit</string>
     <string name="rm_info_bagian_tentang">Tentang acara</string>
-    <string name="rm_info_contoh">Teks contoh. Ringkasan acara belum diambil dari sumber resmi, jadi bagian ini hanya memuat kalimat penanda sampai jaringan tersambung.</string>
-    <string name="rm_info_contoh_lanjutan">Isi aslinya berupa ringkasan acara dan keterangan jaringannya. Kalimat penanda ini tidak akan terlihat lagi setelah datanya nyata.</string>
-    <string name="rm_info_bagian_anggota">Anggota</string>
+    <string name="rm_info_bagian_anggota">Pengenalan anggota</string>
     <string name="rm_info_kelompok_aktif">Aktif</string>
     <string name="rm_info_kelompok_keluar">Sudah keluar</string>
     <string name="rm_info_keluar">Keluar %1$s</string>
-    <string name="rm_info_deskripsi_contoh">Deskripsi contoh, diisi setelah data anggota tersedia.</string>
-    <string name="rm_info_karier">Karier</string>
+    <string name="rm_info_karier">Riwayat karier</string>
+    <string name="rm_info_foto">Foto: %1$s</string>
+    <string name="rm_info_anggota_bawah">Nama dan profil mengikuti data SBS, yang belum pernah diperbarui: 지예은 yang bergabung sejak 2024 tidak ada di sana, dan 이광수 serta 전소민 sudah dihapus dari daftar itu. Penanda status diambil dari laporan media Korea.</string>
     <string name="rm_info_bagian_statistik">Statistik</string>
     <string name="rm_info_stat_anggota">Anggota tetap</string>
     <string name="rm_info_stat_keluar">Sudah keluar</string>
@@ -154,18 +149,23 @@
     <string name="rm_tonton_sub">Running Man</string>
     <string name="rm_tonton_sedang">Sedang diputar</string>
     <string name="rm_tonton_tak_ada">Episode ini tidak ada di daftar abyss.</string>
-    <!-- Dipakai kotak pemutar klip, yang videonya belum tersambung. -->
-    <string name="rm_tonton_pemutar">Pemutar video belum ada di aplikasi ini.</string>
     <string name="rm_tonton_sebelum">Episode %1$d</string>
     <string name="rm_tonton_sesudah">Episode %1$d</string>
     <string name="rm_tonton_lain">Stream lain</string>
     <string name="rm_tonton_paling_baru">Paling baru</string>
 
-    <!-- Halaman klip. -->
-    <string name="rm_klip_judul">Klip</string>
+    <!-- Halaman klip. Sumbernya arsip SBS, jadi halamannya punya keadaan
+         memuat dan gagalnya sendiri; daftarnya dimuat bertahap saat digulir. -->
+    <string name="rm_klip_judul">Pratinjau</string>
     <string name="rm_klip_sub">Semua klip yang tercatat, terbaru di atas.</string>
     <string name="rm_klip_jumlah">klip</string>
-    <string name="rm_klip_kosong">Belum ada klip yang bisa dimuat. Coba lagi nanti.</string>
+    <string name="rm_klip_memuat">Memuat klip.</string>
+    <string name="rm_klip_memuat_lagi">Memuat klip berikutnya…</string>
+    <string name="rm_klip_kosong">Klip tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
+    <string name="rm_klip_tak_ada">Klip ini tidak ada di arsip.</string>
     <string name="rm_klip_akhir">Akhir daftar.</string>
     <string name="rm_klip_lain">Klip lain</string>
+    <string name="rm_klip_menyiapkan">Menyiapkan klip…</string>
+    <string name="rm_klip_tak_bisa">Klip ini tidak bisa diputar lagi dari SBS.</string>
+    <string name="rm_klip_tak_termuat">Pemutar tidak termuat di perangkat ini.</string>
 </resources>
