@@ -1,6 +1,7 @@
 package com.rout.app.runningman.episode
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -92,6 +93,7 @@ private val SheetShape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
 internal fun EpisodePage(
     repositori: AbyssRepositori,
     repositoriLabel: LabelRepositori,
+    scrollState: ScrollState,
     onBack: () -> Unit,
     onOpenEpisode: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -115,6 +117,7 @@ internal fun EpisodePage(
         IsiEpisode(
             daftar = daftar,
             repositoriLabel = repositoriLabel,
+            scrollState = scrollState,
             onBack = onBack,
             onOpenEpisode = onOpenEpisode,
         )
@@ -126,6 +129,7 @@ internal fun EpisodePage(
 private fun IsiEpisode(
     daftar: List<Episode>,
     repositoriLabel: LabelRepositori,
+    scrollState: ScrollState,
     onBack: () -> Unit,
     onOpenEpisode: (Int) -> Unit,
 ) {
@@ -151,7 +155,7 @@ private fun IsiEpisode(
         nomorR = repositoriLabel.labelR()
     }
 
-    RunningManPage(backToTop = true) {
+    RunningManPage(backToTop = true, scrollState = scrollState) {
         BackRow(stringResource(R.string.rm_kembali_index), onBack)
         PageTitle(stringResource(R.string.rm_episode_judul))
         PageSub(stringResource(R.string.rm_episode_sub))

@@ -1,6 +1,7 @@
 package com.rout.app.runningman
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -175,6 +176,11 @@ private fun IsiSiap(
     var urutanNama by rememberSaveable { mutableStateOf(RunningManSort.TERBARU.name) }
     val urutan = RunningManSort.valueOf(urutanNama)
 
+    // Posisi gulir daftar episode diangkat ke sini supaya bertahan saat rute
+    // berganti. IsiSiap tetap hidup selama layar Running Man terbuka, jadi
+    // kembali dari pemutar menempatkan daftar persis di titik gulir terakhir.
+    val gulirEpisode = rememberScrollState()
+
     // Daftar dan nomor episode Viu yang sedang ditonton. Ditahan di sini supaya
     // layar menonton tidak mengunduh ulang daftar dari Viu setiap kali dibuka.
     var daftarViuTonton by rememberSaveable(stateSaver = SaverDaftarViuTonton) {
@@ -225,6 +231,7 @@ private fun IsiSiap(
         RuteEpisode -> EpisodePage(
             repositori = repositoriAbyss,
             repositoriLabel = repositoriLabel,
+            scrollState = gulirEpisode,
             modifier = modifier,
             onBack = { buka(RuteIndex) },
             onOpenEpisode = { nomor -> buka(RuteStreaming, nomor.toString()) },

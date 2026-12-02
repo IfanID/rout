@@ -1,5 +1,6 @@
 package com.rout.app.runningman.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -57,11 +58,26 @@ private val BottomWide = 64.dp
  *
  * [backToTop] memasang tombol kembali ke atas yang muncul setelah halaman
  * digulir lebih dari satu layar. Dipakai daftar panjang saja.
+ *
+ * [scrollState] bisa datang dari luar supaya posisi gulirnya bertahan lintas
+ * rute; kalau tidak diberikan, halaman memakai keadaannya sendiri.
+ *
+ * [tetap] menampung isi yang tidak ikut bergulir, ditahan di atas [content].
+ * Dipakai halaman menonton untuk pemutarnya: halaman pemutar sudah memasang
+ * `touch-action: none` pada bar kemajuannya, tapi aturan itu hanya berlaku di
+ * dalam halaman web dan tidak dihormati gulir Compose. Selama pemutarnya duduk
+ * di dalam area bergulir, geseran bar yang agak miring ke atas atau bawah
+ * direbut gulir halaman dan titiknya lepas dari jari. Halaman aslinya sendiri
+ * tidak pernah menggulir (`html { overflow: hidden }`), jadi memang tidak ada
+ * yang merebut geseran di sana. Tinggi bagian tetap dibatasi supaya isi yang
+ * bergulir tetap mendapat ruang, bahkan di layar yang pendek.
  */
 @Composable
 internal fun RunningManPage(
     modifier: Modifier = Modifier,
     backToTop: Boolean = false,
+    scrollState: ScrollState = rememberScrollState(),
+    tetap: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -69,29 +85,55 @@ internal fun RunningManPage(
         val top = if (maxWidth <= SideBreakpoint) TopNarrow else TopWide
         val bottom = if (maxWidth <= SideBreakpoint) BottomNarrow else BottomWide
 
-        val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
 
+        // Sisa tinggi selalu disisakan untuk isi yang bergulir; pemutar boleh
+        // besar, tapi tidak sampai menutup daftar di bawahnya.
+        val tinggiTetapMaks = maxHeight * 0.62f
+
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scroll),
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (tetap != null) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = ContentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(start = side, end = side, top = top)
+                        .heightIn(max = tinggiTetapMaks),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = tetap,
+                )
+            }
+
             Column(
                 modifier = Modifier
-                    .widthIn(max = ContentMaxWidth)
                     .fillMaxWidth()
-                    .padding(start = side, end = side, top = top, bottom = bottom)
-                    .align(Alignment.CenterHorizontally),
-                content = content,
-            )
+                    .weight(1f)
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = ContentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(
+                            start = side,
+                            end = side,
+                            top = if (tetap == null) top else 0.dp,
+                            bottom = bottom,
+                        ),
+                    content = content,
+                )
+            }
         }
 
         // Ambangnya satu layar: di halaman pendek tombolnya tidak akan muncul,
         // dan di halaman panjang angkanya ikut ukuran layar pemakainya.
-        if (backToTop && scroll.viewportSize > 0 && scroll.value > scroll.viewportSize) {
+        if (backToTop && scrollState.viewportSize > 0 && scrollState.value > scrollState.viewportSize) {
             BackToTopButton(
-                onClick = { scope.launch { scroll.animateScrollTo(0) } },
+                onClick = { scope.launch { scrollState.animateScrollTo(0) } },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp),

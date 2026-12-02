@@ -412,6 +412,44 @@ Tanpa label, tinggal pil nomornya seperti semula. Dial bagian ini tetap
 ENERGY 2 / RHYTHM 2 / MOTION 1: tidak ada gerak baru, dan tanda R memakai latar
 aksen penuh supaya beda dari label biasa yang latarnya aksen tipis.
 
+### Autoplay dan posisi daftar episode
+
+Pemutar abyss tidak memutar sendiri di perangkat sentuh, jadi putar diminta
+skrip pembungkusnya. Autoplaynya hanya di awal, sesudah iklan, dan lewat
+`jwplayer` yang sama dengan kendali bawaannya: `play()` dicoba terus sampai
+videonya benar-benar jalan, dengan batas sekitar delapan detik sebagai jaring
+pengaman. Skrip berhenti dan tidak pernah mencoba lagi begitu videonya jalan,
+dialog lanjut-menonton muncul, bar kemajuan digeser, atau pemakai menyentuh
+pemutarnya. Keadaan `playing` dan `buffering` tidak pernah diganggu, sebab bar
+kemajuan jwplayer dibaca lewat sentuhan yang sama. Saat bar kemajuannya sendiri
+sedang ditahan dan digeser, jwplayer menjeda videonya dan menandainya dengan
+kelas `jw-flag-dragging`; selama tanda itu ada, permintaan putar ditahan sama
+sekali supaya titiknya tidak lepas dari jari. Pemeriksaan berkala di skrip
+pembungkus memakai `textContent`, bukan `innerText`, supaya tidak memaksa tata
+ulang halaman pemutar. Elemen `<video>` tidak dipanggil langsung; memutarnya di
+luar jwplayer membuat kendali pemutar, termasuk bar kemajuan, tidak sinkron.
+Riwayat lanjut-menonton tetap milik pemutar abyss sendiri; Rout tidak menyimpan
+posisi apa pun dan tidak menyuntikkannya ke pemutar. Kalau pemutar abyss
+memunculkan dialog "Continue watching", putar otomatisnya berhenti dan pemakainya
+dibiarkan memilih; skrip tidak menekan tombol dialognya.
+
+Pemutarnya duduk di bagian tetap halaman, di luar area yang bergulir (slot `tetap`
+pada `RunningManPage`). Halaman pemutar abyss sudah melarang gulir lewat
+`touch-action: none` pada bar kemajuannya, dan halaman aslinya memang tidak pernah
+menggulir (`html { overflow: hidden }`); larangan itu hanya berlaku di dalam
+halaman web dan tidak dihormati gulir Compose. Selama pemutar berada di dalam area
+bergulir, geseran bar yang agak miring ke atas atau bawah direbut gulir halaman dan
+titiknya lepas dari jari. Tinggi bagian tetap dibatasi supaya daftar di bawahnya
+tetap mendapat ruang dan tetap bisa digulir, termasuk di layar pendek.
+
+Yang dibutuhkan dari daftar episode cuma satu: pemakai yang barusan menonton
+episode 2 dan berada di baris bawah daftar tidak dilempar kembali ke atas saat
+menutup pemutarnya. Posisi gulirnya diangkat ke keadaan halaman Running Man
+(`rememberScrollState` di `IsiSiap`) lalu diteruskan ke `EpisodePage` dan
+`RunningManPage`. Karena keadaan halaman tetap hidup saat rute berganti, daftar
+kembali persis di titik gulir terakhir, bukan disejajarkan ke baris tertentu.
+Tidak ada bar progres, angka waktu, atau penanda riwayat di barisnya.
+
 ### Masuk Viu dan episode premium
 
 Sebagian episode Viu hanya bisa ditonton dengan akun, jadi halaman Episode

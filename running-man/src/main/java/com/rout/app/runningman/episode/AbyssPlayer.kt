@@ -57,6 +57,10 @@ private const val TagAbyss = "RoutAbyss"
  *
  * Kendali putar, mutu, dan suaranya tetap milik abyss. Layar penuhnya
  * ditangani [LayarPenuh], sama seperti pemutar Viu.
+ *
+ * Posisi tontonan tidak dikelola di sini: riwayatnya biarlah milik pemutar
+ * abyss sendiri. Yang diperbaiki cuma putarnya, supaya episodenya jalan sendiri
+ * tanpa disentuh.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -263,15 +267,24 @@ private fun muatPemutar(pemutarView: WebView, pemutar: String) {
  * jadi nol dan pemutarnya tidak tergambar walau isinya jalan. Cara yang sama
  * sudah dipakai pemutar YouTube di beranda (`LiveSection`).
  *
- * Skrip di halaman ini menutup lapisan iklan pemutar, supaya pemakai tidak
- * perlu mengetuk segitiga dua kali, lalu memutar episode yang belum pernah
- * ditonton. Episode yang punya posisi tersimpan TIDAK dipaksa putar: pemutar
- * abyss menampilkan dialog lanjut-menonton untuknya, dan pemaksaan putar membuat
- * pemakai tidak sempat memilih Continue atau Cancel.
+ * Skrip di halaman ini menutup lapisan iklan pemutar, lalu memutar episodenya
+ * tanpa menunggu disentuh. Autoplaynya hanya di awal dan lewat `jwplayer` yang
+ * sama dengan kendali bawaan: `play()` dicoba terus sampai videonya benar-benar
+ * jalan, dengan batas sekitar delapan detik sebagai jaring pengaman. Skrip
+ * berhenti dan tidak pernah mencoba lagi begitu videonya jalan, dialog
+ * lanjut-menonton muncul, atau pemakai menyentuh pemutarnya. Keadaan `playing`
+ * dan `buffering` tidak pernah diganggu, sebab bar kemajuan jwplayer dibaca
+ * lewat sentuhan yang sama. Elemen `<video>` tidak dipanggil langsung;
+ * memutarnya di luar jwplayer membuat kendali pemutar, termasuk bar kemajuan,
+ * tidak sinkron.
  *
- * Penutupan lapisan dan pembacaan posisi tontonan bekerja karena pembungkus dan
- * iframe se-asal (`player.abyssplayer.com`); kalau tidak, keduanya gagal
- * diam-diam dan pemutar kembali ke perilaku manual.
+ * Dialog lanjut-menonton milik pemutar abyss diperlakukan sebaliknya: begitu
+ * dialog itu terlihat, putar otomatis berhenti dan tombolnya tidak pernah
+ * ditekan skrip, jadi pemakainya yang memilih.
+ *
+ * Penutupan lapisan bekerja karena pembungkus dan iframe se-asal
+ * (`player.abyssplayer.com`); kalau tidak, penutupannya gagal diam-diam dan
+ * pemutar kembali ke perilaku manual.
  *
  * `allow="autoplay"` ditambahkan karena Chrome menahan putar otomatis di dalam
  * iframe yang tidak menyebut izinnya. Dua atribut lain disalin dari halaman web
@@ -329,88 +342,179 @@ private fun pembungkusPemutar(pemutar: String): String = """
           if (!f) return null;
           try { return f.contentWindow; } catch (e) { return null; }
         }
-        // Slug episode, yaitu bagian setelah '/' pada alamat pemutarnya. Dipakai
-        // untuk mencari posisi tontonan yang disimpan halaman abyss.
-        function slugPemutar() {
-          var jendela = jendelaPemutar();
-          if (!jendela) return '';
-          try {
-            var jalur = (jendela.location.pathname || '').replace(/^\/+/, '');
-            return jalur.split('/')[0];
-          } catch (e) {
-            return '';
-          }
-        }
-        // Halaman pemutar menyimpan posisi tontonan di localStorage dengan kunci
-        // "watching:" + slug dan nilai angka detik. Kunci itu yang diperiksa
-        // lebih dulu; awalan kuncinya bisa berubah, jadi kalau tidak ketemu,
-        // nilainya dicari pada kunci mana pun yang berakhiran slug.
-        function sudahPernahDitonton() {
-          var jendela = jendelaPemutar();
-          var slug = slugPemutar();
-          if (!jendela || !slug) return false;
-          try {
-            var simpanan = jendela.localStorage;
-            var utama = Number(simpanan.getItem('watching:' + slug));
-            if (isFinite(utama) && utama > 0) return true;
-            for (var i = 0; i < simpanan.length; i++) {
-              var kunci = simpanan.key(i);
-              if (!kunci || kunci.length < slug.length) continue;
-              if (kunci.slice(-slug.length) !== slug) continue;
-              var nilai = Number(simpanan.getItem(kunci));
-              if (isFinite(nilai) && nilai > 0) return true;
-            }
-          } catch (e) {}
-          return false;
-        }
         // Lapisan iklan halaman pemutar baru menyingkir setelah dua ketukan,
-        // sebab antreannya berisi dua iklan. Ketukan itu dilakukan dari sini.
-        // Lapisan yang belum pernah ada belum dianggap hilang: iframe bisa masih
-        // memuat dokumen kosong saat pemeriksaan pertama.
-        var pernahAda = false;
+        // sebab antreannya berisi dua iklan. Ketukan itu dilakukan dari sini
+        // selama autoplay masih berjalan, dan tidak menahan putarnya.
         function hapusLapisan() {
           var dokumen = dokPemutar();
-          if (!dokumen) return false;
+          if (!dokumen) return;
           var lapisan = dokumen.getElementById('overlay');
-          if (!lapisan) return pernahAda;
-          pernahAda = true;
+          if (!lapisan) return;
           try { lapisan.click(); } catch (e) {}
           try { lapisan.click(); } catch (e) {}
+        }
+        // Lapisan iklan hilang kalau elemennya sudah tidak ada lagi. Dipakai
+        // untuk menahan `play()` sampai iklannya benar-benar tersingkir.
+        function lapisanHilang() {
+          var dokumen = dokPemutar();
+          if (!dokumen) return false;
           return !dokumen.getElementById('overlay');
         }
-        // Pemutar abyss tidak memutar sendiri di perangkat sentuh, jadi putarnya
-        // diminta dari sini. Gagal diam-diam: tombol play bawaannya tetap ada.
-        function mintaPutar() {
+        // Bar kemajuan jwplayer menandai dirinya dengan kelas `jw-flag-dragging`
+        // selama titiknya ditahan dan digeser. Selama itu jwplayer sendiri yang
+        // menjeda videonya, dan keadaan `paused` itu tidak boleh disalahartikan
+        // sebagai pemutar yang belum jalan: `play()` yang dikirim di situ
+        // menarik videonya jalan lagi sehingga titiknya lepas dari jari.
+        function sedangDigeser() {
+          var dokumen = dokPemutar();
+          if (!dokumen || typeof dokumen.querySelector !== 'function') return false;
+          return !!dokumen.querySelector('.jw-flag-dragging');
+        }
+        // Keadaan pemutar, atau null kalau belum terpasang. Angka dan statusnya
+        // dibaca satu per satu di dalam penjagaan sendiri, sebab pemutar yang
+        // belum siap bisa melempar di salah satu pembacaan saja.
+        function keadaanPemutar() {
           var jendela = jendelaPemutar();
-          if (!jendela) return false;
+          if (!jendela || !jendela.jwplayer) return null;
           try {
-            if (!jendela.jwplayer) return false;
             var pemutar = jendela.jwplayer();
-            if (!pemutar || typeof pemutar.play !== 'function') return false;
-            var keadaan = pemutar.getState ? pemutar.getState() : '';
-            if (keadaan === 'playing') return true;
-            if (keadaan === '' || keadaan === 'idle' || keadaan === 'paused') pemutar.play();
-            return false;
+            if (!pemutar) return null;
+            var detik = 0;
+            var durasi = 0;
+            var keadaan = '';
+            try { if (typeof pemutar.getPosition === 'function') detik = Number(pemutar.getPosition()) || 0; } catch (e) {}
+            try { if (typeof pemutar.getDuration === 'function') durasi = Number(pemutar.getDuration()) || 0; } catch (e) {}
+            try { if (typeof pemutar.getState === 'function') keadaan = pemutar.getState() || ''; } catch (e) {}
+            return { pemutar: pemutar, detik: detik, durasi: durasi, keadaan: keadaan };
           } catch (e) {
-            return false;
+            return null;
           }
+        }
+        // Sentuhan pemakai pada pemutarnya berarti kendali sudah pindah ke
+        // tangannya. Mulai saat itu paksaan putar tidak pernah jalan lagi, jadi
+        // video tidak bisa terputar sendiri setelah pemakai menjeda atau
+        // menggeser bar. Ketukan pada lapisan iklan dikecualikan: itu memang
+        // cara menyingkirkannya. Selama jarinya masih menekan, pemeriksaannya
+        // dilewati sama sekali. Pendengarnya pasif supaya cara sentuh halaman
+        // pemutarnya tidak ikut berubah.
+        var jariMenekan = false;
+        var pemakaiMenyentuh = false;
+        function catatSentuh(nama) {
+          var k = keadaanPemutar();
+          console.log('[Rout] ' + nama + ' keadaan=' + (k ? k.keadaan : 'n/a') +
+            ' detik=' + (k ? Math.round(k.detik) : 0));
+        }
+        function tekanMulai(peristiwa) {
+          jariMenekan = true;
+          var sasaran = peristiwa && peristiwa.target;
+          if (!sasaran || sasaran.id !== 'overlay') pemakaiMenyentuh = true;
+          catatSentuh('tekan');
+        }
+        function tekanSelesai() { jariMenekan = false; catatSentuh('lepas'); }
+        var sentuhPada = null;
+        function pasangSentuh() {
+          var dokumen = dokPemutar();
+          if (!dokumen || dokumen === sentuhPada) return;
+          var opsi = { capture: true, passive: true };
+          try {
+            dokumen.addEventListener('pointerdown', tekanMulai, opsi);
+            dokumen.addEventListener('pointerup', tekanSelesai, opsi);
+            dokumen.addEventListener('pointercancel', tekanSelesai, opsi);
+            dokumen.addEventListener('touchstart', tekanMulai, opsi);
+            dokumen.addEventListener('touchend', tekanSelesai, opsi);
+            dokumen.addEventListener('touchcancel', tekanSelesai, opsi);
+            sentuhPada = dokumen;
+          } catch (e) {}
+        }
+        // Pemutar dianggap sudah berjalan kalau statusnya `playing`, waktunya
+        // sudah lewat nol, atau elemen `<video>`-nya tidak dijeda. Status
+        // `buffering` sengaja tidak dihitung sendiri: itu keadaan yang muncul
+        // sesaat setelah bar kemajuan digeser, dan menghentikan autoplay di situ
+        // membuatnya berhenti sebelum videonya benar-benar jalan.
+        function sedangJalan() {
+          var k = keadaanPemutar();
+          if (k && (k.keadaan === 'playing' || k.detik > 0)) return true;
+          var dokumen = dokPemutar();
+          if (dokumen) {
+            var video = dokumen.querySelector('video');
+            if (video && !video.paused && !video.ended) return true;
+          }
+          return false;
+        }
+        // Putar diminta hanya saat pemutarnya benar-benar diam: statusnya belum
+        // ada, `idle`, atau `paused`. Keadaan `playing` dan `buffering` sengaja
+        // tidak disentuh, sebab memanggil `play()` di tengah geseran bar
+        // kemajuan membatalkan geserannya. Saat bar benar-benar digeser,
+        // permintaannya ditahan sama sekali: jwplayer menjeda sendiri selama
+        // geseran, dan jeda itu bukan tanda pemutarnya belum jalan. Jalur
+        // jwplayer ini sama dengan kendali bawaannya; elemen `<video>` tidak
+        // dipanggil langsung. Mengembalikan true kalau `play()` dikirim.
+        function mintaPutar() {
+          var k = keadaanPemutar();
+          if (!k) return false;
+          if (sedangDigeser()) return false;
+          var diam = k.keadaan === '' || k.keadaan === 'idle' || k.keadaan === 'paused';
+          if (!diam || typeof k.pemutar.play !== 'function') return false;
+          console.log('[Rout] mintaPutar -> play() keadaan=' + k.keadaan);
+          try { k.pemutar.play(); } catch (e) {}
+          return true;
         }
         pasangUkuran();
         window.addEventListener('resize', pasangUkuran);
         [0, 300, 1000, 2000, 4000].forEach(function (t) { setTimeout(pasangUkuran, t); });
-        // Autoplay hanya untuk episode yang belum pernah ditonton. Episode yang
-        // sudah punya posisi tersimpan dibiarkan di tombol play, supaya pemakai
-        // sempat memilih Continue atau Cancel pada dialog lanjut-menonton abyss.
+        // Dialog lanjut-menonton abyss menahan putar dan menunggu pilihan
+        // pemakai. Selama dialognya terlihat, putar otomatis dihentikan; skrip
+        // tidak pernah menekan tombolnya, jadi pemakainya yang menentukan.
+        function adaDialogLanjut() {
+          var dokumen = dokPemutar();
+          if (!dokumen || !dokumen.body) return false;
+          // textContent dipakai, bukan innerText: innerText memaksa tata ulang
+          // halaman pemutar dan pemeriksaan berkala itu sendiri yang membuat
+          // pemutarannya tersendat.
+          var teks = dokumen.body.textContent || '';
+          if (/continue watching/i.test(teks)) return true;
+          var tombol = dokumen.querySelectorAll('button, a, [role="button"]');
+          var adaContinue = false;
+          var adaCancel = false;
+          for (var i = 0; i < tombol.length; i++) {
+            var t = (tombol[i].textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (t === 'continue') adaContinue = true;
+            if (t.indexOf('cancel') === 0) adaCancel = true;
+          }
+          return adaContinue && adaCancel;
+        }
+        // Putar dicoba terus sampai videonya benar-benar jalan, bukan dijatah
+        // beberapa kali: percobaan yang datang sebelum pemutarnya siap pernah
+        // habis duluan sehingga videonya lama hitam. Percobaannya berhenti dan
+        // tidak pernah dimulai lagi begitu videonya jalan, dialog
+        // lanjut-menonton muncul, bar kemajuan digeser, atau pemakai menyentuh
+        // pemutarnya. Batas empat puluh tik (sekitar delapan detik) cuma jaring
+        // pengaman kalau pemutarnya gagal memuat. Jeda 200 ms dipakai supaya
+        // tidak ada tambahan tunggu satu tik penuh saat pemutarnya baru siap.
         var tik = 0;
-        var penjaga = setInterval(function () {
+        var penjaga = null;
+        function langkah() {
           tik++;
-          if (tik > 150) { clearInterval(penjaga); return; }
-          if (!hapusLapisan()) return;
-          var jendela = jendelaPemutar();
-          if (!jendela || !jendela.jwplayer) return;
-          if (sudahPernahDitonton()) { clearInterval(penjaga); return; }
-          if (mintaPutar()) clearInterval(penjaga);
-        }, 300);
+          if (tik > 40) { clearInterval(penjaga); return; }
+          pasangSentuh();
+          if (pemakaiMenyentuh) { console.log('[Rout] autoplay mati: pemakai menyentuh'); clearInterval(penjaga); return; }
+          if (sedangDigeser()) { console.log('[Rout] autoplay mati: bar kemajuan digeser'); clearInterval(penjaga); return; }
+          hapusLapisan();
+          if (!lapisanHilang()) return;
+          if (jariMenekan) return;
+          if (adaDialogLanjut()) { console.log('[Rout] autoplay mati: ada dialog'); clearInterval(penjaga); return; }
+          if (sedangJalan()) { console.log('[Rout] autoplay mati: video jalan'); clearInterval(penjaga); return; }
+          mintaPutar();
+        }
+        penjaga = setInterval(langkah, 200);
+        // Iframe biasanya selesai memuat sebelum tik berikutnya, jadi langkah
+        // dijalankan segera saat itu supaya iklannya lekas tersingkir dan
+        // putarnya lekas diminta.
+        var kotak = document.getElementById('pemutar');
+        if (kotak) {
+          try { kotak.addEventListener('load', langkah); } catch (e) {}
+        }
+        langkah();
       </script>
     </body>
     </html>

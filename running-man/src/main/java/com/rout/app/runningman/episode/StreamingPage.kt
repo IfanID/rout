@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,35 +103,49 @@ private fun IsiTonton(
         .sortedByDescending { it.nomor }
         .take(JumlahStreamLain)
 
-    RunningManPage {
-        BackRow(stringResource(R.string.rm_kembali_episode), onBack)
-        PageTitle(stringResource(R.string.rm_tonton_judul, nomor))
-        PageSub(stringResource(R.string.rm_tonton_sub))
+    RunningManPage(
+        tetap = {
+            BackRow(stringResource(R.string.rm_kembali_episode), onBack)
+            PageTitle(stringResource(R.string.rm_tonton_judul, nomor))
+            PageSub(stringResource(R.string.rm_tonton_sub))
 
-        Spacer(Modifier.height(24.dp))
-        // Pemutar abyss dimuat di dalam kotak 16:9 yang sebelumnya berisi
-        // keterangan. Kendali putarnya tetap milik abyss, sama seperti halaman
-        // web Rout.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(BentukPemutar)
-                .background(MaterialTheme.colorScheme.surfaceContainer),
-        ) {
-            if (diputar != null) {
-                AbyssPlayer(
-                    pemutar = diputar.pemutar,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                MediaPlaceholder(
-                    label = stringResource(R.string.rm_tonton_tak_ada),
-                    modifier = Modifier.fillMaxSize(),
-                )
+            Spacer(Modifier.height(24.dp))
+            // Pemutar abyss dimuat di dalam kotak 16:9 yang sebelumnya berisi
+            // keterangan. Kendali putarnya tetap milik abyss, sama seperti halaman
+            // web Rout. Pemutar sengaja ditaruh di bagian tetap, di luar area
+            // bergulir: halaman pemutar melarang gulir lewat `touch-action: none`
+            // pada bar kemajuannya, dan larangan itu tidak dihormati gulir
+            // Compose, sehingga geseran bar direbut gulir halaman. Tingginya
+            // mengikuti ruang yang tersisa supaya di layar pendek pemutar ikut
+            // menyusut dan daftar di bawahnya tetap bisa digulir.
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                val rasio = 16f / 9f
+                val tinggi = minOf(maxWidth / rasio, maxHeight)
+                Box(
+                    modifier = Modifier
+                        .width(tinggi * rasio)
+                        .height(tinggi)
+                        .clip(BentukPemutar)
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                ) {
+                    if (diputar != null) {
+                        AbyssPlayer(
+                            pemutar = diputar.pemutar,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        MediaPlaceholder(
+                            label = stringResource(R.string.rm_tonton_tak_ada),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
             }
-        }
-
+        },
+    ) {
         if (diputar != null) {
             Spacer(Modifier.height(16.dp))
             InfoDiputar(diputar)

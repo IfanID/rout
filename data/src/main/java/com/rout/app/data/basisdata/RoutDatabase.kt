@@ -35,7 +35,7 @@ const val NAMA_BASIS_DATA = "rout.db"
         LabelREntity::class,
         LabelTersediaEntity::class,
     ],
-    version = 7,
+    version = 9,
 )
 @TypeConverters(Konversi::class)
 abstract class RoutDatabase : RoomDatabase() {
@@ -173,6 +173,27 @@ private val MigrasiKeTerbitan = object : Migration(6, 7) {
 }
 
 /**
+ * Tabel `posisi_tonton` pernah dibuat di versi 8 untuk menyimpan posisi tontonan
+ * milik aplikasi. Cara itu dibatalkan: riwayat lanjut-menonton kembali ke
+ * pemutar abyss sendiri, jadi tabelnya dibuang.
+ *
+ * Versi 9 dipakai, bukan kembali ke 7, supaya pemasangan yang sempat memakai
+ * basis data versi 8 tidak tertahan sebagai penurunan versi. Tabel lain,
+ * termasuk label, tidak disentuh.
+ */
+private fun buangTabelPosisi(db: SupportSQLiteDatabase) {
+    db.execSQL("DROP TABLE IF EXISTS `posisi_tonton`")
+}
+
+private val MigrasiBuangPosisiDariTujuh = object : Migration(7, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) = buangTabelPosisi(db)
+}
+
+private val MigrasiBuangPosisiDariDelapan = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) = buangTabelPosisi(db)
+}
+
+/**
  * Membuka basis data yang dipakai bersama seluruh repositori.
  *
  * Kalau tiap repositori membuat contohnya sendiri, berkas yang sama dibuka dua
@@ -209,5 +230,7 @@ private fun buatBasisData(konteks: Context): RoutDatabase =
             MigrasiKeSubtitle,
             MigrasiKeLabel,
             MigrasiKeTerbitan,
+            MigrasiBuangPosisiDariTujuh,
+            MigrasiBuangPosisiDariDelapan,
         )
         .build()
