@@ -21,9 +21,6 @@ include(":app")
 // jaringan tanpa menyentuh layar.
 include(":data")
 include(":running-man")
-// Pembaca daftar episode abyss. Berdiri sebagai modul JVM murni supaya bisa
-// dipakai dua pihak: aplikasi Android dan penerbit episodes.json di CI.
+// Pembaca berkas terbitan abyss. Berdiri sebagai modul JVM murni supaya kode
+// jaringannya tidak bergantung pada platform Android.
 include(":abyss")
-// Penerbit episodes.json. Jalan di JVM, memakai kunci abyss dari environment,
-// jadi kunci tidak pernah masuk APK. Hanya alat, bukan bagian aplikasi.
-include(":penerbit")

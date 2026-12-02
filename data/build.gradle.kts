@@ -35,9 +35,8 @@ ksp {
 }
 
 dependencies {
-    // Pembaca abyss pindah ke modul JVM sendiri supaya penerbit episodes.json
-    // bisa memakainya juga. Disebar (api) karena tipe Episode dipakai layar di
-    // modul running-man.
+    // Pembaca berkas terbitan abyss ada di modul JVM sendiri. Disebar (api)
+    // karena tipe Episode dipakai layar di modul running-man.
     api(project(":abyss"))
 
     // Room sengaja tidak disebar ke modul lain: yang dipakai layar hanya model

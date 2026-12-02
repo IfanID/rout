@@ -13,6 +13,6 @@ kotlin {
 
 dependencies {
     // Hanya untuk kompilasi. Di Android org.json sudah disediakan platform,
-    // dan di penerbit ditambahkan sendiri, supaya kelasnya tidak dobel di APK.
+    // jadi kelasnya tidak perlu ikut dibungkus ke APK.
     compileOnly(libs.org.json)
 }

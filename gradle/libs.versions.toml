@@ -7,8 +7,8 @@ activityCompose = "1.13.0"
 # Kotlin tidak lagi menunggu rilis KSP yang cocok.
 ksp = "2.3.14"
 room = "2.8.5"
-# org.json dipakai penerbit di JVM, dan hanya untuk kompilasi di modul abyss.
-# Di Android kelasnya sudah disediakan platform, jadi tidak perlu dibungkus APK.
+# org.json hanya untuk kompilasi modul abyss: di Android kelasnya sudah
+# disediakan platform, jadi tidak perlu dibungkus APK.
 orgJson = "20260814"
 
 [libraries]
