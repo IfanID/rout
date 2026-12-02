@@ -1,757 +1,895 @@
 {
-  "dibuat": "2026-12-02T12:42:23.631524940Z",
+  "dibuat": "2026-12-02T16:08:03.476Z",
   "episode": [
     {
-      "pemutar": "https://player.abyssplayer.com/OImAOdPnAh",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
-      "ukuranMb": 1717,
+      "nomor": 1,
       "tanggal": "2026-05-05",
-      "nomor": 1
+      "ukuranMb": 1717,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/OImAOdPnAh",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/fOMIteOgw",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 2,
+      "tanggal": "2026-05-12",
       "ukuranMb": 727,
-      "tanggal": "2026-05-12",
-      "nomor": 2
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/fOMIteOgw",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/Kevd2OWnP",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 3,
+      "tanggal": "2026-05-14",
       "ukuranMb": 692,
-      "tanggal": "2026-05-14",
-      "nomor": 3
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/Kevd2OWnP",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/NdCyPxvq4",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
-      "ukuranMb": 731,
+      "nomor": 4,
       "tanggal": "2026-05-12",
-      "nomor": 4
+      "ukuranMb": 731,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/NdCyPxvq4",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/gqlvh5VB7",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 5,
+      "tanggal": "2026-05-14",
       "ukuranMb": 716,
-      "tanggal": "2026-05-14",
-      "nomor": 5
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/gqlvh5VB7",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/91jWRaj4K",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 6,
+      "tanggal": "2026-05-14",
       "ukuranMb": 795,
-      "tanggal": "2026-05-14",
-      "nomor": 6
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/91jWRaj4K",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/9cHfSNKBC",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 7,
+      "tanggal": "2026-05-18",
       "ukuranMb": 713,
-      "tanggal": "2026-05-18",
-      "nomor": 7
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/9cHfSNKBC",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/k_YGh3EAt",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
-      "ukuranMb": 761,
+      "nomor": 8,
       "tanggal": "2026-05-15",
-      "nomor": 8
+      "ukuranMb": 761,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/k_YGh3EAt",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/78KGVvJUe",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
-      "ukuranMb": 775,
+      "nomor": 9,
       "tanggal": "2026-05-18",
-      "nomor": 9
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/-8R7N_XeK",
+      "ukuranMb": 775,
       "resolusi": [
-        "mHD",
         "HD"
       ],
-      "adaSubtitle": false,
-      "ukuranMb": 756,
+      "pemutar": "https://player.abyssplayer.com/78KGVvJUe",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 10,
       "tanggal": "2026-12-01",
-      "nomor": 10
+      "ukuranMb": 756,
+      "resolusi": [
+        "mHD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/-8R7N_XeK",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/Xdqz3CzPy",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 11,
+      "tanggal": "2026-05-17",
       "ukuranMb": 751,
-      "tanggal": "2026-05-17",
-      "nomor": 11
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/Xdqz3CzPy",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/a4-arLIiv",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 12,
+      "tanggal": "2026-05-17",
       "ukuranMb": 1237,
-      "tanggal": "2026-05-17",
-      "nomor": 12
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/Svv2yuCjx",
       "resolusi": [
-        "mHD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/a4-arLIiv",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 13,
+      "tanggal": "2026-05-17",
       "ukuranMb": 636,
-      "tanggal": "2026-05-17",
-      "nomor": 13
+      "resolusi": [
+        "mHD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/Svv2yuCjx",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/z90uYUPu9",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 14,
+      "tanggal": "2026-05-17",
       "ukuranMb": 772,
-      "tanggal": "2026-05-17",
-      "nomor": 14
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/z90uYUPu9",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/BoeQKJyGKx",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 15,
+      "tanggal": "2026-05-24",
       "ukuranMb": 743,
-      "tanggal": "2026-05-24",
-      "nomor": 15
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/BoeQKJyGKx",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/IsSvrqZJA",
-      "resolusi": ["HD"],
-      "adaSubtitle": false,
+      "nomor": 16,
+      "tanggal": "2026-05-24",
       "ukuranMb": 723,
-      "tanggal": "2026-05-24",
-      "nomor": 16
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/a5arc7pkc",
       "resolusi": [
-        "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/IsSvrqZJA",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 17,
+      "tanggal": "2026-05-25",
       "ukuranMb": 732,
-      "tanggal": "2026-05-25",
-      "nomor": 17
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/sSZjL2BOO",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/a5arc7pkc",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 18,
+      "tanggal": "2026-05-25",
       "ukuranMb": 741,
-      "tanggal": "2026-05-25",
-      "nomor": 18
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/9fnlKXggD",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/sSZjL2BOO",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 19,
+      "tanggal": "2026-05-25",
       "ukuranMb": 778,
-      "tanggal": "2026-05-25",
-      "nomor": 19
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/Wq-p9NrZo",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/9fnlKXggD",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 20,
+      "tanggal": "2026-05-25",
       "ukuranMb": 720,
-      "tanggal": "2026-05-25",
-      "nomor": 20
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/Wq-p9NrZo",
+      "adaSubtitle": false
     },
     {
+      "nomor": 21,
+      "tanggal": "2026-05-25",
+      "ukuranMb": 748,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
       "pemutar": "https://player.abyssplayer.com/mgId-FER2",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
-      "ukuranMb": 748,
-      "tanggal": "2026-05-25",
-      "nomor": 21
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/C_e3VqJAL",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
+      "nomor": 22,
+      "tanggal": "2026-05-25",
       "ukuranMb": 676,
-      "tanggal": "2026-05-25",
-      "nomor": 22
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/rNfAv7RNXt",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/C_e3VqJAL",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 23,
+      "tanggal": "2026-05-25",
       "ukuranMb": 700,
-      "tanggal": "2026-05-25",
-      "nomor": 23
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/vc8Vciof8",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/rNfAv7RNXt",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 24,
+      "tanggal": "2026-05-25",
       "ukuranMb": 728,
-      "tanggal": "2026-05-25",
-      "nomor": 24
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/x3FDsiUsB",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/vc8Vciof8",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 25,
+      "tanggal": "2026-05-25",
       "ukuranMb": 742,
-      "tanggal": "2026-05-25",
-      "nomor": 25
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/aYUSK0pQQ",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/x3FDsiUsB",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 26,
+      "tanggal": "2026-05-25",
       "ukuranMb": 755,
-      "tanggal": "2026-05-25",
-      "nomor": 26
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/Hv7oXKZ6_",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/aYUSK0pQQ",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 27,
+      "tanggal": "2026-05-25",
       "ukuranMb": 783,
-      "tanggal": "2026-05-25",
-      "nomor": 27
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/TdABZrQIk",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/Hv7oXKZ6_",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 28,
+      "tanggal": "2026-05-25",
       "ukuranMb": 770,
-      "tanggal": "2026-05-25",
-      "nomor": 28
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/JnGM1cweZx",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/TdABZrQIk",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 29,
+      "tanggal": "2026-05-25",
       "ukuranMb": 849,
-      "tanggal": "2026-05-25",
-      "nomor": 29
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/uk_i_FGdJ",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/JnGM1cweZx",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 30,
+      "tanggal": "2026-05-25",
       "ukuranMb": 726,
-      "tanggal": "2026-05-25",
-      "nomor": 30
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/0tm1PV9Jb",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/uk_i_FGdJ",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 31,
+      "tanggal": "2026-05-26",
       "ukuranMb": 790,
-      "tanggal": "2026-05-26",
-      "nomor": 31
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/Z0T38Pkpk1",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/0tm1PV9Jb",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 32,
+      "tanggal": "2026-05-26",
       "ukuranMb": 830,
-      "tanggal": "2026-05-26",
-      "nomor": 32
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/nD8tWhnpo",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/oPBs7gwPK",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 33,
+      "tanggal": "2026-05-26",
       "ukuranMb": 893,
-      "tanggal": "2026-05-26",
-      "nomor": 33
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/8QXjXdeFo",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/nD8tWhnpo",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 34,
+      "tanggal": "2026-05-26",
       "ukuranMb": 844,
-      "tanggal": "2026-05-26",
-      "nomor": 34
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/-V_j_DVL8",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/8QXjXdeFo",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 35,
+      "tanggal": "2026-05-26",
       "ukuranMb": 748,
-      "tanggal": "2026-05-26",
-      "nomor": 35
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/zAmClyJ99",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/-V_j_DVL8",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 36,
+      "tanggal": "2026-05-26",
       "ukuranMb": 882,
-      "tanggal": "2026-05-26",
-      "nomor": 36
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/zAmClyJ99",
+      "adaSubtitle": false
     },
     {
+      "nomor": 37,
+      "tanggal": "2026-05-26",
+      "ukuranMb": 804,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
       "pemutar": "https://player.abyssplayer.com/H0zlGkpyW",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 38,
+      "tanggal": "2026-05-26",
+      "ukuranMb": 781,
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
-      "ukuranMb": 804,
-      "tanggal": "2026-05-26",
-      "nomor": 37
-    },
-    {
       "pemutar": "https://player.abyssplayer.com/OK75Fp2G1",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 39,
+      "tanggal": "2026-05-26",
+      "ukuranMb": 817,
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
-      "ukuranMb": 781,
-      "tanggal": "2026-05-26",
-      "nomor": 38
-    },
-    {
       "pemutar": "https://player.abyssplayer.com/bSY0yqNu0",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
-      "ukuranMb": 817,
-      "tanggal": "2026-05-26",
-      "nomor": 39
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/hPHTNroAy",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
+      "nomor": 40,
+      "tanggal": "2026-05-26",
       "ukuranMb": 784,
-      "tanggal": "2026-05-26",
-      "nomor": 40
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/BibDO1kGg",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/hPHTNroAy",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 41,
+      "tanggal": "2026-05-27",
       "ukuranMb": 862,
-      "tanggal": "2026-05-27",
-      "nomor": 41
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/noK8Mke2L",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/BibDO1kGg",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 42,
+      "tanggal": "2026-05-27",
       "ukuranMb": 643,
-      "tanggal": "2026-05-27",
-      "nomor": 42
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/I8jS_0y0G",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/noK8Mke2L",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 43,
+      "tanggal": "2026-05-27",
       "ukuranMb": 1358,
-      "tanggal": "2026-05-27",
-      "nomor": 43
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/jBAY64MDBu",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/I8jS_0y0G",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 44,
+      "tanggal": "2026-05-27",
       "ukuranMb": 752,
-      "tanggal": "2026-05-27",
-      "nomor": 44
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/iYUaZXNXX",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/jBAY64MDBu",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 45,
+      "tanggal": "2026-05-27",
       "ukuranMb": 738,
-      "tanggal": "2026-05-27",
-      "nomor": 45
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/HJ5SswSuu",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/iYUaZXNXX",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 46,
+      "tanggal": "2026-05-27",
       "ukuranMb": 765,
-      "tanggal": "2026-05-27",
-      "nomor": 46
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/mc9j44RfG",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/HJ5SswSuu",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 47,
+      "tanggal": "2026-05-27",
       "ukuranMb": 631,
-      "tanggal": "2026-05-27",
-      "nomor": 47
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/_8PyQNnWd",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/mc9j44RfG",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 48,
+      "tanggal": "2026-05-27",
       "ukuranMb": 804,
-      "tanggal": "2026-05-27",
-      "nomor": 48
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/QAzNV-g1r",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/_8PyQNnWd",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 49,
+      "tanggal": "2026-05-27",
       "ukuranMb": 803,
-      "tanggal": "2026-05-27",
-      "nomor": 49
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/YXTtUGf9Z",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/QAzNV-g1r",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 50,
+      "tanggal": "2026-05-27",
       "ukuranMb": 970,
-      "tanggal": "2026-05-27",
-      "nomor": 50
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/0w3bI4iCtb",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/YXTtUGf9Z",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 51,
+      "tanggal": "2026-05-27",
       "ukuranMb": 861,
-      "tanggal": "2026-05-27",
-      "nomor": 51
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/b2ldzFzOD",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/0w3bI4iCtb",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 52,
+      "tanggal": "2026-05-27",
       "ukuranMb": 810,
-      "tanggal": "2026-05-27",
-      "nomor": 52
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/-Wa0ydH-q",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/b2ldzFzOD",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 53,
+      "tanggal": "2026-05-27",
       "ukuranMb": 900,
-      "tanggal": "2026-05-27",
-      "nomor": 53
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/ZDUd-l6Sx",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/-Wa0ydH-q",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 54,
+      "tanggal": "2026-05-27",
       "ukuranMb": 800,
-      "tanggal": "2026-05-27",
-      "nomor": 54
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/uDFE7OjAr",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/ZDUd-l6Sx",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 55,
+      "tanggal": "2026-05-27",
       "ukuranMb": 831,
-      "tanggal": "2026-05-27",
-      "nomor": 55
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/Lm6acaPUU",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/uDFE7OjAr",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 56,
+      "tanggal": "2026-05-27",
       "ukuranMb": 802,
-      "tanggal": "2026-05-27",
-      "nomor": 56
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/L_9_5OAGg",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/Lm6acaPUU",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 57,
+      "tanggal": "2026-05-27",
       "ukuranMb": 896,
-      "tanggal": "2026-05-27",
-      "nomor": 57
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/esdR4Wi6E",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/L_9_5OAGg",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 58,
+      "tanggal": "2026-05-27",
       "ukuranMb": 771,
-      "tanggal": "2026-05-27",
-      "nomor": 58
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/esdR4Wi6E",
+      "adaSubtitle": false
     },
     {
+      "nomor": 59,
+      "tanggal": "2026-05-27",
+      "ukuranMb": 806,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
       "pemutar": "https://player.abyssplayer.com/B3dvklnNN",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
-      "ukuranMb": 806,
-      "tanggal": "2026-05-27",
-      "nomor": 59
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/I460GeJ4O",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
+      "nomor": 60,
+      "tanggal": "2026-05-27",
       "ukuranMb": 824,
-      "tanggal": "2026-05-27",
-      "nomor": 60
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/I460GeJ4O",
+      "adaSubtitle": false
     },
     {
+      "nomor": 61,
+      "tanggal": "2026-05-27",
+      "ukuranMb": 821,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
       "pemutar": "https://player.abyssplayer.com/01aufpthA",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
-      "ukuranMb": 821,
-      "tanggal": "2026-05-27",
-      "nomor": 61
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/PF0WCJbyi",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
+      "nomor": 62,
+      "tanggal": "2026-05-27",
       "ukuranMb": 781,
-      "tanggal": "2026-05-27",
-      "nomor": 62
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/xT9-wt9gJZ",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/PF0WCJbyi",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 63,
+      "tanggal": "2026-05-27",
       "ukuranMb": 907,
-      "tanggal": "2026-05-27",
-      "nomor": 63
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/j2j3EC4Ia",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/xT9-wt9gJZ",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 64,
+      "tanggal": "2026-05-27",
       "ukuranMb": 855,
-      "tanggal": "2026-05-27",
-      "nomor": 64
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/X_cpf7UI_",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/j2j3EC4Ia",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 65,
+      "tanggal": "2026-05-27",
       "ukuranMb": 811,
-      "tanggal": "2026-05-27",
-      "nomor": 65
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/zTCKlU0C_",
       "resolusi": [
-        "mHD",
+        "SD",
         "HD"
       ],
-      "adaSubtitle": false,
-      "ukuranMb": 817,
+      "pemutar": "https://player.abyssplayer.com/X_cpf7UI_",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 66,
       "tanggal": "2026-10-16",
-      "nomor": 66
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/oWs5au1nd",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
-      "ukuranMb": 806,
-      "tanggal": "2026-05-27",
-      "nomor": 67
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/ldU3cerHQh",
-      "resolusi": [
-        "SD",
-        "HD"
-      ],
-      "adaSubtitle": false,
       "ukuranMb": 817,
-      "tanggal": "2026-05-27",
-      "nomor": 68
+      "resolusi": [
+        "mHD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/zTCKlU0C_",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/BV9N61TAU",
+      "nomor": 67,
+      "tanggal": "2026-05-27",
+      "ukuranMb": 806,
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
+      "pemutar": "https://player.abyssplayer.com/oWs5au1nd",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 68,
+      "tanggal": "2026-05-27",
+      "ukuranMb": 817,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/ldU3cerHQh",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 69,
+      "tanggal": "2026-05-27",
       "ukuranMb": 821,
-      "tanggal": "2026-05-27",
-      "nomor": 69
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/5FwU5DPjP",
       "resolusi": [
         "SD",
         "HD"
       ],
-      "adaSubtitle": false,
-      "ukuranMb": 870,
+      "pemutar": "https://player.abyssplayer.com/BV9N61TAU",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 70,
       "tanggal": "2026-05-27",
-      "nomor": 70
+      "ukuranMb": 870,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/5FwU5DPjP",
+      "adaSubtitle": false
     },
     {
-      "pemutar": "https://player.abyssplayer.com/YTygdWGeV",
+      "nomor": 71,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 748,
       "resolusi": [
-        "mHD",
-        "HD",
-        "FullHD"
+        "SD",
+        "HD"
       ],
-      "adaSubtitle": true,
+      "pemutar": "https://player.abyssplayer.com/BrNJvJbbB",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 72,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 940,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/ZbPevsxik",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 73,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 872,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/0WuxTTLFO",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 74,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 806,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/MaKcCYjkt",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 75,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 802,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/NkIWB--Qx",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 76,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 878,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/xgaq23sdO",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 77,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 818,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/N8o5pFgtPs",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 78,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 823,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/udd8yt4Ds",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 79,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 826,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/5Y4RV6nD4",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 80,
+      "tanggal": "2026-12-02",
+      "ukuranMb": 849,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/EBoloVU5w",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 729,
+      "tanggal": "2026-12-02",
       "ukuranMb": 2585,
-      "tanggal": "2026-12-02",
-      "nomor": 729
-    },
-    {
-      "pemutar": "https://player.abyssplayer.com/ol7md8lv4",
       "resolusi": [
         "mHD",
         "HD",
         "FullHD"
       ],
-      "adaSubtitle": true,
-      "ukuranMb": 2523,
+      "pemutar": "https://player.abyssplayer.com/YTygdWGeV",
+      "adaSubtitle": true
+    },
+    {
+      "nomor": 730,
       "tanggal": "2026-12-02",
-      "nomor": 730
+      "ukuranMb": 2523,
+      "resolusi": [
+        "mHD",
+        "HD",
+        "FullHD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/ol7md8lv4",
+      "adaSubtitle": true
     }
   ]
 }
