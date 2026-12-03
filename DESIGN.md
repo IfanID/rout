@@ -23,8 +23,8 @@ penanda tetesan yang bergeser ke slot yang ditekan, dan lonceng header membuka
 panel aktivitas. Empat layar slot sudah ada: Beranda, Cari, Running Man, dan
 Pengaturan. Beranda masih kerangka. Pengingat tayang Running Man sudah berjalan
 di tingkat aplikasi, dan tombolnya duduk di kartu tayang berikutnya di beranda
-Running Man. Slot Profil, serta halaman aktivitas yang dituju kaki panel, masih
-rangka sementara.
+Running Man. Slot Profil masih rangka sementara, sedangkan halaman aktivitas
+yang dituju kaki panel lonceng sudah berjalan.
 
 ## Palet
 
@@ -37,7 +37,7 @@ tidak dipakai supaya warna Rout tidak berubah mengikuti wallpaper.
 | laut dalam | `#0A1220` | latar utama mode gelap |
 | foam | `#F4F7FB` | teks utama mode gelap, latar mode terang |
 | muted | `#8FA0B5` | teks sekunder |
-| cyan | `#00FFFF` | aksen mode gelap: tetesan navbar, ikon crosshair, titik lonceng |
+| cyan | `#00FFFF` | aksen mode gelap: tetesan navbar, ikon crosshair, angka lonceng |
 | cyan gelap | `#006B7B` | aksen mode terang, cyan digelapkan |
 | teks aksen | `#062B33` | teks dan ikon yang duduk di atas aksen cyan |
 | hull | `#14233A` | permukaan kartu dan header |
@@ -61,8 +61,8 @@ Radius: 8 dp (kecil), 12 dp (chip dan kontrol), 16 dp (tombol), 20 dp (kartu),
 minimal 48 dp.
 
 Header dan navbar memakai angka berikut: header tinggi 32,6 dp (3 dp
-vertikal, tinggi baris 25,6 sp, zona tepi 56 dp, ikon 18 dp, titik notifikasi
-8 dp), navbar tinggi 72 dp TERMASUK garis atas 1 dp dengan ikon 24 dp dan
+vertikal, tinggi baris 25,6 sp, zona tepi 56 dp, ikon 18 dp, angka notifikasi
+12 sp), navbar tinggi 72 dp TERMASUK garis atas 1 dp dengan ikon 24 dp dan
 kotak mark 24 dp.
 
 Sudut atas varian navbar yang menempel sengaja dibiarkan rata, bukan
@@ -100,6 +100,14 @@ kanan supaya ikonnya berhenti tepat di tepi kolom isi. Area sentuh 48 dp
 didapat dari penegakan minimum target sentuh Compose, tanpa memperbesar kotak
 visualnya.
 
+Yang belum dibaca tampil sebagai angka yang menempel di kiri ikon lonceng,
+diringkas jadi 99+ kalau lebih dari 99, disertai titik cyan 8 dp di pojok kanan
+atas ikon seperti di rout-web. Titik itu penanda "ada yang belum dibaca" yang
+bentuknya tidak ikut berubah saat angka di sebelahnya bertambah digit,
+sedangkan angkanya memberi jumlah. Keduanya penanda visual saja dan
+disembunyikan dari pembaca layar, sebab jumlahnya sudah diucapkan lewat label
+tombolnya; ikon, ukuran kotak, dan letaknya tidak berubah.
+
 Panel lonceng: lebar 320 dp (dibatasi lebar layar dikurangi 32 dp), tinggi
 maksimum 384 dp, dan sudut 12 dp. Jarak atas dan kanannya sama, 8 dp: 8 dp di
 bawah garis header dan 8 dp dari tepi kanan layar, jadi panelnya duduk tepat
@@ -107,6 +115,20 @@ di bawah lonceng. Warnanya satu lapis lebih terang dari header (`ridge` di
 atas `hull`), sedangkan border dan pemisah barisnya memakai `ridge terang`
 supaya terlihat di atas `ridge`. Panel memakai bayang lembut 8 dp sebagai
 pemisah dari isi layar.
+
+Isi panel disusun ulang supaya tiap barisnya bisa dibaca sekilas. Kepalanya
+memuat judul "Notifikasi", jumlah yang belum dibaca, dan aksi teks "Tandai
+dibaca" yang hanya muncul kalau masih ada yang belum dibaca; aksi itu di situ
+supaya angkanya bisa dimatikan tanpa membuka halaman riwayat. Tiap barisnya
+membawa ikon jenis peristiwanya, kalimatnya, waktu relatifnya ("2 jam lalu"),
+dan batang aksen 2 dp di tepi kiri untuk yang belum dibaca, jadi keadaannya
+terbaca dari bentuk, bukan dari warna saja. Keadaan kosong memakai ikon redup
+beserta kalimat yang menyebut sebabnya, bukan cuma sepotong teks. Kakinya
+tetap satu jalan ke "Lihat semua aktivitas".
+
+Jumlah yang dihitung dan yang tampil sengaja cuma lima entri terbaru di panel;
+sisanya lewat halaman riwayat, jadi panelnya tetap ringkas dan tidak menyerupai
+halaman penuh.
 
 ## Layar
 
@@ -163,8 +185,9 @@ Notifikasinya dikirim lewat satu kanal bernama "Pengingat tayang" dengan tingkat
 gangguan tinggi, supaya kartunya muncul sekilas di layar, bukan cuma mengendap di
 panel notifikasi. Kanal di sistem tidak bisa diubah lagi setelah dibuat, jadi
 kanalnya dinamai khusus pengingat tayang, bukan nama umum. Ikon kecilnya memakai
-crosshair yang sama dengan merek di header, jadi tidak ada aset baru. Menekan
-kartunya membuka aplikasi.
+crosshair yang sama dengan merek di header, ditambah huruf R di tengahnya
+(`ic_crosshair_r`), supaya di status bar kartunya langsung terbaca sebagai Rout
+dan bukan sekadar lingkaran. Menekan kartunya membuka aplikasi.
 
 Izinnya tiga, dan ketiganya berdiri di manifes `:app`. `POST_NOTIFICATIONS`
 diminta saat aplikasi dibuka, lalu sekali lagi saat pengingatnya baru dipasang;
@@ -208,12 +231,48 @@ alarmnya hilang saat HP dimatikan.
 Notifikasinya memakai kanal sendiri, "Episode baru Viu", dengan tingkat gangguan
 menengah. Terpisah dari kanal pengingat tayang supaya pemakai bisa mematikan
 salah satunya saja, dan menengah karena kartunya tidak perlu menyergap layar
-seperti pengingat tayang yang waktunya memang ditunggu. Ikon kecilnya crosshair
-yang sama dengan merek, jadi tidak ada aset baru. Menekan kartunya membuka
+seperti pengingat tayang yang waktunya memang ditunggu. Ikon kecilnya sama
+dengan kartu pengingat tayang, crosshair berhuruf R. Menekan kartunya membuka
 halaman Episode by.viu langsung, bukan sekadar membuka aplikasi: kartunya sendiri
 yang menyebut halaman itu, jadi tekanan atasnya sampai ke sana. Sumber daftar dan
 model episodenya tidak disentuh sama sekali; pemeriksanya memakai jalur data Viu
 yang sudah ada.
+
+### Riwayat aktivitas
+
+Notifikasi Rout meninggalkan jejak. Setiap kartu yang benar-benar tampil dicatat
+ke simpanan preferensi berikut jenis peristiwanya dan nomor episodenya, bukan
+kalimat jadinya, supaya entri lama ikut benar saat kalimatnya kelak berubah.
+Daftarnya dibatasi 50 entri dan yang baru duduk di depan. Lonceng di header
+membuka ringkasan lima entri terbaru beserta kaki "Lihat semua aktivitas",
+sedangkan angka belum dibaca dihitung dari seluruh daftar, bukan dari yang
+tampil di panel. Karena yang dicatat cuma peristiwa yang diumumkan, riwayat ini
+tidak menyimpan halaman mana yang dibuka: itu akan jadi pelacak tanpa ada yang
+memintanya.
+
+Halaman riwayat menampilkan seluruh daftar, dikelompokkan per tanggal ("Hari
+ini", "Kemarin", lalu tanggalnya), dengan chip saringan jenis peristiwa
+(Semua, Tayang, Viu). Chip itu kotak visualnya 32 dp tetapi area sentuhnya 48
+dp, dan hanya muncul kalau ada isinya. Keadaan kosong dibedakan antara belum ada
+riwayat sama sekali dan tidak ada hasil di saringan yang sedang dipilih, supaya
+pemakainya tahu harus memilih Semua atau memang belum ada catatan.
+
+Tiap barisnya bisa digeser ke kiri untuk dihapus, dan karena geser saja tidak
+terjangkau pembaca layar, barisnya juga membawa aksi khusus "Hapus aktivitas
+ini" yang bisa dipanggil TalkBack. Ada pula tombol "Hapus semua riwayat" di
+bawah daftar yang memunculkan dialog konfirmasi lebih dulu, sebab tindakan itu
+tidak bisa dibatalkan.
+
+Seluruh entri ditandai terbaca saat halaman itu dibuka, bukan saat panel
+loncengnya dibuka: yang tampil di panel cuma ringkasan, dan angka yang hilang
+sebelum isinya terbaca tidak memberi kabar apa-apa. Halaman itu tinggal di dalam
+shell dan ditutup lewat tombol kembali sistem, jadi navbar tidak bertambah satu
+slot.
+
+Di beranda ada kartu "Uji notifikasi" sementara: dua tombol yang menampilkan
+kartu contoh pengingat tayang dan episode baru Viu lewat jalur yang sama dengan
+notifikasi aslinya, supaya kanal dan riwayatnya bisa dicoba tanpa menunggu
+jadwal tayang. Kartu itu peralatan uji dan akan dilepas setelah tidak dipakai.
 
 ### Running Man
 
@@ -236,10 +295,11 @@ dipisah dari daftar episode Running Man biasa karena sumbernya beda: jadwal dan
 arsip Running Man datang dari SBS, sedangkan daftar episode Viu datang dari Viu.
 Yang bisa diputar di dalam Rout cuma episode yang ada di Viu, jadi beranda
 menaruh dua pintasan episode berdampingan di bagian Daftar Episode: kartu
-"Sub Indo" ke daftar abyss dan kartu "Viu" ke daftar Viu. Keduanya berbobot
-sama, karena dua-duanya sumber setara dan bukan sumber utama dengan tambahan;
-kartu kiri membawa lencana SUB sebagai pembeda nyata, dan tinggi keduanya
-disamakan supaya kartu tanpa lencana tidak terlihat setengah jadi. Info acara
+"Arsip Episode" ke daftar abyss dan kartu "Viu" ke daftar Viu. Keduanya berbobot
+sama, karena dua-duanya sumber setara dan bukan sumber utama dengan tambahan,
+dan tinggi keduanya disamakan supaya kartu yang isinya lebih pendek tidak
+terlihat setengah jadi.
+Info acara
 tidak lagi sebaris dengan pintasan episode: kartunya sendiri, selebar penuh,
 tepat di bawah pil rekap episode, karena isinya soal acaranya dan bukan soal
 daftar tontonan. Daftar Viu dibaca hanya saat halamannya dibuka, bukan ikut

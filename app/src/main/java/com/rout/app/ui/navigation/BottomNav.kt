@@ -66,6 +66,9 @@ val navLabels: List<Int> = listOf(
     R.string.nav_profil,
 )
 
+/** Slot Beranda. */
+const val HomeSlot = 0
+
 /** Slot Cari. Dipakai Shell untuk membedakan menekan slotnya dari berpindah. */
 const val SearchSlot = 1
 

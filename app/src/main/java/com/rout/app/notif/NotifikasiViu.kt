@@ -45,7 +45,7 @@ internal object NotifikasiViu {
 
         val isi = konteks.getString(R.string.notif_viu_isi)
         val kartu = Notification.Builder(konteks, KANAL)
-            .setSmallIcon(R.drawable.ic_crosshair)
+            .setSmallIcon(R.drawable.ic_crosshair_r)
             .setContentTitle(konteks.getString(R.string.notif_viu_judul, nomorEpisode))
             .setContentText(isi)
             .setStyle(Notification.BigTextStyle().bigText(isi))

@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -63,13 +64,18 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.rout.app.R
+import com.rout.app.aktivitas.JenisAktivitas
+import com.rout.app.ui.aktivitas.IconJenis
+import com.rout.app.ui.aktivitas.waktuRelatif
 import com.rout.app.ui.theme.Theme
 
 /** Satu peristiwa yang tampil di panel lonceng. */
 data class ActivityItem(
-    val id: Int,
+    val id: Long,
     val message: String,
     val read: Boolean,
+    val jenis: JenisAktivitas,
+    val pada: Long,
 )
 
 // Ukuran header dan panel lonceng.
@@ -84,11 +90,17 @@ private val LogoGap = 8.dp                 // jarak ikon ke kata merek
 private val BellBoxHeight = 24.dp          // ikon 18 dp + padding 3 dp atas-bawah
 private val BellEndPadding = 7.dp          // jarak ikon ke tepi kanan kotak
 private val BellRadius = 8.dp              // radius sudut kotak lonceng
+private val BellNumberGap = 4.dp           // jarak angka ke ikon lonceng
+private val BellDotSize = 8.dp             // titik penanda belum dibaca
+private val BellDotInset = 4.dp            // jarak titik ke tepi kanan kotak
 private val PanelWidth = 320.dp            // lebar panel
 private val PanelMaxHeight = 384.dp        // tinggi maksimum panel
 private val PanelGap = 8.dp                // jarak panel ke bawah garis header
 private val PanelEdgeMin = 16.dp           // jarak minimum panel ke tepi layar
 private val PanelViewportReserve = 128.dp  // ruang yang disisakan di bawah panel
+
+/** Berapa entri yang tampil di panel. Sisanya lewat halaman riwayat. */
+private const val PanelMaxItems = 5
 
 private val LineHeight = 25.6.sp
 
@@ -112,6 +124,8 @@ fun Header(
     title: String,
     modifier: Modifier = Modifier,
     activities: List<ActivityItem> = emptyList(),
+    onMarkAllRead: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val unread = activities.count { !it.read }
@@ -201,7 +215,12 @@ fun Header(
                         width = panelWidth,
                         maxHeight = panelMaxHeight,
                         activities = activities,
-                        onClose = { panelOpen = false },
+                        unread = unread,
+                        onMarkAllRead = onMarkAllRead,
+                        onOpenHistory = {
+                            panelOpen = false
+                            onOpenHistory()
+                        },
                     )
                 }
             }
@@ -245,6 +264,10 @@ private fun Brand() {
  * Tombol lonceng: kotak 56 kali 24 dp sama dengan kotak merek, ikon rata
  * kanan dengan padding 7 dp, lalu kotaknya digeser 7 dp ke kanan supaya ikon
  * berhenti 16 dp dari tepi kolom isi. Penanda tekan memakai cyan.
+ *
+ * Jumlah yang belum dibaca tampil sebagai angka rapat di kiri ikon, dan titik
+ * cyan di pojok kanan atas ikon menandai ada yang belum dibaca. Ikon, ukuran
+ * kotak, dan letaknya tidak berubah.
  */
 @Composable
 private fun Bell(
@@ -256,8 +279,8 @@ private fun Bell(
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(BellRadius)
 
-    // Jumlah yang belum dibaca ikut diucapkan, karena titik badge sendiri
-    // tidak membawa teks.
+    // Jumlah yang belum dibaca diucapkan lewat label ikon, jadi angka di
+    // sebelahnya cukup jadi penanda visual dan tidak perlu dibacakan lagi.
     val label = if (unread > 0) {
         stringResource(R.string.notifikasi_buka_baru, unread)
     } else {
@@ -284,26 +307,54 @@ private fun Bell(
             ),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Icon(
-            imageVector = Icons.Outlined.Notifications,
-            contentDescription = label,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier
-                .padding(end = BellEndPadding)
-                .size(18.dp),
-        )
+        // Angka dan ikon jadi satu baris rata kanan, supaya angkanya menempel
+        // pada ikonnya alih-alih mengambang di ujung kiri kotak. Angkanya
+        // disembunyikan dari TalkBack sebab jumlahnya sudah diucapkan lewat
+        // label ikon.
+        Row(
+            modifier = Modifier.padding(end = BellEndPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (unread > 0) {
+                Text(
+                    text = jumlahLonceng(unread),
+                    modifier = Modifier
+                        .padding(end = BellNumberGap)
+                        .clearAndSetSemantics {},
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.primary,
+                )
+            }
+            Icon(
+                imageVector = Icons.Outlined.Notifications,
+                contentDescription = label,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        // Titik cyan di pojok kanan atas ikon menandai ada yang belum dibaca,
+        // sama seperti versi web. Bentuknya bulat murni, jadi lebarnya tidak
+        // ikut berubah saat angka di sebelahnya bertambah digit.
         if (unread > 0) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = (-4).dp, y = 2.dp)
-                    .size(8.dp)
+                    .offset(x = -BellDotInset, y = 2.dp)
+                    .size(BellDotSize)
                     .background(colors.primary, CircleShape)
                     .clearAndSetSemantics {},
             )
         }
     }
 }
+
+/** Angka di kiri lonceng; lebih dari 99 diringkas jadi 99+ karena ruangnya
+ *  sempit. */
+private fun jumlahLonceng(unread: Int): String =
+    if (unread > 99) "99+" else unread.toString()
 
 /**
  * Menempelkan panel 8 dp di bawah tepi pemberitanya, yaitu kolom header, dan
@@ -331,7 +382,9 @@ private fun ActivityPanel(
     width: Dp,
     maxHeight: Dp,
     activities: List<ActivityItem>,
-    onClose: () -> Unit,
+    unread: Int,
+    onMarkAllRead: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
@@ -350,48 +403,63 @@ private fun ActivityPanel(
                 // Clip di dalam Surface, bukan di modifier Surface: kalau di
                 // luar, bayang panelnya ikut terpotong.
                 .clip(shape)
-                .verticalScroll(rememberScrollState())
-                .padding(12.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            Text(
-                text = stringResource(R.string.notifikasi_ringkas).uppercase(),
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.08.em,
-                color = colors.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-
-            if (activities.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.notifikasi_kosong),
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    color = colors.onSurfaceVariant,
-                )
-            } else {
-                activities.forEachIndexed { index, item ->
-                    if (index > 0) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(1.dp)
-                                .background(colors.outline),
+            // Kepala: judul, jumlah belum dibaca, dan aksi menandai terbaca.
+            // Aksi itu duduk di sini supaya angka lonceng bisa dimatikan tanpa
+            // perlu membuka halaman riwayat.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(start = 14.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.notifikasi_judul),
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onSurface,
+                    )
+                    if (unread > 0) {
+                        Text(
+                            text = stringResource(R.string.notifikasi_belum, unread),
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            color = colors.onSurfaceVariant,
                         )
                     }
+                }
+                if (unread > 0) {
+                    AksiTeks(
+                        label = stringResource(R.string.notifikasi_tandai),
+                        onClick = onMarkAllRead,
+                    )
+                }
+            }
+
+            GarisPanel()
+
+            if (activities.isEmpty()) {
+                KolomKosong()
+            } else {
+                activities.take(PanelMaxItems).forEachIndexed { index, item ->
+                    if (index > 0) GarisPanel()
                     ActivityRow(item = item)
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            GarisPanel()
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onClose)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .clickable(role = Role.Button, onClick = onOpenHistory)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -413,28 +481,111 @@ private fun ActivityPanel(
     }
 }
 
+/** Garis pemisah di dalam panel, ditarik sampai tepi supaya kepalanya tidak
+ *  terlihat mengambang. */
+@Composable
+private fun GarisPanel() {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(colors.outline),
+    )
+}
+
+/** Keadaan kosong panel: ikon redup lalu kalimat yang menyebut sebabnya. */
+@Composable
+private fun KolomKosong() {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Notifications,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(28.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.notifikasi_kosong),
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            textAlign = TextAlign.Center,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+/** Aksi teks di kepala panel. Kotak visualnya kecil, tetapi area sentuhnya
+ *  48 dp, sama seperti kontrol lain. */
+@Composable
+private fun AksiTeks(label: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = colors.primary,
+        )
+    }
+}
+
 @Composable
 private fun ActivityRow(item: ActivityItem) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.Top,
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Batang aksen kiri menandai yang belum dibaca; bentuknya yang membedakan,
+        // bukan warnanya saja.
         Box(
             modifier = Modifier
-                .padding(top = 7.dp)
-                .size(6.dp)
-                .background(if (item.read) colors.outline else colors.primary, CircleShape),
+                .width(2.dp)
+                .height(28.dp)
+                .clip(RoundedCornerShape(1.dp))
+                .background(if (item.read) Color.Transparent else colors.primary),
         )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = item.message,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            color = colors.onSurface,
+        Spacer(Modifier.width(10.dp))
+        IconJenis(
+            jenis = item.jenis,
+            tint = if (item.read) colors.onSurfaceVariant else colors.primary,
+            modifier = Modifier.size(16.dp),
         )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.message,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                color = if (item.read) colors.onSurfaceVariant else colors.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = waktuRelatif(item.pada),
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+                color = colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -445,8 +596,20 @@ private fun HeaderPreview() {
         Header(
             title = stringResource(R.string.nav_beranda),
             activities = listOf(
-                ActivityItem(id = 1, message = "Contoh baris belum terbaca", read = false),
-                ActivityItem(id = 2, message = "Contoh baris sudah terbaca", read = true),
+                ActivityItem(
+                    id = 1L,
+                    message = "Contoh baris belum terbaca",
+                    read = false,
+                    jenis = JenisAktivitas.TAYANG,
+                    pada = System.currentTimeMillis(),
+                ),
+                ActivityItem(
+                    id = 2L,
+                    message = "Contoh baris sudah terbaca",
+                    read = true,
+                    jenis = JenisAktivitas.VIU,
+                    pada = System.currentTimeMillis(),
+                ),
             ),
         )
     }

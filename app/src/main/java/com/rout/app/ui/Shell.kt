@@ -3,6 +3,7 @@ package com.rout.app.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.rout.app.R
+import com.rout.app.aktivitas.RiwayatAktivitas
 import com.rout.app.data.runningman.abyss.buatAbyssRepositori
 import com.rout.app.data.runningman.klip.buatKlipRepositori
 import com.rout.app.data.runningman.label.buatLabelRepositori
@@ -37,8 +40,13 @@ import com.rout.app.notif.PengingatTayang
 import com.rout.app.notif.PengingatViu
 import com.rout.app.runningman.RunningManScreen
 import com.rout.app.runningman.panaskanRunningMan
+import com.rout.app.ui.aktivitas.AktivitasScreen
+import com.rout.app.ui.aktivitas.pesanAktivitas
+import com.rout.app.ui.beranda.BerandaScreen
+import com.rout.app.ui.navigation.ActivityItem
 import com.rout.app.ui.navigation.BottomNav
 import com.rout.app.ui.navigation.Header
+import com.rout.app.ui.navigation.HomeSlot
 import com.rout.app.ui.navigation.RunningManSlot
 import com.rout.app.ui.navigation.SearchSlot
 import com.rout.app.ui.navigation.SettingsSlot
@@ -73,6 +81,10 @@ fun Shell(
     // false supaya pemakai bebas berpindah halaman seperti biasa.
     var bukaViuAwal by rememberSaveable { mutableStateOf(false) }
 
+    // Halaman riwayat aktivitas ditampilkan di dalam shell, jadi keadaannya
+    // cuma bendera, bukan slot navbar tambahan.
+    var bukaAktivitas by rememberSaveable { mutableStateOf(false) }
+
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val notAvailable = stringResource(R.string.cari_belum_ada_tujuan)
@@ -94,6 +106,24 @@ fun Shell(
     // Label episode milik pemakai: dibaca dan ditulis di HP, tidak menyentuh
     // jaringan.
     val repositoriLabel = remember(konteks) { buatLabelRepositori(konteks) }
+
+    // Riwayat aktivitas dibaca dari simpanan sekali saat aplikasi dibuka,
+    // setelah itu alirnya ikut diperbarui setiap ada peristiwa baru dicatat.
+    val riwayat by RiwayatAktivitas.alir.collectAsState()
+    LaunchedEffect(konteks) { RiwayatAktivitas.muat(konteks) }
+
+    // Panel lonceng cuma menampilkan lima entri terbaru; yang dihitung belum
+    // dibaca tetap seluruh daftar. Kalimatnya disusun helper yang sama dengan
+    // halaman riwayat, supaya keduanya tidak bisa berbeda.
+    val aktivitasHeader = riwayat.map { entri ->
+        ActivityItem(
+            id = entri.id,
+            message = pesanAktivitas(entri),
+            read = entri.dibaca,
+            jenis = entri.jenis,
+            pada = entri.pada,
+        )
+    }
 
     // Pengingat tayang tidak dipasang sendiri saat aplikasi dibuka: yang
     // memasangnya lonceng di kartu jadwal beranda Running Man. Keadaannya dibaca
@@ -181,15 +211,35 @@ fun Shell(
         }
     }
 
+    // Halaman riwayat ditutup lewat tombol kembali sistem.
+    BackHandler(enabled = bukaAktivitas) { bukaAktivitas = false }
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
         Column(Modifier.fillMaxSize()) {
-            Header(title = stringResource(navLabels[active]))
+            Header(
+                title = if (bukaAktivitas) {
+                    stringResource(R.string.aktivitas_judul)
+                } else {
+                    stringResource(navLabels[active])
+                },
+                activities = aktivitasHeader,
+                onMarkAllRead = { RiwayatAktivitas.tandaiSemua(konteks) },
+                onOpenHistory = { bukaAktivitas = true },
+            )
 
             Box(Modifier.weight(1f)) {
-                if (active == SearchSlot) {
+                if (bukaAktivitas) {
+                    AktivitasScreen(
+                        aktivitas = riwayat,
+                        onTandaiSemua = { RiwayatAktivitas.tandaiSemua(konteks) },
+                        onHapus = { RiwayatAktivitas.hapus(konteks, it) },
+                        onKosongkan = { RiwayatAktivitas.kosongkan(konteks) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else if (active == SearchSlot) {
                     SearchScreen(
                         query = query,
                         onQueryChange = { query = it },
@@ -214,6 +264,8 @@ fun Shell(
                     )
                 } else if (active == SettingsSlot) {
                     SettingsScreen(Modifier.fillMaxSize())
+                } else if (active == HomeSlot) {
+                    BerandaScreen(Modifier.fillMaxSize())
                 } else {
                     Placeholder(Modifier.fillMaxSize())
                 }
@@ -227,6 +279,8 @@ fun Shell(
             BottomNav(
                 active = active,
                 onSelect = { index ->
+                    // Menekan slot navbar menutup halaman riwayat lebih dulu.
+                    bukaAktivitas = false
                     // Menekan slot Cari saat sudah di layar Cari membuka panel
                     // ketik; dari slot lain hanya berpindah ke layarnya.
                     if (index == SearchSlot && active == SearchSlot) {

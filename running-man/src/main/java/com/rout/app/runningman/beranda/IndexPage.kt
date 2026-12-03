@@ -53,9 +53,10 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import com.rout.app.runningman.R
 import com.rout.app.runningman.klip.KlipList
-import com.rout.app.runningman.ui.Badge
 import com.rout.app.runningman.ui.CountPill
 import com.rout.app.runningman.ui.EmptyNote
+import com.rout.app.runningman.ui.IsiMemuat
+import com.rout.app.runningman.ui.KerangkaSkeleton
 import com.rout.app.runningman.ui.MetaItem
 import com.rout.app.runningman.ui.MicroLabel
 import com.rout.app.runningman.ui.PageSub
@@ -64,6 +65,7 @@ import com.rout.app.runningman.ui.PillButton
 import com.rout.app.runningman.ui.RunningManPage
 import com.rout.app.runningman.ui.RunningManSort
 import com.rout.app.runningman.ui.SectionHeading
+import com.rout.app.runningman.ui.SkeletonBaris
 import com.rout.app.runningman.ui.SortTabs
 import com.rout.app.runningman.ui.tanggalPanjang
 
@@ -129,17 +131,16 @@ internal fun IndexPage(
 
         SectionHeading(stringResource(R.string.rm_bagian_daftar_episode))
         // Dua sumber episode dijejajarkan sebagai pilihan, bukan daftar panjang.
-        // Tinggi keduanya disamakan supaya kartu tanpa lencana SUB tidak
-        // terlihat setengah jadi di sebelah kartu yang punya lencana.
+        // Tinggi keduanya disamakan supaya kartu yang isinya lebih pendek tidak
+        // terlihat setengah jadi di sebelah kartu yang lebih tinggi.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             KategoriCard(
                 iconRes = R.drawable.ic_list_video,
-                judul = stringResource(R.string.rm_jalan_sub_indo_judul),
+                judul = stringResource(R.string.rm_jalan_arsip_judul),
                 keterangan = stringResource(R.string.rm_jalan_sub_indo_keterangan),
-                badge = stringResource(R.string.rm_episode_lencana_sub),
                 onClick = onOpenEpisode,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
@@ -147,7 +148,6 @@ internal fun IndexPage(
                 iconRes = R.drawable.ic_tv,
                 judul = stringResource(R.string.rm_jalan_viu_judul),
                 keterangan = stringResource(R.string.rm_jalan_viu_keterangan),
-                badge = null,
                 onClick = onOpenViu,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
@@ -158,7 +158,7 @@ internal fun IndexPage(
         Spacer(Modifier.height(12.dp))
         val klipBeranda = daftarKlip
         when {
-            klipBeranda == null -> EmptyNote(stringResource(R.string.rm_klip_memuat))
+            klipBeranda == null -> KerangkaKlipBeranda()
             klipBeranda.isEmpty() -> EmptyNote(stringResource(R.string.rm_klip_kosong))
             else -> KlipList(
                 daftar = klipBeranda,
@@ -174,6 +174,31 @@ internal fun IndexPage(
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/**
+ * Kerangka bagian daftar klip beranda selama arsip SBS masih dibaca.
+ *
+ * Bentuknya mengikuti baris klip sungguhan, jadi kotak daftarnya tidak berubah
+ * tinggi saat isinya masuk. Bagian beranda yang lain tidak ikut jadi kerangka,
+ * karena isinya sudah siap sebelum arsip klip turun.
+ */
+@Composable
+private fun KerangkaKlipBeranda() {
+    IsiMemuat(
+        pesan = stringResource(R.string.rm_klip_memuat),
+        kerangka = {
+            KerangkaSkeleton {
+                // Empat baris kerangka: tiap baris setinggi 74 dp dan jaraknya
+                // 8 dp, jadi seluruhnya genap 320 dp, sama dengan tinggi kotak
+                // daftar klip. Kotaknya terisi penuh, tidak menyisakan bidang
+                // kosong di bawahnya.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(4) { SkeletonBaris() }
+                }
+            }
+        },
+    )
 }
 
 /**
@@ -482,7 +507,6 @@ private fun KategoriCard(
     iconRes: Int,
     judul: String,
     keterangan: String,
-    badge: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -528,10 +552,6 @@ private fun KategoriCard(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (badge != null) {
-            Spacer(Modifier.height(10.dp))
-            Badge(badge)
-        }
     }
 }
 

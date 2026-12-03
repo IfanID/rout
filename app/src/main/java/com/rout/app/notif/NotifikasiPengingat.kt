@@ -49,7 +49,7 @@ internal object NotifikasiPengingat {
 
         val isi = konteks.getString(R.string.notif_tayang_isi)
         val kartu = Notification.Builder(konteks, KANAL)
-            .setSmallIcon(R.drawable.ic_crosshair)
+            .setSmallIcon(R.drawable.ic_crosshair_r)
             .setContentTitle(konteks.getString(R.string.notif_tayang_judul, nomorEpisode))
             .setContentText(isi)
             .setStyle(Notification.BigTextStyle().bigText(isi))

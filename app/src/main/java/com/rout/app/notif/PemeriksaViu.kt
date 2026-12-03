@@ -1,6 +1,8 @@
 package com.rout.app.notif
 
 import android.content.Context
+import com.rout.app.aktivitas.JenisAktivitas
+import com.rout.app.aktivitas.RiwayatAktivitas
 import com.rout.app.data.runningman.viu.SimpananViu
 import com.rout.app.data.runningman.viu.buatViuRepositori
 import kotlin.coroutines.cancellation.CancellationException
@@ -48,7 +50,10 @@ internal object PemeriksaViu {
         if (terbaru <= tercatat) return false
 
         SimpananViu.simpan(konteks, terbaru)
-        if (NotifikasiViu.bolehTampil(konteks)) NotifikasiViu.tampilkan(konteks, terbaru)
+        if (NotifikasiViu.bolehTampil(konteks)) {
+            NotifikasiViu.tampilkan(konteks, terbaru)
+            RiwayatAktivitas.catat(konteks, JenisAktivitas.VIU, terbaru)
+        }
         return true
     }
 }

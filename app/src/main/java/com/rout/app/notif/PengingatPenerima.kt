@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.rout.app.aktivitas.JenisAktivitas
+import com.rout.app.aktivitas.RiwayatAktivitas
 
 /**
  * Penerima siaran pengingat tayang.
@@ -37,6 +39,9 @@ class PengingatPenerima : BroadcastReceiver() {
         // dimajukan supaya pengingat minggu depan tidak ikut hilang.
         if (NotifikasiPengingat.bolehTampil(konteks)) {
             NotifikasiPengingat.tampilkan(konteks, nomor)
+            // Riwayat mencatat peristiwa yang benar-benar tampil di layar,
+            // bukan yang sekadar dijadwalkan.
+            if (nomor > 0) RiwayatAktivitas.catat(konteks, JenisAktivitas.TAYANG, nomor)
         }
 
         if (waktu > 0L) PengingatTayang.majukan(konteks, waktu, nomor)

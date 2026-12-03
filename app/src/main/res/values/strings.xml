@@ -19,12 +19,39 @@
     <string name="nav_pengaturan">Pengaturan</string>
     <string name="nav_profil">Profil</string>
 
-    <!-- Panel lonceng. -->
+    <!-- Panel lonceng. Angka lonceng dan jumlah di kepala panel menyebut
+         jumlah yang belum dibaca; keduanya dihitung dari seluruh daftar. -->
     <string name="notifikasi_buka">Buka riwayat aktivitas</string>
     <string name="notifikasi_buka_baru">Buka riwayat aktivitas, %1$d belum dibaca</string>
-    <string name="notifikasi_ringkas">Aktivitas terbaru</string>
-    <string name="notifikasi_kosong">Belum ada aktivitas tercatat di perangkat ini. Notifikasi akan muncul di sini setelah muncul di layar.</string>
+    <string name="notifikasi_judul">Notifikasi</string>
+    <string name="notifikasi_belum">%1$d belum dibaca</string>
+    <string name="notifikasi_tandai">Tandai dibaca</string>
+    <string name="notifikasi_kosong">Belum ada aktivitas. Notifikasi Rout yang muncul di perangkat ini akan tercatat di sini.</string>
     <string name="notifikasi_lihat">Lihat semua aktivitas</string>
+
+    <!-- Waktu relatif, dipakai panel lonceng dan halaman riwayat. -->
+    <string name="waktu_baru">Baru saja</string>
+    <string name="waktu_menit">%1$d menit lalu</string>
+    <string name="waktu_jam">%1$d jam lalu</string>
+    <string name="waktu_kemarin">Kemarin</string>
+
+    <!-- Layar riwayat aktivitas, dibuka dari kaki panel lonceng. -->
+    <string name="aktivitas_judul">Aktivitas</string>
+    <string name="aktivitas_jumlah">%1$d aktivitas tercatat</string>
+    <string name="aktivitas_tayang">Episode %1$d sudah tayang</string>
+    <string name="aktivitas_viu">Episode %1$d sudah ada di Viu</string>
+    <string name="aktivitas_hari_ini">Hari ini</string>
+    <string name="aktivitas_filter_semua">Semua</string>
+    <string name="aktivitas_filter_tayang">Tayang</string>
+    <string name="aktivitas_filter_viu">Viu</string>
+    <string name="aktivitas_kosong">Belum ada aktivitas tercatat di perangkat ini.</string>
+    <string name="aktivitas_kosong_filter">Tidak ada aktivitas jenis ini. Pilih Semua untuk melihat seluruh riwayat.</string>
+    <string name="aktivitas_hapus_satu">Hapus aktivitas ini</string>
+    <string name="aktivitas_hapus">Hapus semua riwayat</string>
+    <string name="aktivitas_hapus_judul">Hapus semua riwayat?</string>
+    <string name="aktivitas_hapus_isi">Seluruh catatan aktivitas di perangkat ini akan dihapus. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="aktivitas_hapus_konfirmasi">Hapus</string>
+    <string name="aktivitas_batal">Batal</string>
 
     <!-- Layar Cari. -->
     <string name="cari_jumlah">%1$s hasil untuk %2$s</string>
