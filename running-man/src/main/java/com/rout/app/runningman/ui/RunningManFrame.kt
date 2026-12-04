@@ -76,6 +76,10 @@ private val BottomWide = 64.dp
  * tidak pernah menggulir (`html { overflow: hidden }`), jadi memang tidak ada
  * yang merebut geseran di sana. Tinggi bagian tetap dibatasi supaya isi yang
  * bergulir tetap mendapat ruang, bahkan di layar yang pendek.
+ *
+ * [bar] menahan isi tetap di bawah area gulir, tidak ikut bergulir. Dipakai
+ * kotak cari Arsip Episode, meniru `RunningManLazyPage`. Tombol kembali ke atas
+ * ikut naik supaya tidak menutupi bar.
  */
 @Composable
 internal fun RunningManPage(
@@ -83,6 +87,7 @@ internal fun RunningManPage(
     backToTop: Boolean = false,
     scrollState: ScrollState = rememberScrollState(),
     tetap: (@Composable ColumnScope.() -> Unit)? = null,
+    bar: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -112,37 +117,56 @@ internal fun RunningManPage(
                 )
             }
 
-            Column(
+            // Area gulir dan tombol kembali-ke-atas dibungkus satu Box supaya
+            // tombolnya berdiri di atas [bar], bukan menumpukinya.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .weight(1f),
             ) {
                 Column(
                     modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = ContentMaxWidth)
+                            .fillMaxWidth()
+                            .padding(
+                                start = side,
+                                end = side,
+                                top = if (tetap == null) top else 0.dp,
+                                bottom = bottom,
+                            ),
+                        content = content,
+                    )
+                }
+
+                // Ambangnya satu layar: di halaman pendek tombolnya tidak akan
+                // muncul, dan di halaman panjang angkanya ikut ukuran layar
+                // pemakainya.
+                if (backToTop && scrollState.viewportSize > 0 && scrollState.value > scrollState.viewportSize) {
+                    BackToTopButton(
+                        onClick = { scope.launch { scrollState.animateScrollTo(0) } },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp),
+                    )
+                }
+            }
+
+            if (bar != null) {
+                Box(
+                    modifier = Modifier
                         .widthIn(max = ContentMaxWidth)
                         .fillMaxWidth()
-                        .padding(
-                            start = side,
-                            end = side,
-                            top = if (tetap == null) top else 0.dp,
-                            bottom = bottom,
-                        ),
-                    content = content,
-                )
+                        .align(Alignment.CenterHorizontally),
+                ) {
+                    bar()
+                }
             }
-        }
-
-        // Ambangnya satu layar: di halaman pendek tombolnya tidak akan muncul,
-        // dan di halaman panjang angkanya ikut ukuran layar pemakainya.
-        if (backToTop && scrollState.viewportSize > 0 && scrollState.value > scrollState.viewportSize) {
-            BackToTopButton(
-                onClick = { scope.launch { scrollState.animateScrollTo(0) } },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-            )
         }
     }
 }

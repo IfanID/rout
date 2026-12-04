@@ -1,6 +1,7 @@
 package com.rout.app.runningman
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,9 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.rout.app.data.lokasi.LokasiTerakhir
 import com.rout.app.data.runningman.RunningManRepositori
+import com.rout.app.data.runningman.TerakhirDitonton
 import com.rout.app.data.runningman.abyss.AbyssRepositori
 import com.rout.app.data.runningman.klip.KlipRepositori
 import com.rout.app.data.runningman.label.LabelRepositori
@@ -23,6 +28,8 @@ import com.rout.app.data.runningman.viu.ViuRepositori
 import com.rout.app.data.runningman.model.IsiRunningMan
 import com.rout.app.data.runningman.model.Jadwal
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import com.rout.app.runningman.beranda.IndexPage
 import com.rout.app.runningman.beranda.KerangkaBeranda
 import com.rout.app.runningman.detail.DetailPage
@@ -60,6 +67,27 @@ private val SaverDaftarViuTonton = listSaver<List<EpisodeViu>, EpisodeViu>(
     restore = { it },
 )
 
+/**
+ * Rute yang aman dipulihkan dari simpanan.
+ *
+ * Halaman yang butuh data bawaan (pemutar, halaman tonton yang membawa daftar,
+ * klip yang butuh id) dipetakan ke halaman induknya supaya membuka aplikasi
+ * tidak menahan pemakai di layar tanpa isi. Nama yang tidak dikenal kembali ke
+ * beranda.
+ */
+private fun ruteDipulihkan(tersimpan: String): String = when (tersimpan) {
+    RuteIndex, RuteDetail, RuteEpisode, RutePreview, RuteViu -> tersimpan
+    RuteStreaming -> RuteEpisode
+    RuteViuTonton -> RuteViu
+    RuteKlip -> RutePreview
+    else -> RuteIndex
+}
+
+/** Nama urutan yang dikenal, atau urutan bawaan kalau namanya tidak cocok. */
+private fun urutanDipulihkan(tersimpan: String): String =
+    RunningManSort.entries.firstOrNull { it.name == tersimpan }?.name
+        ?: RunningManSort.TERBARU.name
+
 /** Keadaan pembacaan isi halaman Running Man. */
 private sealed interface KeadaanIsi {
     data object Memuat : KeadaanIsi
@@ -94,6 +122,11 @@ private sealed interface KeadaanIsi {
  * [bukaViuAwal] juga datang dari app: kartu notifikasi episode baru memintanya
  * true supaya halaman Episode by.viu langsung terbuka. Setelah dipakai,
  * [onBukaViuAwalDipakai] dipanggil agar permintaannya tidak terulang.
+ *
+ * [ingatHalaman] dan [ingatGulir] datang dari saklar di layar Pengaturan.
+ * [ingatHalaman] memulihkan halaman terakhir saat aplikasi dibuka ulang, dan
+ * [ingatGulir] menyimpan posisi gulir Arsip Episode dan Episode by.viu sampai
+ * aplikasi ditutup.
  */
 @Composable
 fun RunningManScreen(
@@ -106,6 +139,8 @@ fun RunningManScreen(
     onTogglePengingat: (Jadwal) -> Unit,
     bukaViuAwal: Boolean = false,
     onBukaViuAwalDipakai: () -> Unit = {},
+    ingatHalaman: Boolean = false,
+    ingatGulir: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     // Menaikkan angka ini memaksa pembacaan diulang dari tombol coba lagi.
@@ -155,6 +190,8 @@ fun RunningManScreen(
             onTogglePengingat = onTogglePengingat,
             bukaViuAwal = bukaViuAwal,
             onBukaViuAwalDipakai = onBukaViuAwalDipakai,
+            ingatHalaman = ingatHalaman,
+            ingatGulir = ingatGulir,
             modifier = modifier,
         )
     }
@@ -165,7 +202,8 @@ fun RunningManScreen(
  *
  * Rute dan argumennya disimpan lewat `rememberSaveable`, jadi memutar layar
  * atau berpindah slot navbar lalu kembali tidak melempar pemakai ke halaman
- * pertama.
+ * pertama. Saat saklar "ingat halaman" menyala, nilai terakhirnya dikembalikan
+ * lagi saat aplikasi dibuka ulang.
  */
 @Composable
 private fun IsiSiap(
@@ -178,17 +216,91 @@ private fun IsiSiap(
     onTogglePengingat: (Jadwal) -> Unit,
     bukaViuAwal: Boolean,
     onBukaViuAwalDipakai: () -> Unit,
+    ingatHalaman: Boolean,
+    ingatGulir: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var rute by rememberSaveable { mutableStateOf(RuteIndex) }
-    var argumen by rememberSaveable { mutableStateOf("") }
-    var urutanNama by rememberSaveable { mutableStateOf(RunningManSort.TERBARU.name) }
+    val konteks = LocalContext.current
+
+    // Nomor episode terakhir yang dibuka, satu per sumber. Dibaca sekali saat
+    // layar ini hidup, lalu diperbarui di titik episode itu dibuka, supaya
+    // penandanya sudah benar begitu pemakainya kembali ke daftar.
+    var terakhirAbyss by remember { mutableStateOf(TerakhirDitonton.abyss(konteks)) }
+    var terakhirViu by remember { mutableStateOf(TerakhirDitonton.viu(konteks)) }
+
+    fun catatTerakhirAbyss(nomor: Int) {
+        terakhirAbyss = nomor
+        TerakhirDitonton.simpanAbyss(konteks, nomor)
+    }
+
+    fun catatTerakhirViu(nomor: Int) {
+        terakhirViu = nomor
+        TerakhirDitonton.simpanViu(konteks, nomor)
+    }
+
+    // Halaman dan urutan terakhir dibaca dari simpanan saat saklar "ingat
+    // halaman" menyala, supaya membuka aplikasi lagi kembali ke tempat terakhir.
+    var rute by rememberSaveable {
+        mutableStateOf(if (ingatHalaman) ruteDipulihkan(LokasiTerakhir.rute(konteks)) else RuteIndex)
+    }
+    var argumen by rememberSaveable {
+        mutableStateOf(if (ingatHalaman) LokasiTerakhir.argumen(konteks) else "")
+    }
+    var urutanNama by rememberSaveable {
+        mutableStateOf(
+            if (ingatHalaman) {
+                urutanDipulihkan(LokasiTerakhir.urutan(konteks))
+            } else {
+                RunningManSort.TERBARU.name
+            },
+        )
+    }
     val urutan = RunningManSort.valueOf(urutanNama)
+
+    // Rute dan urutannya dicatat di sini, bukan di layar, karena IsiSiap hidup
+    // selama layar Running Man terbuka. Penulisannya ikut saklarnya.
+    LaunchedEffect(rute, argumen, ingatHalaman) {
+        if (ingatHalaman) LokasiTerakhir.simpanRute(konteks, rute, argumen)
+    }
+    LaunchedEffect(urutanNama, ingatHalaman) {
+        if (ingatHalaman) LokasiTerakhir.simpanUrutan(konteks, urutanNama)
+    }
 
     // Posisi gulir daftar episode diangkat ke sini supaya bertahan saat rute
     // berganti. IsiSiap tetap hidup selama layar Running Man terbuka, jadi
     // kembali dari pemutar menempatkan daftar persis di titik gulir terakhir.
-    val gulirEpisode = rememberScrollState()
+    // Saat saklar "ingat gulir" menyala, posisinya juga dibaca dari simpanan
+    // supaya bertahan setelah aplikasi ditutup.
+    val gulirEpisode = rememberScrollState(
+        initial = if (ingatGulir) LokasiTerakhir.gulirEpisode(konteks) else 0,
+    )
+
+    // Posisi gulir daftar Viu diangkat dengan cara yang sama supaya kembali dari
+    // pemutar Viu tidak melempar pemakai ke atas daftar.
+    val posisiViu = if (ingatGulir) LokasiTerakhir.gulirViu(konteks) else 0 to 0
+    val gulirViu = rememberLazyListState(
+        initialFirstVisibleItemIndex = posisiViu.first,
+        initialFirstVisibleItemScrollOffset = posisiViu.second,
+    )
+
+    // Perubahan gulir ditulis dengan jeda singkat supaya tidak menulis tiap
+    // piksel, dan hanya saat saklarnya menyala.
+    LaunchedEffect(gulirEpisode, ingatGulir) {
+        if (!ingatGulir) return@LaunchedEffect
+        snapshotFlow { gulirEpisode.value }.collectLatest { offset ->
+            delay(300)
+            LokasiTerakhir.simpanGulirEpisode(konteks, offset)
+        }
+    }
+    LaunchedEffect(gulirViu, ingatGulir) {
+        if (!ingatGulir) return@LaunchedEffect
+        snapshotFlow {
+            gulirViu.firstVisibleItemIndex to gulirViu.firstVisibleItemScrollOffset
+        }.collectLatest { (index, offset) ->
+            delay(300)
+            LokasiTerakhir.simpanGulirViu(konteks, index, offset)
+        }
+    }
 
     // Daftar dan nomor episode Viu yang sedang ditonton. Ditahan di sini supaya
     // layar menonton tidak mengunduh ulang daftar dari Viu setiap kali dibuka.
@@ -243,7 +355,11 @@ private fun IsiSiap(
             scrollState = gulirEpisode,
             modifier = modifier,
             onBack = { buka(RuteIndex) },
-            onOpenEpisode = { nomor -> buka(RuteStreaming, nomor.toString()) },
+            onOpenEpisode = { nomor ->
+                catatTerakhirAbyss(nomor)
+                buka(RuteStreaming, nomor.toString())
+            },
+            terakhir = terakhirAbyss,
         )
 
         RuteStreaming -> StreamingPage(
@@ -251,7 +367,10 @@ private fun IsiSiap(
             modifier = modifier,
             nomor = argumen.toIntOrNull() ?: isi.jadwal.nomor,
             onBack = { buka(RuteEpisode) },
-            onOpenEpisode = { nomor -> buka(RuteStreaming, nomor.toString()) },
+            onOpenEpisode = { nomor ->
+                catatTerakhirAbyss(nomor)
+                buka(RuteStreaming, nomor.toString())
+            },
         )
 
         RutePreview -> PreviewPage(
@@ -273,16 +392,19 @@ private fun IsiSiap(
 
         RuteViu -> ViuEpisodePage(
             repositori = repositoriViu,
+            listState = gulirViu,
             modifier = modifier,
             onBack = { buka(RuteIndex) },
             // Menonton berjalan di dalam shell, jadi header dan navbar Rout tetap
             // tampil seperti halaman menonton abyss. Daftar penuh ditahan di
             // keadaan rute supaya layar menonton tidak membaca ulang dari Viu.
             onOpenEpisode = { episode, daftar ->
+                catatTerakhirViu(episode.nomor)
                 daftarViuTonton = daftar
                 nomorViuTonton = episode.nomor
                 buka(RuteViuTonton)
             },
+            terakhir = terakhirViu,
         )
 
         RuteViuTonton -> if (daftarViuTonton.any { it.nomor == nomorViuTonton }) {

@@ -86,6 +86,15 @@
     <string name="rm_episode_terbit">Terbit %1$s</string>
     <string name="rm_episode_ukuran">%1$d MB</string>
     <string name="rm_episode_kosong">Belum ada episode yang bisa dimuat. Coba lagi nanti.</string>
+    <string name="rm_episode_cari_placeholder">Cari nomor, tanggal, atau tahun</string>
+    <string name="rm_episode_cari_label">Kata kunci pencarian episode</string>
+
+    <!-- Pencarian daftar episode, dipakai bersama Arsip Episode dan Episode
+         by.viu. -->
+    <string name="rm_cari_hasil">%1$d hasil</string>
+    <string name="rm_cari_tak_ada_hasil">Tidak ada hasil untuk %1$s.</string>
+    <string name="rm_cari_hapus">Hapus kata kunci</string>
+    <string name="rm_jumlah_episode">%1$d episode</string>
 
     <!-- Panel label episode. -->
     <string name="rm_label_judul">Label episode %1$d</string>
@@ -102,6 +111,10 @@
     <string name="rm_label_r_baca">Awal Cerita, episode pertama yang ditonton</string>
     <string name="rm_label_r_terpakai">dipakai di episode %1$d</string>
 
+    <!-- Penanda episode terakhir yang dibuka, satu di tiap daftar. -->
+    <string name="rm_terakhir">Terakhir</string>
+    <string name="rm_terakhir_tonton">Terakhir ditonton</string>
+
     <!-- Halaman episode Viu. Sumbernya Viu, bukan SBS, jadi halamannya
          berdiri sendiri dengan keadaan memuat dan gagalnya sendiri. -->
     <string name="rm_viu_judul">Episode by.viu</string>
@@ -114,13 +127,9 @@
     <string name="rm_viu_akhir">Akhir daftar.</string>
     <string name="rm_viu_cari_placeholder">Cari judul, tahun, atau nomor episode</string>
     <string name="rm_viu_cari_label">Kata kunci pencarian episode Viu</string>
-    <string name="rm_viu_cari_hapus">Hapus kata kunci</string>
     <string name="rm_viu_jangkauan">%1$d - %2$d</string>
     <string name="rm_viu_jangkauan_satu">%1$d</string>
-    <string name="rm_viu_jumlah_episode">%1$d episode</string>
     <string name="rm_viu_tampil">%1$d dari %2$d episode tampil</string>
-    <string name="rm_viu_hasil">%1$d hasil</string>
-    <string name="rm_viu_tak_ada_hasil">Tidak ada hasil untuk %1$s.</string>
     <string name="rm_viu_buka_episode">Buka episode %1$d</string>
     <string name="rm_viu_buka_tahun">Buka tahun %1$d</string>
     <string name="rm_viu_tutup_tahun">Tutup tahun %1$d</string>

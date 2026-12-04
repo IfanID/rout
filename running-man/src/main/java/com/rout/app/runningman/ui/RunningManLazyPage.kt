@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +54,7 @@ private val BottomWide = 64.dp
 @Composable
 internal fun RunningManLazyPage(
     modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
     bar: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
@@ -81,7 +83,7 @@ internal fun RunningManLazyPage(
                 .padding(bottom = angkat),
         ) {
             LazyColumn(
-                state = rememberLazyListState(),
+                state = state,
                 modifier = Modifier
                     .weight(1f)
                     .widthIn(max = ContentMaxWidth)

@@ -1,4 +1,4 @@
-package com.rout.app.runningman.viu
+package com.rout.app.runningman.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,24 +47,28 @@ import com.rout.app.runningman.R
 private val KotakBentuk = RoundedCornerShape(10.dp)
 
 /**
- * Kotak cari di kaki halaman daftar episode Viu.
+ * Kotak cari yang dipakai bersama daftar episode.
  *
  * Satu baris status berdiri di atasnya supaya pemakai tahu berapa episode yang
  * sedang tampil. Border aksen baru muncul saat kotaknya benar-benar difokus,
  * jadi keadaannya terbaca tanpa warna di keadaan biasa.
+ *
+ * [label] dan [placeholder] diisi tiap pemanggil karena kalimatnya berbeda:
+ * daftar Episode by.viu menyebut Viu, daftar Arsip Episode tidak.
  */
 @Composable
-internal fun KotakCariViu(
+internal fun KotakCari(
     status: String,
     kueri: String,
     onKueriChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     var fokus by remember { mutableStateOf(false) }
     val pengelolaFokus = LocalFocusManager.current
-    val label = stringResource(R.string.rm_viu_cari_label)
-    val hapus = stringResource(R.string.rm_viu_cari_hapus)
+    val hapus = stringResource(R.string.rm_cari_hapus)
 
     Column(
         modifier = modifier
@@ -109,7 +113,7 @@ internal fun KotakCariViu(
             Box(Modifier.weight(1f)) {
                 if (kueri.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.rm_viu_cari_placeholder),
+                        text = placeholder,
                         modifier = Modifier.clearAndSetSemantics {},
                         fontSize = 15.sp,
                         lineHeight = 21.sp,

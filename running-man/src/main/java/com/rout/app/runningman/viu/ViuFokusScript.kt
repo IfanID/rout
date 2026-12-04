@@ -60,6 +60,7 @@ internal object ViuFokusScript {
   var ATTR_HIDE = 'data-rout-hide';
   var ATTR_FILL = 'data-rout-fill';
   var ATTR_LOCK = 'data-rout-lock';
+  var ATTR_FULL = 'data-rout-full';
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, LINK: 1, META: 1 };
 
   var chromeDone = false;
@@ -90,6 +91,16 @@ internal object ViuFokusScript {
       '[data-rout-player] video{width:100%!important;height:auto!important;' +
       'aspect-ratio:16/9!important;max-height:none!important;display:block!important;' +
       'object-fit:contain!important;background:#000!important}' +
+      // Saat layar penuh, layar mendatar biasanya lebih lebar dari 16:9. Aturan
+      // di atas membuat video 16:9 selebar layar, jadi tingginya melebihi layar
+      // dan terpotong. Di layar penuh, isinya ditinggikan penuh lalu
+      // `object-fit:contain` yang menyeimbangkan, jadi frame utuh dengan bar
+      // hitam di kiri-kanan.
+      '[data-rout-full] [data-rout-fill],:fullscreen [data-rout-fill]' +
+      '{height:100%!important}' +
+      '[data-rout-full] [data-rout-player] video,:fullscreen video,video:fullscreen' +
+      '{width:100%!important;height:100%!important;aspect-ratio:auto!important;' +
+      'max-height:none!important;object-fit:contain!important}' +
       '[data-rout-lock]{overflow:hidden!important;height:100%!important}';
     (document.head || document.documentElement).appendChild(st);
   }
@@ -314,11 +325,24 @@ internal object ViuFokusScript {
     }
     document.documentElement.removeAttribute(ATTR_LOCK);
     document.body.removeAttribute(ATTR_LOCK);
+    document.documentElement.removeAttribute(ATTR_FULL);
     chromeDone = false;
     zoneDone = false;
   }
 
+  /**
+   * Menandai layar penuh. Halaman Viu memakai Fullscreen API, jadi keadaannya
+   * terbaca dari document. Penanda ini yang memicu aturan letterbox di atas.
+   */
+  function tandaiLayarPenuh() {
+    var fs = document.fullscreenElement || document.webkitFullscreenElement;
+    var root = document.documentElement;
+    if (fs) root.setAttribute(ATTR_FULL, '1');
+    else root.removeAttribute(ATTR_FULL);
+  }
+
   function tick() {
+    tandaiLayarPenuh();
     injectCss();
     if (PAGE_RE.test(location.pathname)) {
       hideChrome();

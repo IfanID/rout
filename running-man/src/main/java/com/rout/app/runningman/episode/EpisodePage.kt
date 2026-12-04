@@ -71,8 +71,10 @@ import com.rout.app.runningman.ui.CountPill
 import com.rout.app.runningman.ui.EmptyNote
 import com.rout.app.runningman.ui.EpisodeNumberBadge
 import com.rout.app.runningman.ui.EpisodeRBadge
+import com.rout.app.runningman.ui.EpisodeTerakhirBadge
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
+import com.rout.app.runningman.ui.KotakCari
 import com.rout.app.runningman.ui.PageSub
 import com.rout.app.runningman.ui.PageTitle
 import com.rout.app.runningman.ui.QualityRow
@@ -96,6 +98,7 @@ internal fun EpisodePage(
     scrollState: ScrollState,
     onBack: () -> Unit,
     onOpenEpisode: (Int) -> Unit,
+    terakhir: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     // Daftar episodenya datang dari abyss.to dan baru dibaca saat halaman ini
@@ -117,6 +120,7 @@ internal fun EpisodePage(
         IsiEpisode(
             daftar = daftar,
             repositoriLabel = repositoriLabel,
+            terakhir = terakhir,
             scrollState = scrollState,
             onBack = onBack,
             onOpenEpisode = onOpenEpisode,
@@ -129,6 +133,7 @@ internal fun EpisodePage(
 private fun IsiEpisode(
     daftar: List<Episode>,
     repositoriLabel: LabelRepositori,
+    terakhir: Int?,
     scrollState: ScrollState,
     onBack: () -> Unit,
     onOpenEpisode: (Int) -> Unit,
@@ -138,6 +143,13 @@ private fun IsiEpisode(
     var labelTerpakai by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var nomorR by remember { mutableStateOf<Int?>(null) }
     var pilihUntuk by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // Kata kunci sementara: hilang saat halaman ditinggalkan, sama seperti
+    // pencarian di halaman Episode by.viu.
+    var kueri by rememberSaveable { mutableStateOf("") }
+    val jarum = kueri.trim()
+    val mencari = jarum.isNotEmpty()
+    val cocok = remember(daftar, jarum) { saringEpisode(daftar, jarum) }
 
     // Tiga nama bawaan ditulis ke basis data sekali, saat halaman pertama
     // dibuka. Nama yang sudah ada dibiarkan, jadi label buatan pemakai tidak
@@ -155,13 +167,31 @@ private fun IsiEpisode(
         nomorR = repositoriLabel.labelR()
     }
 
-    RunningManPage(backToTop = true, scrollState = scrollState) {
+    RunningManPage(
+        backToTop = true,
+        scrollState = scrollState,
+        bar = {
+            KotakCari(
+                status = if (mencari) {
+                    stringResource(R.string.rm_cari_hasil, cocok.size)
+                } else {
+                    stringResource(R.string.rm_jumlah_episode, daftar.size)
+                },
+                kueri = kueri,
+                onKueriChange = { kueri = it },
+                label = stringResource(R.string.rm_episode_cari_label),
+                placeholder = stringResource(R.string.rm_episode_cari_placeholder),
+            )
+        },
+    ) {
         BackRow(stringResource(R.string.rm_kembali_index), onBack)
         PageTitle(stringResource(R.string.rm_episode_judul))
         PageSub(stringResource(R.string.rm_episode_sub))
 
         Spacer(Modifier.height(16.dp))
-        if (daftar.isNotEmpty()) {
+        if (daftar.isEmpty()) {
+            EmptyNote(stringResource(R.string.rm_episode_kosong))
+        } else {
             CountPill(
                 iconRes = R.drawable.ic_list_video,
                 count = daftar.size.toString(),
@@ -173,19 +203,22 @@ private fun IsiEpisode(
                 text = stringResource(R.string.rm_episode_info),
             )
             Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                daftar.forEach { satu ->
-                    EpisodeRow(
-                        episode = satu,
-                        label = labelTerpakai[satu.nomor],
-                        adaR = nomorR == satu.nomor,
-                        onOpen = { onOpenEpisode(satu.nomor) },
-                        onLabel = { pilihUntuk = satu.nomor },
-                    )
+            if (cocok.isEmpty()) {
+                EmptyNote(stringResource(R.string.rm_cari_tak_ada_hasil, jarum))
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cocok.forEach { satu ->
+                        EpisodeRow(
+                            episode = satu,
+                            label = labelTerpakai[satu.nomor],
+                            adaR = nomorR == satu.nomor,
+                            terakhir = terakhir == satu.nomor,
+                            onOpen = { onOpenEpisode(satu.nomor) },
+                            onLabel = { pilihUntuk = satu.nomor },
+                        )
+                    }
                 }
             }
-        } else {
-            EmptyNote(stringResource(R.string.rm_episode_kosong))
         }
     }
 
@@ -228,12 +261,26 @@ private fun IsiEpisode(
     }
 }
 
+/**
+ * Episode yang cocok dengan kata kunci: nomor, tanggal yang tampil, atau
+ * tahunnya. Judulnya sama untuk semua baris, jadi tidak ikut dicocokkan.
+ */
+private fun saringEpisode(daftar: List<Episode>, jarum: String): List<Episode> {
+    if (jarum.isEmpty()) return daftar
+    return daftar.filter { episode ->
+        episode.nomor.toString().contains(jarum) ||
+            tanggalPendek(episode.tanggal).contains(jarum, ignoreCase = true) ||
+            episode.tanggal.year.toString().contains(jarum)
+    }
+}
+
 /** Satu baris episode: sampul, judul, ukuran, mutu, dan label. */
 @Composable
 private fun EpisodeRow(
     episode: Episode,
     label: String?,
     adaR: Boolean,
+    terakhir: Boolean,
     onOpen: () -> Unit,
     onLabel: () -> Unit,
 ) {
@@ -303,6 +350,10 @@ private fun EpisodeRow(
         }
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
+            if (terakhir) {
+                EpisodeTerakhirBadge()
+                Spacer(Modifier.height(6.dp))
+            }
             Text(
                 text = stringResource(R.string.rm_episode_ukuran, episode.ukuranMb),
                 fontSize = 12.sp,

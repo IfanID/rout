@@ -139,7 +139,7 @@ dengan tinggi baris 37,5 sp serta letter-spacing −0,02 em. Kerangka ini sengaj
 tidak disatukan dalam kode: kedua layar harus tampak identik, tetapi satu layar
 tidak boleh ikut bergeser saat layar lain diubah.
 
-Halaman Pengaturan isinya dua kontrol. Di kanan judul ada pemilih bahasa:
+Halaman Pengaturan isinya beberapa kontrol. Di kanan judul ada pemilih bahasa:
 tombol sekunder bersudut 8 dp berisi ikon bahasa 16 dp, kode bahasa, dan chevron
 14 dp yang berputar saat menunya terbuka; area sentuhnya 48 dp walau kotak
 visualnya sekitar 32 dp. Area kode bahasanya 28 dp tetap dan rata tengah, jadi
@@ -152,6 +152,30 @@ Kepala panelnya bertuliskan "Pilih isi slot tengah" beserta tombol tutup, lalu
 grid dua kolom berisi empat kartu (mark 28 dp, nama 14 sp, keterangan dipangkas
 dua baris). Pilihan slot hanya tersimpan sebagai keadaan layar; navbar belum
 ikut berubah.
+
+Di bawahnya ada bagian "Ingat" berisi dua saklar: "Halaman terakhir" dan "Posisi
+gulir". Seluruh barisnya bisa ditekan, bukan cuma kotak saklarnya, dan tingginya
+dipatok minimal 48 dp. Keterangan kecil di bawah tiap judul menjelaskan bedanya.
+Keadaan saklar disimpan di `SetelanIngat` dan langsung berlaku tanpa restart.
+
+### Tempat terakhir
+
+Membuka Rout lagi mengembalikan pemakai ke tempat terakhirnya, bukan selalu ke
+Beranda. Tab navbar, halaman Running Man, dan urutan klipnya dicatat di simpanan
+preferensi (`LokasiTerakhir`) setiap berubah, lalu dibaca lagi saat aplikasi
+dibuka. Yang disimpan hanya nama tempat, bukan isi halamannya.
+
+Fitur ini bisa dimatikan lewat saklar "Halaman terakhir" di Pengaturan dan
+menyala secara bawaan. Saat mati, tempat tersimpan tidak dibaca maupun ditulis,
+jadi aplikasi selalu mulai di Beranda dan halaman Running Man kembali ke index;
+nilai lama dibiarkan supaya menyalakannya lagi tidak menghilangkan apa pun.
+
+Halaman yang butuh data bawaan tidak dipulihkan apa adanya: pemutar dan halaman
+tonton Viu yang membawa daftarnya jatuh ke halaman induknya, supaya membuka
+aplikasi tidak menahan pemakai di layar tanpa isi. Halaman riwayat aktivitas
+tidak ikut diingat, jadi selalu mulai tertutup. Kartu notifikasi Viu tetap
+menang: menekannya langsung membuka halaman Episode by.viu dan menimpa tempat
+tersimpan.
 
 ### Pengingat tayang
 
@@ -486,6 +510,41 @@ Tanpa label, tinggal pil nomornya seperti semula. Dial bagian ini tetap
 ENERGY 2 / RHYTHM 2 / MOTION 1: tidak ada gerak baru, dan tanda R memakai latar
 aksen penuh supaya beda dari label biasa yang latarnya aksen tipis.
 
+### Terakhir ditonton
+
+Tiap daftar episode menandai satu barisnya: episode terakhir yang dibuka pemakai.
+Arsip Episode dan Episode by.viu punya catatannya sendiri (`TerakhirDitonton`),
+sebab nomor abyss tidak berarti di daftar Viu dan sebaliknya. Pencatatannya
+berdiri sendiri, tidak ikut saklar "Ingat" di Pengaturan: yang diingat di sini
+posisi menonton, bukan halaman yang sedang dibuka.
+
+Nomornya dicatat begitu episode dibuka, bukan saat videonya benar-benar jalan:
+dari kartu di kedua daftar, maupun saat pindah episode di dalam pemutar. Dengan
+begitu penandanya sudah benar begitu pemakainya kembali ke daftar. Nomor yang
+tersimpan tapi sudah tidak ada lagi di daftar cukup tidak menampilkan apa-apa,
+dan penandanya ikut tersaring bersama barisnya saat halaman sedang dicari.
+
+Bentuk penandanya pil berlatar aksen penuh berisi mark huruf R lalu kata
+"Terakhir", ditaruh di sisi kanan kartu: di Arsip Episode di puncak kolom kanan
+yang memuat ukuran dan mutu berkas, di daftar Viu di ujung kanannya. Latar aksen
+penuh dipakai supaya teksnya lolos kontras di kedua tema, sama seperti lencana R
+"Awal Cerita". Bedanya, pil ini bertulisan: R telanjang tanpa teks gampang
+disangka penanda Awal Cerita. Kata "Terakhir" dijaga pendek supaya barisnya tidak
+memanjang, sedangkan keterangan "Terakhir ditonton" cuma dibunyikan TalkBack.
+Baris yang ditandai bertambah tinggi sekitar 20 dp sendirian, tanpa menggeser
+baris lain.
+
+### Pencarian Arsip Episode
+
+Arsip Episode memakai kotak cari yang sama dengan daftar Episode by.viu:
+komponen `KotakCari` di modul ini, dipaku di kaki halaman lewat slot `bar`
+`RunningManPage`, dengan tombol kembali ke atas ikut naik supaya tidak
+menutupinya. Isi yang dicocokkan nomor episode, tanggal yang tampil, dan
+tahunnya; judulnya sama untuk semua baris, jadi tidak ikut dicocokkan. Satu
+baris status di atas kotak menyebut total episode, atau jumlah hasil saat ada
+kata kunci. Kata kuncinya sementara: hilang begitu halamannya ditinggalkan, sama
+seperti di Episode by.viu, dan tidak ikut fitur "ingat".
+
 ### Autoplay dan posisi daftar episode
 
 Pemutar abyss tidak memutar sendiri di perangkat sentuh, jadi putar diminta
@@ -523,6 +582,19 @@ menutup pemutarnya. Posisi gulirnya diangkat ke keadaan halaman Running Man
 `RunningManPage`. Karena keadaan halaman tetap hidup saat rute berganti, daftar
 kembali persis di titik gulir terakhir, bukan disejajarkan ke baris tertentu.
 Tidak ada bar progres, angka waktu, atau penanda riwayat di barisnya.
+
+Daftar Episode by.viu mendapat perlakuan yang sama. State gulirnya diangkat ke
+`IsiSiap` (`rememberLazyListState`) lalu diteruskan lewat `ViuEpisodePage` ke
+`RunningManLazyPage`, jadi kembali dari pemutar Viu tidak melempar pemakai ke
+atas daftar. Kata kunci pencarian dan tahun yang ditutup sengaja tidak ikut
+diangkat: keduanya keadaan sekali pakai milik layarnya, bukan posisi baca.
+
+Posisi gulir bertahan selama aplikasi berjalan. Saklar "Posisi gulir" di
+Pengaturan, mati secara bawaan, menambah ingatan lintas tutup aplikasi: saat
+menyala, posisi Arsip Episode (offset piksel) dan Episode by.viu (baris dan
+geserannya) dibaca saat aplikasi dibuka dan ditulis lagi setelah gulir berhenti
+sesaat. Saat mati, kedua daftar mulai dari atas tiap aplikasi dibuka, sesuai
+bagian "Tempat terakhir".
 
 ### Masuk Viu dan episode premium
 

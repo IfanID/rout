@@ -30,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.rout.app.R
 import com.rout.app.aktivitas.RiwayatAktivitas
+import com.rout.app.data.lokasi.LokasiTerakhir
+import com.rout.app.data.lokasi.SetelanIngat
 import com.rout.app.data.runningman.abyss.buatAbyssRepositori
 import com.rout.app.data.runningman.klip.buatKlipRepositori
 import com.rout.app.data.runningman.label.buatLabelRepositori
@@ -72,7 +74,24 @@ fun Shell(
     mintaViu: Boolean = false,
     onViuDibuka: () -> Unit = {},
 ) {
-    var active by rememberSaveable { mutableIntStateOf(0) }
+    val konteks = LocalContext.current
+
+    // Saklar fitur "ingat". Dibaca sekali saat mulai, lalu diperbarui dari layar
+    // Pengaturan; nilainya juga diteruskan ke Running Man.
+    var ingatHalaman by remember { mutableStateOf(SetelanIngat.halaman(konteks)) }
+    var ingatGulir by remember { mutableStateOf(SetelanIngat.gulir(konteks)) }
+
+    // Tab terakhir dibaca dari simpanan supaya membuka aplikasi lagi kembali ke
+    // tempat terakhir, bukan selalu ke beranda. Saklarnya mematikan pembacaan.
+    var active by rememberSaveable {
+        mutableIntStateOf(
+            if (ingatHalaman) {
+                LokasiTerakhir.slot(konteks).takeIf { it in navLabels.indices } ?: 0
+            } else {
+                0
+            },
+        )
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var panelOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -93,7 +112,6 @@ fun Shell(
     // Repositori dirakit sekali dan dipakai bersama seluruh sesi. Kalau dibuat
     // ulang setiap kali slot berganti, isinya dibaca ulang dari jaringan tanpa
     // guna dan dua layar bisa menampilkan isi yang berbeda.
-    val konteks = LocalContext.current
     val repositoriRunningMan = remember(konteks) { buatRunningManRepositori(konteks) }
     // Arsip klip punya sumber dan irama sendiri: dibaca sepotong-sepotong dari
     // SBS saat bagian klipnya digulir, jadi dipisah dari isi beranda.
@@ -158,6 +176,12 @@ fun Shell(
             bukaViuAwal = true
             onViuDibuka()
         }
+    }
+
+    // Setiap perpindahan tab dicatat kalau saklarnya menyala, jadi tempat
+    // terakhir selalu yang terlihat.
+    LaunchedEffect(active, ingatHalaman) {
+        if (ingatHalaman) LokasiTerakhir.simpanSlot(konteks, active)
     }
 
     // Jendela pantau episode baru Viu dipasang dari jadwal tayang terbaru lewat
@@ -260,10 +284,24 @@ fun Shell(
                         onTogglePengingat = ubahPengingat,
                         bukaViuAwal = bukaViuAwal,
                         onBukaViuAwalDipakai = { bukaViuAwal = false },
+                        ingatHalaman = ingatHalaman,
+                        ingatGulir = ingatGulir,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else if (active == SettingsSlot) {
-                    SettingsScreen(Modifier.fillMaxSize())
+                    SettingsScreen(
+                        ingatHalaman = ingatHalaman,
+                        ingatGulir = ingatGulir,
+                        onIngatHalamanChange = {
+                            ingatHalaman = it
+                            SetelanIngat.simpanHalaman(konteks, it)
+                        },
+                        onIngatGulirChange = {
+                            ingatGulir = it
+                            SetelanIngat.simpanGulir(konteks, it)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 } else if (active == HomeSlot) {
                     BerandaScreen(Modifier.fillMaxSize())
                 } else {

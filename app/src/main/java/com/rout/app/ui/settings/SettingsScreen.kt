@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -43,14 +47,20 @@ private val BottomWide = 64.dp
  *
  * Kerangkanya sama dengan layar Cari: judul 30 sp bold di kiri atas, kolom
  * isi maksimum 1152 dp, dan jarak tepi yang sama. Yang berbeda cuma isinya:
- * dua kontrol pengaturan.
+ * beberapa kontrol pengaturan.
  *
  * Judul dan tombol bahasa duduk di satu baris dengan judul diratakan ke atas,
  * bukan ke tengah: meratakan ke tengah akan menurunkan judul sekitar 5 dp
  * dari posisinya di layar lain, karena tombolnya setinggi 48 dp.
  */
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    ingatHalaman: Boolean,
+    ingatGulir: Boolean,
+    onIngatHalamanChange: (Boolean) -> Unit,
+    onIngatGulirChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
 
     // Pilihan ini hidup selama aplikasi dipakai. Belum disimpan ke disk, dan
@@ -109,7 +119,85 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     selected = selectedSlot,
                     onSelect = { selectedSlot = it },
                 )
+
+                Text(
+                    text = stringResource(R.string.pengaturan_ingat).uppercase(),
+                    modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
+                    fontSize = 13.sp,
+                    lineHeight = 20.8.sp,
+                    letterSpacing = 0.08.em,
+                    color = colors.onSurfaceVariant,
+                )
+
+                SaklarBaris(
+                    judul = stringResource(R.string.pengaturan_ingat_halaman),
+                    keterangan = stringResource(R.string.pengaturan_ingat_halaman_ket),
+                    nyala = ingatHalaman,
+                    onUbah = onIngatHalamanChange,
+                )
+                SaklarBaris(
+                    judul = stringResource(R.string.pengaturan_ingat_gulir),
+                    keterangan = stringResource(R.string.pengaturan_ingat_gulir_ket),
+                    nyala = ingatGulir,
+                    onUbah = onIngatGulirChange,
+                )
             }
         }
+    }
+}
+
+/**
+ * Satu baris saklar: judul dan keterangannya di kiri, saklarnya di kanan.
+ *
+ * Seluruh barisnya bisa ditekan, bukan cuma kotak saklarnya, dan tingginya
+ * dipatok minimal 48 dp supaya nyaman disentuh. Saklarnya sendiri diberi
+ * `onCheckedChange` kosong supaya tekanannya ditangani barisnya, jadi pembaca
+ * layar tidak mengumumkan dua kontrol untuk hal yang sama.
+ */
+@Composable
+private fun SaklarBaris(
+    judul: String,
+    keterangan: String,
+    nyala: Boolean,
+    onUbah: (Boolean) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = nyala,
+                role = Role.Switch,
+                onValueChange = onUbah,
+            )
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 16.dp),
+        ) {
+            Text(
+                text = judul,
+                fontSize = 15.sp,
+                lineHeight = 21.sp,
+                fontWeight = FontWeight.Medium,
+                color = colors.onSurface,
+            )
+            Text(
+                text = keterangan,
+                modifier = Modifier.padding(top = 2.dp),
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = nyala,
+            onCheckedChange = null,
+        )
     }
 }

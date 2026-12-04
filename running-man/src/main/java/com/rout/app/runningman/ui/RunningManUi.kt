@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -213,6 +214,45 @@ internal fun EpisodeRBadge(
         fontWeight = FontWeight.Bold,
         color = colors.onPrimary,
     )
+}
+
+/**
+ * Penanda episode terakhir yang dibuka: satu pil berlatar aksen penuh berisi
+ * mark huruf R lalu kata "Terakhir".
+ *
+ * Latar aksen penuh dipakai supaya teksnya tetap lolos kontras di kedua tema,
+ * sama seperti lencana R "Awal Cerita". Bedanya, yang ini bertulisan: tanpa teks
+ * pemakai bisa menyangkanya penanda Awal Cerita. Tulisannya pendek supaya muat
+ * di baris, sedangkan keterangan lengkapnya cuma dibunyikan TalkBack.
+ */
+@Composable
+internal fun EpisodeTerakhirBadge(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val baca = stringResource(R.string.rm_terakhir_tonton)
+
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(colors.primary)
+            .clearAndSetSemantics { contentDescription = baca }
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.rm_label_r_tanda),
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.onPrimary,
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = stringResource(R.string.rm_terakhir),
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            color = colors.onPrimary,
+        )
+    }
 }
 
 /** Tombol bergaris: aksi sekunder seperti "Lihat semua" dan "Buka di YouTube". */

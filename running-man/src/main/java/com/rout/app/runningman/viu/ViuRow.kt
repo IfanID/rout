@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.rout.app.data.runningman.viu.EpisodeViu
 import com.rout.app.runningman.R
 import com.rout.app.runningman.ui.Badge
+import com.rout.app.runningman.ui.EpisodeTerakhirBadge
 import com.rout.app.runningman.ui.sorot
 
 /**
@@ -42,6 +43,7 @@ internal fun ViuRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     palingBaru: Boolean = false,
+    terakhir: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
@@ -102,6 +104,10 @@ internal fun ViuRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (terakhir) {
+            Spacer(Modifier.width(10.dp))
+            EpisodeTerakhirBadge()
         }
     }
 }

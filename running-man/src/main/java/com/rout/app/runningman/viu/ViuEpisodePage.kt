@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import com.rout.app.runningman.ui.CountPill
 import com.rout.app.runningman.ui.EmptyNote
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
+import com.rout.app.runningman.ui.KotakCari
 import com.rout.app.runningman.ui.MicroLabel
 import com.rout.app.runningman.ui.PageSub
 import com.rout.app.runningman.ui.PageTitle
@@ -67,8 +69,10 @@ import com.rout.app.runningman.ui.tanggalPendek
 @Composable
 internal fun ViuEpisodePage(
     repositori: ViuRepositori,
+    listState: LazyListState,
     onBack: () -> Unit,
     onOpenEpisode: (EpisodeViu, List<EpisodeViu>) -> Unit,
+    terakhir: Int? = null,
     modifier: Modifier = Modifier,
 ) {
     ViuGate(
@@ -85,7 +89,13 @@ internal fun ViuEpisodePage(
             IsiGagal(stringResource(R.string.rm_viu_gagal), cobaLagi, m)
         },
     ) { daftar ->
-        IsiViu(daftar = daftar, onBack = onBack, onOpenEpisode = onOpenEpisode)
+        IsiViu(
+            daftar = daftar,
+            listState = listState,
+            onBack = onBack,
+            onOpenEpisode = onOpenEpisode,
+            terakhir = terakhir,
+        )
     }
 }
 
@@ -98,8 +108,10 @@ private val SaverTahunTertutup = listSaver<Set<Int>, Int>(
 @Composable
 private fun IsiViu(
     daftar: List<EpisodeViu>,
+    listState: LazyListState,
     onBack: () -> Unit,
     onOpenEpisode: (EpisodeViu, List<EpisodeViu>) -> Unit,
+    terakhir: Int?,
 ) {
     val konteks = LocalContext.current
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -144,8 +156,9 @@ private fun IsiViu(
     val tampil = daftar.count { it.tahun !in tahunTertutup }
 
     RunningManLazyPage(
+        state = listState,
         bar = {
-            KotakCariViu(
+            KotakCari(
                 status = statusViu(
                     mencari = mencari,
                     jumlahHasil = cocok.size,
@@ -155,6 +168,8 @@ private fun IsiViu(
                 ),
                 kueri = kueri,
                 onKueriChange = { kueri = it },
+                label = stringResource(R.string.rm_viu_cari_label),
+                placeholder = stringResource(R.string.rm_viu_cari_placeholder),
             )
         },
     ) {
@@ -179,7 +194,7 @@ private fun IsiViu(
 
             mencari && cocok.isEmpty() -> item(key = "nihil") {
                 Spacer(Modifier.height(16.dp))
-                EmptyNote(stringResource(R.string.rm_viu_tak_ada_hasil, jarum))
+                EmptyNote(stringResource(R.string.rm_cari_tak_ada_hasil, jarum))
             }
 
             // Saat mencari, daftarnya datar: hasil sudah punya urutannya sendiri
@@ -190,6 +205,7 @@ private fun IsiViu(
                     kueri = jarum,
                     onOpen = { bukaEpisode(episode) },
                     modifier = Modifier.padding(bottom = 8.dp),
+                    terakhir = terakhir == episode.nomor,
                 )
             }
 
@@ -217,6 +233,7 @@ private fun IsiViu(
                                 kueri = "",
                                 onOpen = { bukaEpisode(episode) },
                                 modifier = Modifier.padding(bottom = 8.dp),
+                                terakhir = terakhir == episode.nomor,
                             )
                         }
                     }
@@ -414,7 +431,7 @@ private fun TahunHeader(
             color = if (tertutup) colors.onSurfaceVariant else colors.onSurface,
         )
         Text(
-            text = stringResource(R.string.rm_viu_jumlah_episode, jumlah),
+            text = stringResource(R.string.rm_jumlah_episode, jumlah),
             modifier = Modifier.padding(start = 8.dp),
             fontSize = 12.sp,
             lineHeight = 16.8.sp,
@@ -464,7 +481,7 @@ private fun statusViu(
     jumlahSemua: Int,
     adaTertutup: Boolean,
 ): String = when {
-    mencari -> stringResource(R.string.rm_viu_hasil, jumlahHasil)
+    mencari -> stringResource(R.string.rm_cari_hasil, jumlahHasil)
     adaTertutup -> stringResource(R.string.rm_viu_tampil, jumlahTampil, jumlahSemua)
-    else -> stringResource(R.string.rm_viu_jumlah_episode, jumlahSemua)
+    else -> stringResource(R.string.rm_jumlah_episode, jumlahSemua)
 }

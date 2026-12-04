@@ -80,6 +80,13 @@
     <string name="pengaturan_slot">Slot tengah</string>
     <string name="pengaturan_pilih_slot">Pilih isi slot tengah</string>
 
+    <!-- Fitur "ingat" di pengaturan. -->
+    <string name="pengaturan_ingat">Ingat</string>
+    <string name="pengaturan_ingat_halaman">Halaman terakhir</string>
+    <string name="pengaturan_ingat_halaman_ket">Buka Rout lagi di tab dan halaman terakhir, termasuk sub-halaman Running Man.</string>
+    <string name="pengaturan_ingat_gulir">Posisi gulir</string>
+    <string name="pengaturan_ingat_gulir_ket">Ingat posisi daftar Arsip Episode dan Episode by.viu, termasuk setelah aplikasi ditutup.</string>
+
     <!-- Opsi isi slot tengah beserta keterangannya. -->
     <string name="slot_running_man">Running Man</string>
     <string name="slot_favorit">Favorit</string>
