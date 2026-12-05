@@ -112,6 +112,7 @@ internal object SumberViu {
                 tahun = tanggal?.year ?: musim.tahun,
                 tanggal = tanggal,
                 tautan = "$HALAMAN/$produk/${musim.nama}",
+                ccsProductId = satu.optString("ccs_product_id"),
                 sampul = satu.optString("cover_image_url"),
                 durasiDetik = satu.optString("time_duration").toIntOrNull() ?: 0,
                 // Viu menandai episode berbayar lewat `user_level`; hanya 2 yang

@@ -19,6 +19,12 @@ data class EpisodeViu(
     val tanggal: LocalDate?,
     /** Alamat halaman episode di Viu, yang dipakai pemutarnya. */
     val tautan: String,
+    /**
+     * Id produk sisi pemutaran Viu. Bukan [tautan] dan bukan `product_id`: yang
+     * ini yang diminta `/playback/distribute` untuk membentuk alamat berkasnya,
+     * dan Viu mengirimkannya sekalian di daftar episode.
+     */
+    val ccsProductId: String,
     /** Alamat gambar sampulnya, kosong kalau sumbernya tidak mengirimkannya. */
     val sampul: String,
     val durasiDetik: Int,
