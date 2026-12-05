@@ -7,9 +7,14 @@ activityCompose = "1.13.0"
 # Kotlin tidak lagi menunggu rilis KSP yang cocok.
 ksp = "2.3.14"
 room = "2.8.5"
+# Pemutar Arsip Episode memakai Media3 ExoPlayer. Satu versi dipakai untuk
+# exoplayer, ui, dan hls supaya ketiganya tidak tertukar saat dinaikkan.
+media3 = "1.11.1"
 # org.json hanya untuk kompilasi modul abyss: di Android kelasnya sudah
 # disediakan platform, jadi tidak perlu dibungkus APK.
 orgJson = "20260814"
+# JUnit 4 dipakai uji unit modul Android; modul JVM murni memakai kotlin-test.
+junit = "4.13.2"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -24,7 +29,13 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
+androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+# HLS dipakai aliran Viu: berkasnya m3u8, bukan MP4 seperti abyss.
+androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
+androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
+
 org-json = { module = "org.json:json", version.ref = "orgJson" }
+junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

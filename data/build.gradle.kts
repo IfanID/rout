@@ -44,4 +44,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+
+    // Uji pembacaan jawaban Viu. Jalur uji JVM tidak menyediakan org.json milik
+    // platform, jadi kelasnya ditambahkan sendiri.
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }
