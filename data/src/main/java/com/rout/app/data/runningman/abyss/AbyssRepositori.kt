@@ -7,6 +7,7 @@ import com.rout.app.data.runningman.lokal.keEntity
 import com.rout.app.data.runningman.lokal.keModel
 import com.rout.app.data.runningman.model.Episode
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -28,6 +29,12 @@ interface AbyssRepositori {
 
     /** Menyegarkan simpanan dari jaringan, lalu mengembalikan seluruh isinya. */
     suspend fun segarkan(): List<Episode>
+
+    /**
+     * Aliran satu episode yang siap diserahkan ke pemutar Media3, atau null
+     * kalau halamannya tidak terbaca dan pemutarnya harus kembali ke abyss.
+     */
+    suspend fun aliran(pemutar: String): AliranAbyss?
 }
 
 /**
@@ -49,6 +56,11 @@ internal class AbyssLokal(
     private val dao: RunningManDao,
 ) : AbyssRepositori {
 
+    // Alamat /sora/ yang dibentuk resolver sudah memuat token, jadi hasilnya
+    // ditahan selama aplikasi hidup supaya berpindah episode bolak-balik tidak
+    // membongkar halamannya berulang kali.
+    private val tumpukanAliran = ConcurrentHashMap<String, AliranAbyss>()
+
     override suspend fun tersimpan(): List<Episode> = dao.episodeAbyss().map { it.keModel() }
 
     override suspend fun segarkan(): List<Episode> = withContext(Dispatchers.IO) {
@@ -66,6 +78,14 @@ internal class AbyssLokal(
         }
 
         dao.episodeAbyss().map { it.keModel() }
+    }
+
+    override suspend fun aliran(pemutar: String): AliranAbyss? {
+        if (pemutar.isBlank()) return null
+        tumpukanAliran[pemutar]?.let { return it }
+        return withContext(Dispatchers.IO) {
+            ResolverAbyss.ambil(pemutar)?.also { tumpukanAliran[pemutar] = it }
+        }
     }
 }
 
