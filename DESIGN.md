@@ -359,9 +359,12 @@ Halaman Viu juga bukan contoh, dan pemberitahuan data contoh yang dulu ada di
 kaki setiap halaman Running Man sudah dibuang. Daftarnya diambil dari API Viu
 yang sama seperti yang dipakai halaman
 Viu sendiri (tiga seri musim 2024 sampai 2026, seratus episode), dikelompokkan
-per tahun, dan episodenya diputar di dalam Rout lewat `WebView` yang membuka
-halaman episode di Viu. Kendali putar, mutu, dan suaranya tetap milik Viu, dan
-pendaftaran Viu di `WebView` itu ikut terbawa karena kukinya dipakai bersama.
+per tahun, dan episodenya diputar di dalam Rout lewat pemutar Media3. Episode
+gratis dibuka dengan token tamu, episode berbayar dengan token akun yang dipinjam
+dari cookie sesi `WebView`, dan yang alirannya gagal dibaca ditonton lewat
+`WebView` yang membuka halaman episode di Viu. Di jalur `WebView` itu kendali
+putar, mutu, dan suaranya tetap milik Viu, dan pendaftaran Viu di `WebView`
+tersebut ikut terbawa karena kukinya dipakai bersama.
 Daftarnya diunduh ulang setiap kali halaman dibuka supaya episode baru ikut
 terlihat, dan hasil terakhir ditahan di memori hanya sebagai cadangan saat
 jaringan gagal. Dua hal karena itu selalu ikut segar: pil jumlah episode dan
@@ -386,50 +389,56 @@ penuh dari Viu ikut tersimpan dan ikut dicari, tetapi tidak ditampilkan karena
 nomor sudah cukup di baris itu.
 
 Menonton episode Viu berjalan di dalam shell, jadi header dan navbar Rout tetap
-tampil selama videonya jalan, sama seperti halaman menonton abyss. Layar penuh
-dari halaman Viu tetap memutar layarnya mendatar, dan activity shell sudah
-menangani `configChanges`, jadi putaran itu tidak membangun ulang `WebView`-nya
-dan videonya tidak berhenti. Halaman Viu menolak
-`WebView` sebelum skrip fokus menyembunyikan bagian di luar pemutar, jadi ada
-layar sapaan (sampul, nomor episode, "Menyiapkan pemain…") yang menutup layar
-sampai penanda kesiapan dari skrip datang, dengan batas waktu sebagai jaring
-pengaman. Di bawah gambarnya ada panel yang bisa digulir: keterangan episode
-(nomor, tanggal, durasi, "Buka di Viu"), kartu episode yang sedang diputar,
-tombol episode sebelum dan sesudah, lalu daftar episode lain bersampul. Panel itu
-ditempel tepat di bawah gambar, bukan di dasar layar: titik atasnya diukur dari
-halaman (rasio bawah video dikali tinggi `WebView`), dan sisanya mengisi sampai
-kaki layar. Kalau sisanya terlalu sempit, misalnya saat layar mendatar tanpa
-layar penuh, panel disembunyikan dan yang tampak cuma videonya. Menekan episode
-lain pada panel menukar halaman di `WebView` yang sama, jadi tidak ada layar yang
-bertumpuk; daftar episode dibawa dari halaman Episode by.viu dan ditahan di
-keadaan rute, jadi pemutarnya tidak mengunduh ulang dari Viu. Gambarnya sendiri
-dibuat 16:9 selebar layar, dan posisinya tidak diatur
-Rout: halaman Viu sudah menaruh
-kotak pemutarnya lewat aturannya sendiri (`position:fixed` dengan jarak 56 px
-dari puncak dokumen), tepat seperti yang dipakai pemutar ViuSub. Yang ditambal
-cuma tingginya, sebab wadah pemutar di halaman itu terukur nol setelah pemutus
-rasionya dilepas saat pemain terpasang: rantai dari zona pemutar sampai ke
-`video` diberi lebar penuh, dan videonya diberi rasio 16:9, jadi wadahnya terisi
-dan lapisan pemain yang menempel padanya (bilah kontrol di dasarnya, badge mutu
-di tepi atasnya) jatuh tepat pada gambar. Satu hal wajib dijauhi di sini: satuan
-`vh`. Di `WebView` Rout, `100vh` halaman ini terukur nol, dan `max-height` nol
-mematikan gambarnya sementara suaranya tetap jalan. Karena itu tinggi zona
-diambil dari pasangan `top` dan `bottom`, `max-height` dibiarkan `none`, dan
-tinggi dijadikan jaring pengaman terakhir kalau wadahnya tetap nol. Karena
-pemutarnya berada di dalam shell, insets bilah sistem tidak lagi dipasang di
-layarnya: header dan navbar shell yang menanganinya, dan gambarnya duduk tepat
-di bawah header dengan latar hitam penuh di antaranya. Bingkai pemutarnya diklip
-ke batas isi sendiri, sama seperti wadah pemutar abyss, supaya WebView-nya tidak
-bisa menggambar menimpa header pada frame pertama saat episodenya dibuka. Tidak ada tombol kembali
-di layar menonton, supaya sudut kiri atas gambarnya bersih; keluarnya lewat
-tombol atau gesture kembali sistem, dan urutannya tetap berlapis: layar penuh
-ditutup lebih dulu, baru halamannya. Layar menontonnya tetap memakai skema
-gelapnya sendiri (`TemaPemutarViu`), sebab isinya berlatar hitam dan tema terang
-aplikasi tidak terbaca di sana; komponen bersama dipakai di bawah skema itu
-supaya kartu, tombol, dan labelnya tampil benar di atas hitam. Permintaan layar
-penuh dari halaman
-ditangani dengan menempelkan view videonya ke dekor jendela, satu lapis di atas
-seluruh isi layar, karena view itu tidak bisa ditaruh di dalam Compose.
+tampil selama videonya jalan, sama seperti halaman menonton abyss. Episode gratis
+diputar Rout sendiri dengan pemutar Media3 yang sama seperti abyss: halaman
+menontonnya memakai kerangka yang sama (tombol kembali, judul "Episode N", kotak
+16:9 tetap di atas, isi bergulir di bawahnya), dan mutu gambar diambil dari
+`stream.airplayurl` pada jawaban `/playback/distribute` Viu. Token tamu diminta
+tanpa akun untuk isi gratis, dan tiap master playlist sudah membawa track
+subtitlenya, jadi panel subtitle Rout bisa dipakai apa adanya; bahasanya dipilih
+Indonesia lebih dulu karena yang bertanda default di HLS Viu adalah Inggris.
+Episode berbayar dibuka dengan token akun yang dipinjam dari cookie sesi
+`WebView`: permintaan `distribute` yang membawa token itu diterima, sedangkan
+tanpa token Viu menjawab "Access violated". Kunci HLS-nya tidak menuntut akun,
+jadi sisa pemutarannya sama seperti episode gratis. Episode yang alirannya gagal
+dibaca mundur ke jalur `WebView` yang membuka halaman episode di Viu, supaya
+tidak ada yang hilang dibanding sebelum pemutar Media3 dipakai. Di jalur
+`WebView`, kendali putar, mutu, dan suaranya tetap milik Viu, dan pendaftaran Viu
+ikut terbawa karena kukinya dipakai bersama.
+
+Di bawah gambarnya ada isi yang bisa digulir: kartu episode yang sedang diputar,
+tombol "Buka di Viu", tombol episode sebelum dan sesudah, lalu daftar episode lain
+bersampul. Menekan episode lain menukar episode di layar yang sama, dan daftar
+episode dibawa dari halaman Episode by.viu lalu ditahan di keadaan rute, jadi
+pemutarnya tidak mengunduh ulang dari Viu. Di jalur cadangan `WebView`, panel yang
+sama ditempel tepat di bawah gambar, dengan titik atasnya diukur dari halaman
+(rasio bawah video dikali tinggi `WebView`); kalau sisanya terlalu sempit, misalnya
+saat layar mendatar tanpa layar penuh, panelnya disembunyikan dan yang tampak cuma
+videonya.
+
+Halaman Viu menolak `WebView` yang menandai dirinya sendiri, jadi di jalur cadangan
+ada layar sapaan (sampul, nomor episode, "Menyiapkan pemain…") yang menutup layar
+sampai penanda kesiapan dari skrip fokus datang, dengan batas waktu sebagai jaring
+pengaman. Skrip fokus itu juga menyembunyikan bagian halaman di luar pemutar, jadi
+yang tampak cuma videonya. Gambarnya dibuat 16:9 selebar layar, dan posisinya tidak
+diatur Rout: halaman Viu sudah menaruh kotak pemutarnya lewat aturannya sendiri
+(`position:fixed` dengan jarak 56 px dari puncak dokumen), tepat seperti yang dipakai
+pemutar ViuSub. Yang ditambal cuma tingginya, sebab wadah pemutar terukur nol setelah
+pemutus rasionya dilepas saat pemain terpasang: rantai dari zona pemutar sampai ke
+`video` diberi lebar penuh, dan videonya diberi rasio 16:9, jadi wadahnya terisi dan
+lapisan pemain yang menempel padanya jatuh tepat pada gambar. Satu hal wajib dijauhi
+di sini: satuan `vh`. Di `WebView` Rout, `100vh` halaman ini terukur nol, dan
+`max-height` nol mematikan gambarnya sementara suaranya tetap jalan. Karena itu tinggi
+zona diambil dari pasangan `top` dan `bottom`, `max-height` dibiarkan `none`, dan
+tinggi dijadikan jaring pengaman terakhir kalau wadahnya tetap nol.
+
+Layar cadangan itu memakai skema gelapnya sendiri (`TemaPemutarViu`), sebab isinya
+berlatar hitam dan tema terang aplikasi tidak terbaca di sana; komponen bersama
+dipakai di bawah skema itu supaya kartu, tombol, dan labelnya tampil benar di atas
+hitam. Permintaan layar penuh dari halaman ditangani dengan menempelkan view videonya
+ke dekor jendela, satu lapis di atas seluruh isi layar, karena view itu tidak bisa
+ditaruh di dalam Compose. Di jalur Media3, layar penuh ditangani jendela dialog Rout
+sendiri, sama seperti abyss.
 
 ### Sampul dan lencana episode abyss
 
@@ -545,9 +554,158 @@ baris status di atas kotak menyebut total episode, atau jumlah hasil saat ada
 kata kunci. Kata kuncinya sementara: hilang begitu halamannya ditinggalkan, sama
 seperti di Episode by.viu, dan tidak ikut fitur "ingat".
 
+### Pemutar Arsip Episode
+
+Berkas episode abyss diputar Rout sendiri di perangkat, lewat Media3 ExoPlayer.
+Halaman pemutar abyss dibaca lebih dulu untuk menyusun alamat berkas yang siap
+diputar, lalu halaman itu ditinggalkan; sejak titik itu tidak ada lagi WebView
+di jalur utama, dan kendali putarnya sepenuhnya milik Rout.
+
+Pembacaan halaman itu ada di modul `:abyss` dan ditulis sendiri di Rout, tidak
+mengambil apa pun dari aplikasi lain saat berjalan. Halaman abyss menyimpan
+daftar mutu, daftar subtitle, dan nama domain penyimpan berkasnya. Nama
+berkasnya disandikan AES-256-CTR: kuncinya MD5 gabungan `user_id`, `slug`, dan
+`md5_id` episode, ibu jarinya 16 byte pertama kunci itu, dan token `sora/`
+dibentuk dari ukuran berkas yang disandikan lagi lalu dibungkus Base64 dua
+lapis. Setiap permintaan berkas membawa perujuk `https://abyssplayer.com/`
+supaya server mau melayani, dan perujuk itu disalin ExoPlayer saat alamatnya
+dialihkan ke domain lain. Hasil pembacaannya disimpan per episode, jadi pindah
+maju-mundur tidak membaca ulang halaman. Subtitle diambil dari
+`cdn.iamcdn.net` dengan pola `subtitle/{md5_id}/{slug}.{type}`. Mutu awalnya
+720p kalau ada, sebab itu titik seimbang antara tajam dan hemat data.
+
+Satu permukaan gambar ExoPlayer melayani dua mode: kotak 16:9 di halaman
+menonton dan jendela layar penuh. Saat layar penuh dipilih dari menu opsi lain,
+permukaan yang sudah hidup dipindahkan ke jendela penuh, bukan membuat pemutar
+kedua,
+sebab dua pemutar berarti dua suara dan putarnya terputus. Layar penuh dipakai
+lewat jendela `Dialog` yang memenuhi layar, bukan lapisan biasa: halaman
+menonton duduk di dalam kerangka aplikasi yang berheader dan bernavbar, jadi
+lapisan biasa tidak akan pernah menutupi seluruh layar. Karena permukaannya
+dipindahkan, ia harus dikembalikan ke kotak halaman secara eksplisit saat
+layar penuh ditutup.
+
+Gesturnya mengikuti pemutar VLC: geser mendatar untuk melompat dengan rumus
+jarak VLC, geser vertikal di sisi kanan untuk volume dan di sisi kiri untuk
+kecerahan, ketuk ganda di tepi untuk melompat, dan ketuk ganda di tengah untuk
+putar atau jeda. Volume yang diubah gestur adalah volume sistem.
+Arah geseran diputuskan setelah jari melewatinya ambang supaya gerakan miring
+tidak langsung dikunci ke satu arah. Tahan layar lebih dari 300 md
+mempercepat video selama jari masih menempel, ditandai pil kecepatan di atas
+tengah, dan kecepatannya kembali ke setelan semula begitu jari dilepas. Selagi
+tahan berjalan, geser dimatikan sementara supaya gerakan kecil tidak
+membatalkan tahan. Tidak ada cubit, karena tidak dipakai di pemutar ini.
+Masing-masing gestur bisa dimatikan, jarak lompatan ketuk ganda dan kecepatan
+tahan bisa diatur di panel Setelan pemutar.
+
+Kendalinya lengkap: putar dan jeda, mundur dan maju 10 detik, bar kemajuan
+yang bisa digeser di mana saja, waktu berjalan, kecepatan putar, pilihan track
+audio, pilihan track subtitle beserta tampilannya, mutu gambar, skala gambar,
+orientasi layar, layar penuh, kunci kendali, serta panel galat dengan tombol
+coba lagi dan tombol pindah ke pemutar abyss. Kendalinya menutup sendiri setelah empat detik
+ketika video berjalan, kecuali saat terkunci atau ada panel terbuka.
+
+Bar kendali disusun seperti pemutar acuan: panel subtitle di kiri, mundur dan
+maju 10 detik mengapit tombol putar di tengah, serta orientasi, layar penuh,
+dan titik tiga di kanan. Tombol di kiri membuka panel subtitle, yang terbagi
+jadi bagian bahasa subtitle dan bagian tampilan subtitle. Tombol titik tiga membuka menu
+opsi lain, tempat pilihan audio, mutu gambar, skala gambar, kecepatan putar,
+dan setelan pemutar berkumpul. Menu itu disusun seperti menu pemutar acuan:
+baris
+ringkas berisi ikon, nama pilihan, dan nilai aktifnya, lalu pilihan audio, mutu
+gambar, skala gambar, kecepatan putar, dan setelan pemutar dibuka sebagai
+subbagian di dalam menu yang sama, lengkap dengan tombol kembali. Dengan begitu
+menunya tetap pendek walau daftar mutunya panjang. Subbagian "Setelan pemutar"
+mengelompokkan perilakunya jadi Gestur, Tahan cepat, Pemutaran, dan Orientasi:
+saklar untuk tiap gestur, penggeser jarak lompatan ketuk ganda dan kecepatan
+tahan, saklar melanjutkan dari posisi terakhir, serta daftar orientasi. Saklar
+dan penggeser yang bergantung pada pilihan lain diredupkan saat pilihan
+induknya mati. Tombol layar penuh ada di samping kiri
+titik tiga, karena itu pintu yang paling sering dicari; pemutar acuan tidak
+punya tombol itu sebab layarnya selalu penuh. Skala gambar pindah ke menu demi
+ruang bar yang sempit, karena pilihannya banyak dan lebih rapi sebagai daftar.
+
+Isi bar berbeda menurut mode, karena lebar kotak halaman menonton hanya sekitar
+360 dp. Di kotak halaman menonton: panel subtitle di kiri, mundur dan maju 10
+detik mengapit tombol putar di tengah, serta layar penuh dan titik tiga di
+kanan.
+Tombol di kotak itu dirapatkan ke ukuran tap target minimum 44 dp supaya
+seluruhnya muat tanpa saling menimpa. Kunci kendali dan orientasi hanya muncul
+di layar penuh yang lebih lapang, sebab kunci berguna saat kendali bisa
+disembunyikan dan orientasi punya ruang untuk berputar. Orientasi layar juga
+hanya dikunci di layar penuh: di kotak halaman menonton pemutar tidak memutar
+seluruh aplikasi, sehingga kotak 16:9 tetap di tempatnya dan halaman di
+bawahnya tidak ikut terhimpit. Selama muatannya belum siap, kotak menampilkan
+spinner dengan keterangan "Menyiapkan video", yang berganti jadi "Sambungan
+lambat" bila belum juga siap setelah beberapa detik, supaya pemakai tahu
+pemutar masih bekerja.
+
+Di kotak halaman menonton, panel dibuka bukan sebagai jendela penuh melainkan
+popup yang turun dari tepi bawah kotak video, rata dengan tombol yang
+membukanya: rata kiri untuk panel subtitle, rata kanan untuk menu opsi lain.
+Popup berjangkar pada kotak video, jadi ia selalu muncul persis di bawah
+kotaknya, bukan menempel di kaki layar, dan tidak menutupi daftar episode di
+bawahnya. Di layar penuh panel tetap dibuka sebagai jendela `Dialog`, karena
+permukaan gambar memenuhi seluruh layar.
+
+Subtitle digambar sendiri oleh Rout di atas permukaan gambar, bukan oleh
+penggambar bawaan ExoPlayer, karena lebar garis tepi bawaan Media3 dipatok dan
+tidak bisa diatur sedangkan di sini harus bisa. Posisi tegaknya diatur Rout:
+teks dinaikkan saat bar kendali tampil supaya tidak tertutup bar kemajuan, lalu
+turun lagi begitu kendali menghilang. Ukurannya mengikuti tinggi permukaan
+gambar, jadi tetap sebanding antar kotak halaman menonton dan layar penuh.
+
+Tampilan subtitle bisa diatur pemakai, terpisah dari pilihan track-nya. Ada
+sembilan setelan yang dikelompokkan jadi tiga: Teks (ukuran, jenis huruf, gaya
+huruf), Warna dan latar (warna teks, latar teks), serta Tepi dan posisi (tepi
+huruf, ketebalan tepi, warna tepi, posisi tegak). Semuanya dikumpulkan di panel
+subtitle yang dibuka tombol kiri bar kendali. Panel itu dipisah menjadi dua
+bagian supaya tidak bercampur: "Bahasa subtitle" membuka daftar berkas subtitle
+yang diputar, sedangkan "Tampilan subtitle" membuka kesembilan setelan gaya.
+Bagian tampilan dibuat lebih lapang karena isinya paling banyak, dan
+pratinjaunya dipaku di atas panel: header dan
+pratinjau tetap terlihat sementara deretan setelan di bawahnya
+digeser sendiri, jadi perubahan gaya selalu bisa dibandingkan tanpa menutup
+panel. Latar pratinjaunya sengaja dibuat lebih terang daripada pilihan latar
+teks yang semuanya gelap, supaya kotak latar teks terlihat jelas dan tidak
+menyatu dengan latar pratinjaunya.
+Ukuran teks bertingkat dari kecil sampai sangat besar, jenis huruf mencakup
+bawaan, sans, serif, dan mono, sedangkan gaya huruf normal, tebal, miring, atau
+tebal miring. Warna teks dan warna tepi ditampilkan sebagai pil bertitik warna
+supaya pilihannya terbaca tanpa dibuka. Latar teks bertingkat dari bening sampai
+pekat. Tepi huruf bisa digaris, dibayangi, atau dimatikan; saat tidak dimatikan
+muncul penggeser ketebalannya dari tipis ke tebal, hal yang tidak mungkin dengan
+penggambar bawaan. Posisi tegak bertiga tingkat. Deret pilihannya bisa digeser
+mendatar, jadi pilihan yang panjang tetap muat di panel sempit. Baris "Atur
+ulang tampilan" mengembalikan semuanya ke bawaan, yaitu teks putih dengan garis
+tepi hitam. Pilihannya disimpan di preferensi, terpisah dari track, dan bertahan
+antar pemutaran; nilai lama yang tidak lagi dikenal jatuh ke bawaan.
+
+Perilaku latar juga diatur: ExoPlayer memegang fokus audio sendiri sehingga ia
+menjeda saat ditelepon dan melanjut setelahnya, video dijeda saat aplikasi
+ditinggalkan lalu dilanjutkan kalau tadi memang berjalan, layar dijaga tetap
+menyala selama pemutar terbuka, dan kecerahan layar dikembalikan ke setelan
+awal saat pemutar ditutup, kecuali pemakai memilih "Simpan kecerahan".
+
+Posisi tontonan disimpan per episode, terpisah dari saklar "Ingat": itu posisi
+menonton, bukan halaman yang sedang dibuka. Posisi ditulis berkala selagi video
+jalan dan saat pemutar ditutup, lalu dibaca lagi saat episode dibuka, tetapi
+hanya kalau "Lanjutkan dari posisi terakhir" aktif; saat dimatikan, episode
+selalu mulai dari awal dan posisi tidak lagi dicatat. Posisi
+yang terlalu dekat awal (di bawah 15 detik) atau terlalu dekat akhir (di atas
+durasi kurang 30 detik) dibuang, supaya tidak selalu mulai dari nol atau selalu
+dianggap selesai.
+
+Halaman web abyss tinggal jadi cadangan. Ia dipakai hanya kalau halaman abyss
+tidak terbaca atau pemutarnya gagal, dengan keterangan singkat di atas kotak
+supaya pemakai tahu kendalinya berpindah ke abyss. Tombol "Pakai pemutar
+abyss" memaksa perpindahan itu lebih awal, dan tombol coba lagi pada panel
+galat menawarkan pemutaran ulang sebelum menyerah.
+
 ### Autoplay dan posisi daftar episode
 
-Pemutar abyss tidak memutar sendiri di perangkat sentuh, jadi putar diminta
+Di halaman web abyss yang tinggal jadi cadangan, pemutarnya tidak memutar
+sendiri di perangkat sentuh, jadi putar diminta
 skrip pembungkusnya. Autoplaynya hanya di awal, sesudah iklan, dan lewat
 `jwplayer` yang sama dengan kendali bawaannya: `play()` dicoba terus sampai
 videonya benar-benar jalan, dengan batas sekitar delapan detik sebagai jaring
@@ -602,9 +760,11 @@ Sebagian episode Viu hanya bisa ditonton dengan akun, jadi halaman Episode
 by.viu punya penanda akun di kepala daftarnya. Masuk dan keluar berdiri di situ,
 bukan di layar Pengaturan, karena yang butuh sesi adalah episode premium di
 daftar itu juga. Tombolnya duduk di kanan judul halaman, sejajar dengannya,
-sedangkan kartunya tinggal menulis keadaan sesinya. Kredensial tidak pernah dibaca aplikasi: setelah masuk, JWT
-akunnya tinggal di cookie `token` milik `WebView`, dan penanda sesinya cuma
-`SharedPreferences` yang dipakai UI. Karena halaman masuk butuh tinggi penuh dan
+sedangkan kartunya tinggal menulis keadaan sesinya. Setelah masuk, JWT akunnya
+tinggal di cookie `token` milik `WebView`, dan penanda sesinya cuma
+`SharedPreferences` yang dipakai UI. Token itu dipinjam sebentar saat episode
+berbayar diminta supaya alirannya terbuka di pemutar Media3; Rout tidak
+menyimpannya sendiri dan tidak mengirimnya ke mana pun selain Viu. Karena halaman masuk butuh tinggi penuh dan
 papan ketiknya tidak boleh berebut ruang dengan header dan navbar, layar itu
 berdiri sebagai activity sendiri di luar shell dengan tema gelap
 `Theme.Rout.Pemutar`. Berhasilnya masuk dinilai dari perubahan cookie antara
@@ -744,3 +904,22 @@ Garis pemisah dan border (`ridge` di atas `hull` 1.26:1, `ridge terang` di
 atas `ridge` 1.29:1) memang di bawah 3:1 dan itu disengaja: ia hiasan, bukan
 satu-satunya penanda. Batas panel ditentukan oleh bayang 8 dp dan perbedaan
 lapisan terhadap isi layar di bawahnya.
+
+## Lisensi
+
+rout dilisensikan di bawah GNU General Public License v3.0; teks lengkapnya
+ada di berkas `LICENSE`.
+
+Pemutar video Rout beserta lapisan kendalinya disalin dari
+[rout-navi](https://github.com/IfanID/rout-navi), yang merupakan fork dari
+[Prism File Explorer](https://github.com/Raival-e/Prism-File-Explorer) karya
+Raival-e. Basis kode Prism berlisensi GPLv3, dan berkas pemutar itu berasal
+dari sana, jadi Rout ikut memakai lisensi yang sama. Konsekuensinya, siapa pun
+yang menerima APK Rout berhak atas kode sumber lengkapnya, sesuai syarat
+GPLv3.
+
+```
+Prism File Explorer: A modern Android file manager
+Copyright (C) 2024 Raival-e
+Modifikasi fork (C) 2026 IfanID
+```

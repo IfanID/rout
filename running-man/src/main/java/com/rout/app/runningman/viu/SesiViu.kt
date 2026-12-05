@@ -2,14 +2,17 @@ package com.rout.app.runningman.viu
 
 import android.content.Context
 import android.webkit.CookieManager
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 /**
  * Penanda sesi Viu.
  *
- * Kredensial tidak pernah dibaca aplikasi. Setelah masuk, JWT akunnya tinggal di
- * cookie `token` milik WebView, dan penanda di sini cuma memberi tahu UI bahwa
- * sesinya ada. Karena itu halaman Episode by.viu tetap tampil tanpa masuk; yang
- * butuh sesi hanya pemutaran episode premium.
+ * Setelah masuk, JWT akunnya tinggal di cookie `token` milik WebView. Nilainya
+ * dipinjam sebentar dari sana untuk meminta aliran episode berbayar, tapi Rout
+ * tidak menyimpannya sendiri dan tidak mengirimnya ke mana pun selain Viu. Penanda
+ * di sini cuma memberi tahu UI bahwa sesinya ada, jadi halaman Episode by.viu
+ * tetap tampil tanpa masuk; yang butuh sesi hanya pemutaran episode premium.
  *
  * Penandanya sengaja ikut memeriksa cookie: kalau pemakai membersihkan data
  * aplikasi, penanda yang tersisa tidak boleh lagi dianggap sesi yang hidup.
@@ -22,7 +25,7 @@ internal object SesiViu {
 
     /** True bila penandanya tersimpan dan cookie sesinya masih ada. */
     fun sudahMasuk(konteks: Context): Boolean =
-        simpanan(konteks).getBoolean(KUNCI, false) && adaToken()
+        simpanan(konteks).getBoolean(KUNCI, false) && tokenAktif() != null
 
     /** Menyimpan penanda sesi setelah layar masuk ditutup. */
     fun simpan(konteks: Context, masuk: Boolean) {
@@ -48,12 +51,26 @@ internal object SesiViu {
         }
     }
 
-    /** Cookie `token` ada dan berisi, walau belum tentu milik akun. */
-    private fun adaToken(): Boolean {
+    /**
+     * JWT akun dari cookie `token`, atau null kalau cookie itu tidak ada atau
+     * kosong. Nilainya dipakai sebagai `Authorization: Bearer` saat meminta
+     * aliran episode berbayar.
+     */
+    fun tokenAktif(): String? {
         val jar = runCatching { CookieManager.getInstance().getCookie(ALAMAT) }.getOrNull()
-            ?: return false
-        return jar.split("; ").any { bagian ->
-            bagian.startsWith("token=") && bagian.removePrefix("token=").isNotBlank()
+            ?: return null
+        val mentah = jar.split("; ")
+            .firstOrNull { it.startsWith("token=") }
+            ?.removePrefix("token=")
+            ?.takeIf { it.isNotBlank() }
+            ?: return null
+        // Cookie kerap datang ter-encode; JWT yang sudah polos tidak punya tanda
+        // persen, jadi dekode hanya dijalankan kalau memang perlu.
+        return if ('%' in mentah) {
+            runCatching { URLDecoder.decode(mentah, StandardCharsets.UTF_8.name()) }
+                .getOrDefault(mentah)
+        } else {
+            mentah
         }
     }
 

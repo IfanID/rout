@@ -46,9 +46,10 @@ import com.rout.app.runningman.beranda.uaChrome
  * Layar masuk Viu: WebView penuh dengan bilah atas berisi alamat host, tombol
  * selesai, dan bilah progres.
  *
- * Kredensial tidak pernah dibaca aplikasi. Setelah masuk, sesinya tinggal di
- * cookie jar WebView, dan justru itulah yang membuat pemutar Viu bisa memutar
- * episode premium: pemutarnya memakai WebView di proses yang sama.
+ * Setelah masuk, sesinya tinggal di cookie jar WebView. Cookie `token`-nya
+ * dipinjam sebentar saat episode berbayar diminta, supaya alirannya terbuka di
+ * pemutar Media3; Rout tidak menyimpannya dan tidak mengirimnya ke mana pun
+ * selain Viu. WebView-nya sendiri tetap tersedia sebagai jalur cadangan.
  *
  * [onSelesai] diberi true bila cookie berubah selama layar ini terbuka, tanda
  * ada sesi baru. Itu satu-satunya petunjuk yang bisa dibaca sisi Rout tanpa

@@ -22,20 +22,25 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,11 +74,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+import com.rout.app.data.runningman.viu.AliranViu
 import com.rout.app.data.runningman.viu.EpisodeViu
+import com.rout.app.data.runningman.viu.ViuRepositori
 import com.rout.app.runningman.R
 import com.rout.app.runningman.beranda.KodeSambungan
 import com.rout.app.runningman.beranda.uaChrome
+import com.rout.app.runningman.episode.pemutar.LayarPemutar
+import com.rout.app.runningman.episode.pemutar.MesinMedia
+import com.rout.app.runningman.episode.pemutar.keSumberMedia
+import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.LayarPenuh
+import com.rout.app.runningman.ui.PageSub
+import com.rout.app.runningman.ui.PageTitle
+import com.rout.app.runningman.ui.RunningManPage
 import com.rout.app.runningman.ui.aktifitasDari
 import com.rout.app.runningman.ui.bukaTautan
 
@@ -95,9 +110,180 @@ private const val BatasSapaan = 12_000L
 /** Keadaan pemutar: menunggu, siap, atau gagal memuat. */
 private enum class KeadaanPemutar { MENUNGGU, SIAP, GAGAL }
 
+private val BentukPemutarViu = RoundedCornerShape(12.dp)
+
 /**
- * Layar menonton satu episode Viu, lengkap dengan episode sebelum, sesudah, dan
- * daftar episode lain di bawahnya.
+ * Halaman menonton satu episode Viu.
+ *
+ * Sama seperti halaman menonton abyss: kerangka Rout tetap dipakai, pemutarnya
+ * duduk di kotak 16:9 yang tidak ikut bergulir, dan daftar episode lain berada
+ * di bawahnya. Berkasnya dibaca Rout sendiri lewat pemutar Media3, dan track
+ * subtitle Viu ikut terbawa di dalam aliran HLS-nya.
+ *
+ * Episode berbayar ikut jalur Media3 selama sesi akun Viu ada: token akunnya
+ * dipinjam dari cookie WebView, lalu dipakai meminta distribusinya. Episode
+ * yang tidak ada di daftar, dan episode mana pun yang alirannya tidak bisa
+ * dibaca, ditonton lewat halaman Viu di WebView, jadi tidak ada yang hilang
+ * dibanding sebelum pemutar Media3 dipakai.
+ */
+@Composable
+internal fun ViuPlayerScreen(
+    repositori: ViuRepositori,
+    daftar: List<EpisodeViu>,
+    nomor: Int,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var nomorDipilih by remember { mutableStateOf(nomor) }
+    val diputar = daftar.firstOrNull { it.nomor == nomorDipilih }
+
+    // Episode yang tidak ada di daftar dan episode yang alirannya gagal dibaca
+    // ditonton lewat halaman Viu di WebView.
+    var paksaWeb by remember(nomorDipilih) { mutableStateOf(false) }
+    val lewatWeb = diputar == null || paksaWeb
+
+    if (lewatWeb) {
+        LayarViuWeb(
+            daftar = daftar,
+            nomor = nomorDipilih,
+            onClose = onClose,
+            modifier = modifier,
+        )
+    } else {
+        IsiTontonViu(
+            repositori = repositori,
+            daftar = daftar,
+            diputar = diputar,
+            onClose = onClose,
+            onPilih = { nomorDipilih = it },
+            onGagalKeWeb = { paksaWeb = true },
+            modifier = modifier,
+        )
+    }
+}
+
+/** Isi halaman menonton Viu setelah alirannya terbaca dari Viu. */
+@Composable
+private fun IsiTontonViu(
+    repositori: ViuRepositori,
+    daftar: List<EpisodeViu>,
+    diputar: EpisodeViu,
+    onClose: () -> Unit,
+    onPilih: (Int) -> Unit,
+    onGagalKeWeb: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val konteks = LocalContext.current
+
+    RunningManPage(
+        modifier = modifier,
+        tetap = {
+            BackRow(stringResource(R.string.rm_viu_kembali), onClose)
+            PageTitle(stringResource(R.string.rm_viu_tonton_judul, diputar.nomor))
+            PageSub(stringResource(R.string.rm_tonton_sub))
+
+            Spacer(Modifier.height(24.dp))
+            // Kotak 16:9 yang tetap, di luar area bergulir, sama seperti halaman
+            // menonton abyss. Tingginya mengikuti ruang yang tersisa supaya di
+            // layar pendek pemutar ikut menyusut dan daftar di bawahnya tetap
+            // bisa digulir.
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                val rasio = 16f / 9f
+                val tinggi = minOf(maxWidth / rasio, maxHeight)
+                Box(
+                    modifier = Modifier
+                        .width(tinggi * rasio)
+                        .height(tinggi)
+                        .clip(BentukPemutarViu)
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                ) {
+                    KotakPemutarViu(
+                        repositori = repositori,
+                        episode = diputar,
+                        onKembali = onClose,
+                        onGagal = onGagalKeWeb,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+        },
+    ) {
+        Spacer(Modifier.height(16.dp))
+        PanelViu(
+            daftar = daftar,
+            diputar = diputar,
+            onBukaViu = { bukaTautan(konteks, diputar.tautan) },
+            onPilih = onPilih,
+        )
+    }
+}
+
+/**
+ * Pemutar satu episode Viu: aliran HLS-nya dibaca Rout sendiri lewat Media3.
+ *
+ * Aliran dibaca lebih dulu dari Viu untuk membentuk daftar mutu dan perujuknya.
+ * Selama pembacaan itu kotaknya menampilkan penanda muat. Kalau alirannya tidak
+ * terbaca, pemutarnya diarahkan mundur ke halaman Viu di WebView lewat
+ * [onGagal].
+ */
+@Composable
+private fun KotakPemutarViu(
+    repositori: ViuRepositori,
+    episode: EpisodeViu,
+    onKembali: () -> Unit,
+    onGagal: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val konteks = LocalContext.current
+    val judul = stringResource(R.string.rm_viu_tonton_judul, episode.nomor)
+
+    var memuat by remember(episode.ccsProductId) { mutableStateOf(true) }
+    var aliran by remember(episode.ccsProductId) { mutableStateOf<AliranViu?>(null) }
+
+    LaunchedEffect(episode.ccsProductId) {
+        memuat = true
+        // Token akun dipinjam dari cookie sesi WebView supaya episode berbayar
+        // ikut terbuka; episode gratis tetap jalan dengan token tamu.
+        val hasil = repositori.aliran(episode.ccsProductId, SesiViu.tokenAktif())
+        if (hasil == null) {
+            onGagal()
+            return@LaunchedEffect
+        }
+        aliran = hasil
+        memuat = false
+    }
+
+    when {
+        memuat -> Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        }
+
+        aliran != null -> {
+            val pemutar = remember(episode.ccsProductId, aliran) {
+                MesinMedia(
+                    konteks = konteks,
+                    sumber = aliran!!.keSumberMedia(),
+                    judul = judul,
+                    kunciPosisi = "viu-${episode.nomor}",
+                )
+            }
+            LayarPemutar(
+                pemutar = pemutar,
+                onKembali = onKembali,
+                onCadangan = onGagal,
+                teksCadangan = stringResource(R.string.rm_viu_buka),
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+/**
+ * Layar cadangan: berkasnya dimuat oleh halaman Viu sendiri di WebView, lengkap
+ * dengan episode sebelum, sesudah, dan daftar episode lain di bawahnya.
  *
  * Halaman ini berdiri di dalam shell Rout, jadi header dan navbar aplikasi tetap
  * tampil selama videonya jalan, sama seperti halaman menonton abyss. Latarnya
@@ -120,7 +306,7 @@ private enum class KeadaanPemutar { MENUNGGU, SIAP, GAGAL }
  * sehingga putaran mendatar tidak membangun ulang WebView-nya.
  */
 @Composable
-internal fun ViuPlayerScreen(
+private fun LayarViuWeb(
     daftar: List<EpisodeViu>,
     nomor: Int,
     onClose: () -> Unit,
@@ -223,15 +409,30 @@ private fun PanelBawahViu(
     val sisa = tinggiPemutar - atas
     if (sisa < with(rapat) { TinggiMinPanel.roundToPx() }) return
 
-    PanelViu(
-        daftar = daftar,
-        diputar = diputar,
-        onBukaViu = onBukaViu,
-        onPilih = onPilih,
+    Column(
         modifier = Modifier
             .offset { IntOffset(0, atas) }
-            .height(with(rapat) { sisa.toDp() }),
-    )
+            .height(with(rapat) { sisa.toDp() })
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.rm_viu_tonton_judul, diputar.nomor),
+            fontSize = 15.sp,
+            lineHeight = 22.5.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(10.dp))
+        PanelViu(
+            daftar = daftar,
+            diputar = diputar,
+            onBukaViu = onBukaViu,
+            onPilih = onPilih,
+        )
+    }
 }
 
 /**

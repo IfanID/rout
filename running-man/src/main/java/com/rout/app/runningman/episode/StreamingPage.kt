@@ -16,12 +16,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -29,8 +36,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rout.app.data.runningman.abyss.AbyssRepositori
+import com.rout.app.data.runningman.abyss.AliranAbyss
 import com.rout.app.data.runningman.model.Episode
 import com.rout.app.runningman.R
+import com.rout.app.runningman.episode.pemutar.LayarPemutar
+import com.rout.app.runningman.episode.pemutar.MesinMedia
+import com.rout.app.runningman.episode.pemutar.keSumberMedia
 import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
@@ -78,6 +89,7 @@ internal fun StreamingPage(
         },
     ) { daftar ->
         IsiTonton(
+            repositori = repositori,
             daftar = daftar,
             nomor = nomor,
             onBack = onBack,
@@ -89,6 +101,7 @@ internal fun StreamingPage(
 /** Isi halaman menonton setelah daftarnya siap. */
 @Composable
 private fun IsiTonton(
+    repositori: AbyssRepositori,
     daftar: List<Episode>,
     nomor: Int,
     onBack: () -> Unit,
@@ -110,14 +123,13 @@ private fun IsiTonton(
             PageSub(stringResource(R.string.rm_tonton_sub))
 
             Spacer(Modifier.height(24.dp))
-            // Pemutar abyss dimuat di dalam kotak 16:9 yang sebelumnya berisi
-            // keterangan. Kendali putarnya tetap milik abyss, sama seperti halaman
-            // web Rout. Pemutar sengaja ditaruh di bagian tetap, di luar area
-            // bergulir: halaman pemutar melarang gulir lewat `touch-action: none`
-            // pada bar kemajuannya, dan larangan itu tidak dihormati gulir
-            // Compose, sehingga geseran bar direbut gulir halaman. Tingginya
-            // mengikuti ruang yang tersisa supaya di layar pendek pemutar ikut
-            // menyusut dan daftar di bawahnya tetap bisa digulir.
+            // Pemutar episode ditaruh di kotak 16:9 yang tetap, di luar area
+            // bergulir. Berkasnya dibaca Rout sendiri lewat pemutar Media3,
+            // lengkap dengan kendali putar, mutu, dan subtitle. Kalau halaman
+            // abyss tidak terbaca, halaman web abyss dipakai sebagai cadangan
+            // dengan keterangan singkat. Tingginya mengikuti ruang yang
+            // tersisa supaya di layar pendek pemutar ikut menyusut dan daftar
+            // di bawahnya tetap bisa digulir.
             BoxWithConstraints(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center,
@@ -132,8 +144,10 @@ private fun IsiTonton(
                         .background(MaterialTheme.colorScheme.surfaceContainer),
                 ) {
                     if (diputar != null) {
-                        AbyssPlayer(
-                            pemutar = diputar.pemutar,
+                        KotakPemutar(
+                            repositori = repositori,
+                            episode = diputar,
+                            onKembali = onBack,
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
@@ -189,6 +203,104 @@ private fun IsiTonton(
                 }
             }
         }
+    }
+}
+
+/**
+ * Pemutar satu episode: berkas abyss dibaca Rout sendiri lewat Media3.
+ *
+ * Halaman pemutar abyss dibaca lebih dulu untuk membentuk alamat berkas yang
+ * siap diputar. Selama pembacaan itu, kotaknya menampilkan penanda muat. Kalau
+ * halamannya tidak terbaca, atau pemutarnya sendiri gagal, halaman web abyss
+ * dipakai sebagai cadangan dengan keterangan singkat, supaya pemakai tahu
+ * kendalinya berpindah ke abyss.
+ */
+@Composable
+private fun KotakPemutar(
+    repositori: AbyssRepositori,
+    episode: Episode,
+    onKembali: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val konteks = LocalContext.current
+    val judul = stringResource(R.string.rm_tonton_judul, episode.nomor)
+
+    var memuat by remember(episode.pemutar) { mutableStateOf(true) }
+    var aliran by remember(episode.pemutar) { mutableStateOf<AliranAbyss?>(null) }
+    var paksaAbyss by remember(episode.pemutar) { mutableStateOf(false) }
+
+    // Pembacaan halaman abyss berjalan sekali tiap episode. Saat pemakai
+    // memilih halaman web abyss, pembacaan itu tidak dicoba lagi.
+    LaunchedEffect(episode.pemutar, paksaAbyss) {
+        if (paksaAbyss) {
+            memuat = false
+            return@LaunchedEffect
+        }
+        memuat = true
+        aliran = repositori.aliran(episode.pemutar)
+        memuat = false
+    }
+
+    when {
+        memuat && !paksaAbyss -> Box(
+            modifier = modifier,
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        }
+
+        aliran != null && !paksaAbyss -> {
+            val pemutar = remember(episode.pemutar, aliran) {
+                MesinMedia(
+                    konteks = konteks,
+                    sumber = aliran!!.keSumberMedia(),
+                    judul = judul,
+                    kunciPosisi = "abyss-${episode.nomor}",
+                )
+            }
+            LayarPemutar(
+                pemutar = pemutar,
+                onKembali = onKembali,
+                onCadangan = { paksaAbyss = true },
+                teksCadangan = stringResource(R.string.rm_pemutar_buka_abyss),
+                modifier = modifier,
+            )
+        }
+
+        else -> CadanganAbyss(
+            episode = episode,
+            tampilPesan = !paksaAbyss,
+            modifier = modifier,
+        )
+    }
+}
+
+/** Halaman web abyss sebagai cadangan, dengan keterangan saat ia dipakai. */
+@Composable
+private fun CadanganAbyss(
+    episode: Episode,
+    tampilPesan: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+        if (tampilPesan) {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                text = stringResource(R.string.rm_pemutar_gagal),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        AbyssPlayer(
+            pemutar = episode.pemutar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        )
     }
 }
 

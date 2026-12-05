@@ -12,19 +12,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rout.app.data.runningman.viu.EpisodeViu
@@ -39,12 +35,13 @@ import com.rout.app.runningman.ui.nomorTiga
 private const val JumlahLainViu = 8
 
 /**
- * Isi yang bisa digulir di bawah gambar video: keterangan episode yang sedang
- * diputar, jalan ke episode sebelum dan sesudah, lalu daftar episode lain.
+ * Isi di bawah gambar video: keterangan episode yang sedang diputar, jalan ke
+ * Viu, tombol episode sebelum dan sesudah, lalu daftar episode lain.
  *
- * Susunannya meniru halaman streaming SBS supaya dua layar menonton Rout terasa
- * sama. Bedanya cuma isinya: Viu tidak memberi mutu gambar, jadi kartunya memakai
- * tanggal dan durasi.
+ * Susunannya meniru halaman streaming abyss supaya dua layar menonton Rout
+ * terasa sama. Bedanya cuma isinya: Viu tidak memberi mutu gambar, jadi kartunya
+ * memakai tanggal dan durasi. Panel ini tidak menggulir sendiri; yang menggulir
+ * halaman induknya, atau pembungkusnya di layar cadangan.
  */
 @Composable
 internal fun PanelViu(
@@ -54,7 +51,6 @@ internal fun PanelViu(
     onPilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val sebelum = daftar.filter { it.nomor < diputar.nomor }.maxByOrNull { it.nomor }
     val sesudah = daftar.filter { it.nomor > diputar.nomor }.minByOrNull { it.nomor }
     val terbaru = daftar.maxOfOrNull { it.nomor }
@@ -63,45 +59,16 @@ internal fun PanelViu(
         .sortedByDescending { it.nomor }
         .take(JumlahLainViu)
 
-    val gulir = rememberScrollState()
-    // Episode baru dimulai dari atas lagi, bukan meneruskan posisi episode lama.
-    LaunchedEffect(diputar.nomor) { gulir.scrollTo(0) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        KartuDiputar(diputar)
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.background)
-            .verticalScroll(gulir)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.rm_viu_tonton_judul, diputar.nomor),
-            fontSize = 15.sp,
-            lineHeight = 22.5.sp,
-            fontWeight = FontWeight.Medium,
-            color = colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        val keterangan = keteranganViu(diputar)
-        if (keterangan.isNotBlank()) {
-            Text(
-                text = keterangan,
-                fontSize = 13.sp,
-                lineHeight = 19.5.sp,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         SecondaryButton(
             text = stringResource(R.string.rm_viu_buka),
             onClick = onBukaViu,
             iconRes = R.drawable.ic_external_link,
             iconAtEnd = true,
         )
-
-        Spacer(Modifier.height(20.dp))
-        KartuDiputar(diputar)
 
         if (sebelum != null || sesudah != null) {
             Spacer(Modifier.height(12.dp))

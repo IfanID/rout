@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permukaan gambar pemutar Arsip Episode.
+
+  `surface_type` sengaja `texture_view`, bukan `surface_view` bawaan Media3.
+  Permukaan SurfaceView berdiri di lapisan gambar sendiri, di luar urutan
+  jendela, sehingga saat layar penuh memindahkan view ini ke jendela dialog,
+  SurfaceFlinger sempat menampilkan gambarnya pada ukuran dan posisi lama dan
+  tidak ikut tertutup latar hitam jendela dialog. TextureView digambar sebagai
+  bagian dari view biasa, jadi ukurannya selalu mengikuti host-nya dan ikut
+  urutan gambar di dalam jendela: latar hitam di bawah, video, lalu kendali.
+
+  Kendali bawaan dan penampil subtitle dimatikan karena Rout memakai kendali
+  Compose sendiri dan menggambar subtitle-nya sendiri.
+-->
+<androidx.media3.ui.PlayerView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:resize_mode="fit"
+    app:surface_type="texture_view"
+    app:use_controller="false" />

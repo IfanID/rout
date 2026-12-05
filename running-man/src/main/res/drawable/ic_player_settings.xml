@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+  <!-- Penggeser bertingkat: penanda panel setelan pemutar -->
+  <path
+      android:pathData="M6,34v4h12v-4H6zM6,10v4h20V10H6zM26,42v-4h16v-4h-16v-4h-4v12h4zM14,18v4H6v4h8v4h4V18H14zM42,26v-4H22v4h20zM30,18h4V14h8V10h-8V6h-4v12z"
+      android:fillColor="#FFFFFFFF"/>
+</vector>

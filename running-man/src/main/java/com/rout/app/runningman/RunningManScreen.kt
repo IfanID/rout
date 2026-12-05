@@ -409,6 +409,7 @@ private fun IsiSiap(
 
         RuteViuTonton -> if (daftarViuTonton.any { it.nomor == nomorViuTonton }) {
             ViuPlayerScreen(
+                repositori = repositoriViu,
                 daftar = daftarViuTonton,
                 nomor = nomorViuTonton,
                 onClose = { buka(RuteViu) },
