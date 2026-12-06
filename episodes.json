@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-06T14:23:34.971Z",
+  "dibuat": "2026-12-06T14:27:47.101Z",
   "episode": [
     {
       "nomor": 1,
@@ -112,53 +112,57 @@
     },
     {
       "nomor": 11,
-      "tanggal": "2026-05-17",
-      "ukuranMb": 751,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 752,
       "resolusi": [
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/Xdqz3CzPy",
+      "pemutar": "https://player.abyssplayer.com/kzF7lB5mw",
       "adaSubtitle": false
     },
     {
       "nomor": 12,
-      "tanggal": "2026-05-17",
-      "ukuranMb": 1237,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 752,
       "resolusi": [
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/a4-arLIiv",
+      "pemutar": "https://player.abyssplayer.com/QRPzrHRy9",
       "adaSubtitle": false
     },
     {
       "nomor": 13,
-      "tanggal": "2026-05-17",
+      "tanggal": "2026-12-06",
       "ukuranMb": 636,
       "resolusi": [
-        "mHD",
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/Svv2yuCjx",
+      "pemutar": "https://player.abyssplayer.com/1uOP-3Nit",
       "adaSubtitle": false
     },
     {
       "nomor": 14,
-      "tanggal": "2026-05-17",
+      "tanggal": "2026-12-06",
       "ukuranMb": 772,
       "resolusi": [
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/z90uYUPu9",
+      "pemutar": "https://player.abyssplayer.com/J5NjXMFBA",
       "adaSubtitle": false
     },
     {
       "nomor": 15,
-      "tanggal": "2026-05-24",
-      "ukuranMb": 743,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 744,
       "resolusi": [
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/BoeQKJyGKx",
+      "pemutar": "https://player.abyssplayer.com/fQ4EeoxHS",
       "adaSubtitle": false
     },
     {
@@ -712,13 +716,13 @@
     },
     {
       "nomor": 66,
-      "tanggal": "2026-10-16",
+      "tanggal": "2026-12-06",
       "ukuranMb": 817,
       "resolusi": [
-        "mHD",
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/zTCKlU0C_",
+      "pemutar": "https://player.abyssplayer.com/ZqTpbnz4G",
       "adaSubtitle": false
     },
     {
@@ -874,30 +878,6 @@
       ],
       "pemutar": "https://player.abyssplayer.com/EBoloVU5w",
       "adaSubtitle": false
-    },
-    {
-      "nomor": 729,
-      "tanggal": "2026-12-04",
-      "ukuranMb": 2585,
-      "resolusi": [
-        "mHD",
-        "HD",
-        "FullHD"
-      ],
-      "pemutar": "https://player.abyssplayer.com/YTygdWGeV",
-      "adaSubtitle": true
-    },
-    {
-      "nomor": 730,
-      "tanggal": "2026-12-02",
-      "ukuranMb": 2523,
-      "resolusi": [
-        "mHD",
-        "HD",
-        "FullHD"
-      ],
-      "pemutar": "https://player.abyssplayer.com/ol7md8lv4",
-      "adaSubtitle": true
     }
   ]
 }
