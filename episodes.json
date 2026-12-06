@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-06T14:27:47.101Z",
+  "dibuat": "2026-12-06T14:35:06.365Z",
   "episode": [
     {
       "nomor": 1,
@@ -877,6 +877,181 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/EBoloVU5w",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 81,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 729,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/LCVpXu7-h",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 82,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 711,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/QqxzSBfRy",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 83,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 711,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/Je4XPBN-r",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 84,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 507,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/TyZ4I7h08",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 85,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 586,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/_ybofgt-V",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 86,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 690,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/LgqKbJwkI",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 87,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 725,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/WqZZyUckb",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 88,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 830,
+      "resolusi": [
+        "SD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/3KZihGZOZ",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 89,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 695,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/He80JvMNc",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 90,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 719,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/dGlsVrOnq",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 91,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 721,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/GvA_7xPzI",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 92,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 715,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/mF_bho2w-",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 93,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 791,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/PDGxzAnFh",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 94,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 745,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/cnwakrfJk",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 95,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 737,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/DBQzjBrgF",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 96,
+      "tanggal": "2026-12-06",
+      "ukuranMb": 794,
+      "resolusi": [
+        "SD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/MwpYjEsre",
       "adaSubtitle": false
     }
   ]
