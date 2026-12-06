@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-06T14:04:05.809Z",
+  "dibuat": "2026-12-06T14:15:34.111Z",
   "episode": [
     {
       "nomor": 1,
@@ -13,12 +13,13 @@
     },
     {
       "nomor": 2,
-      "tanggal": "2026-05-12",
+      "tanggal": "2026-12-06",
       "ukuranMb": 727,
       "resolusi": [
+        "SD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/fOMIteOgw",
+      "pemutar": "https://player.abyssplayer.com/EBntmea_W",
       "adaSubtitle": false
     },
     {
