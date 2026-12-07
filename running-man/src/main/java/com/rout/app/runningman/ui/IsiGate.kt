@@ -50,9 +50,18 @@ internal fun IsiMemuat(
  * Keadaan gagal: sebabnya disebut apa adanya, lalu satu tombol untuk mencoba
  * lagi. Tombolnya sekunder, bukan utama, karena mencoba lagi adalah pilihan
  * kedua setelah pemakai tahu apa yang terjadi.
+ *
+ * [detail] menampilkan rincian teknis di bawah kalimat utama. Dipakai saat
+ * sebabnya bisa dipastikan, misalnya benturan versi basis data, supaya pemakai
+ * tahu persis apa yang salah, bukan cuma "gagal".
  */
 @Composable
-internal fun IsiGagal(pesan: String, onCobaLagi: () -> Unit, modifier: Modifier = Modifier) {
+internal fun IsiGagal(
+    pesan: String,
+    onCobaLagi: () -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier.padding(32.dp),
@@ -65,6 +74,16 @@ internal fun IsiGagal(pesan: String, onCobaLagi: () -> Unit, modifier: Modifier 
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (detail != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = detail,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
             Spacer(Modifier.height(16.dp))
             SecondaryButton(
                 text = stringResource(R.string.rm_cobaLagi),

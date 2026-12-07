@@ -11,13 +11,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.rout.app.data.runningman.abyss.AbyssRepositori
 import com.rout.app.data.runningman.model.Episode
+import com.rout.app.runningman.ui.SebabGagal
+import com.rout.app.runningman.ui.sebabGagal
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Keadaan pembacaan daftar episode abyss. */
 private sealed interface KeadaanAbyss {
     data object Memuat : KeadaanAbyss
     data class Siap(val daftar: List<Episode>) : KeadaanAbyss
-    data object Gagal : KeadaanAbyss
+    data class Gagal(val sebab: SebabGagal) : KeadaanAbyss
 }
 
 /**
@@ -41,7 +43,7 @@ internal fun AbyssGate(
     repositori: AbyssRepositori,
     modifier: Modifier = Modifier,
     tampilMemuat: @Composable (Modifier) -> Unit,
-    tampilGagal: @Composable (onCobaLagi: () -> Unit, Modifier) -> Unit,
+    tampilGagal: @Composable (sebab: SebabGagal, onCobaLagi: () -> Unit, Modifier) -> Unit,
     isi: @Composable (List<Episode>) -> Unit,
 ) {
     // Menaikkan angka ini memaksa pembacaan diulang dari tombol coba lagi.
@@ -70,14 +72,14 @@ internal fun AbyssGate(
         } catch (e: Exception) {
             // Daftar lama lebih berguna daripada layar gagal; layar gagal hanya
             // untuk saat belum ada isi apa pun yang bisa ditampilkan.
-            if (awal.isNotEmpty()) KeadaanAbyss.Siap(awal) else KeadaanAbyss.Gagal
+            if (awal.isNotEmpty()) KeadaanAbyss.Siap(awal) else KeadaanAbyss.Gagal(sebabGagal(e))
         }
     }
 
     Box(modifier) {
         when (val sekarang = keadaan) {
             KeadaanAbyss.Memuat -> tampilMemuat(Modifier.fillMaxSize())
-            KeadaanAbyss.Gagal -> tampilGagal({ percobaan++ }, Modifier.fillMaxSize())
+            is KeadaanAbyss.Gagal -> tampilGagal(sekarang.sebab, { percobaan++ }, Modifier.fillMaxSize())
             is KeadaanAbyss.Siap -> isi(sekarang.daftar)
         }
     }

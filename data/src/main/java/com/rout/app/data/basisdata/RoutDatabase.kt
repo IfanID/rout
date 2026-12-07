@@ -219,6 +219,33 @@ private val MigrasiKeKlipSbs = object : Migration(9, 10) {
 }
 
 /**
+ * Basis data versi 11 pernah dibuat percobaan sampul TMDB, yang akhirnya
+ * dibatalkan. Kolom `sampul` di tabel episode ikut tertinggal di HP yang
+ * sempat memasang percobaan itu, sedangkan aplikasi sekarang kembali ke versi
+ * 10 dan menolak berkas yang lebih baru.
+ *
+ * Tabel episode cuma simpanan hasil unduhan abyss, jadi aman ditulis ulang
+ * tanpa kolom itu, bukan dipindahkan kolom demi kolom; isinya disegarkan lagi
+ * begitu halaman episode dibuka. Tabel lain, termasuk label dan riwayat tonton,
+ * tidak disentuh.
+ */
+private val MigrasiTurunDariSampul = object : Migration(11, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS `episode_abyss`")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `episode_abyss` (" +
+                "`nomor` INTEGER NOT NULL, " +
+                "`tanggal` INTEGER NOT NULL, " +
+                "`ukuranMb` INTEGER NOT NULL, " +
+                "`resolusi` TEXT NOT NULL, " +
+                "`pemutar` TEXT NOT NULL, " +
+                "`adaSubtitle` INTEGER NOT NULL DEFAULT 0, " +
+                "PRIMARY KEY(`nomor`))",
+        )
+    }
+}
+
+/**
  * Membuka basis data yang dipakai bersama seluruh repositori.
  *
  * Kalau tiap repositori membuat contohnya sendiri, berkas yang sama dibuka dua
@@ -258,5 +285,6 @@ private fun buatBasisData(konteks: Context): RoutDatabase =
             MigrasiBuangPosisiDariTujuh,
             MigrasiBuangPosisiDariDelapan,
             MigrasiKeKlipSbs,
+            MigrasiTurunDariSampul,
         )
         .build()

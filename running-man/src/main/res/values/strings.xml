@@ -3,7 +3,9 @@
     <!-- Keadaan pembacaan isi halaman. Muncul menggantikan seluruh isi selama
          pembacaan belum selesai atau gagal. -->
     <string name="rm_memuat">Memuat isi Running Man.</string>
-    <string name="rm_gagal">Isi Running Man tidak bisa dimuat. Periksa sambungan internet, lalu coba lagi.</string>
+    <string name="rm_gagal">Isi Running Man tidak bisa dibuka. Coba lagi.</string>
+    <string name="rm_gagal_basis_data">Basis data aplikasi tidak bisa dibuka. Versi aplikasi yang dipasang lebih lama daripada sebelumnya, jadi data lama tidak dikenali. Hapus data aplikasi ini, lalu buka lagi.</string>
+    <string name="rm_gagal_basis_data_rinci">Basis data versi %1$d, aplikasi versi %2$d.</string>
     <string name="rm_cobaLagi">Coba lagi</string>
 
     <!-- Tautan kembali dan tombol bersama. -->

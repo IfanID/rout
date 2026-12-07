@@ -54,6 +54,8 @@ import com.rout.app.runningman.ui.RunningManPage
 import com.rout.app.runningman.ui.SecondaryButton
 import com.rout.app.runningman.ui.SectionHeading
 import com.rout.app.runningman.ui.nomorTiga
+import com.rout.app.runningman.ui.pesanGagal
+import com.rout.app.runningman.ui.rincianGagal
 import com.rout.app.runningman.ui.tanggalPendek
 
 // Jumlah stream lain yang ditampilkan. Satu layar lebih dari cukup, dan
@@ -84,8 +86,13 @@ internal fun StreamingPage(
                 kerangka = { KerangkaEpisode() },
             )
         },
-        tampilGagal = { cobaLagi, m ->
-            IsiGagal(stringResource(R.string.rm_episode_gagal), cobaLagi, m)
+        tampilGagal = { sebab, cobaLagi, m ->
+            IsiGagal(
+                pesan = pesanGagal(sebab, stringResource(R.string.rm_episode_gagal)),
+                onCobaLagi = cobaLagi,
+                modifier = m,
+                detail = rincianGagal(sebab),
+            )
         },
     ) { daftar ->
         IsiTonton(

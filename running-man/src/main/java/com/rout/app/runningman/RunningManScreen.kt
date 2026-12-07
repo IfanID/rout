@@ -40,6 +40,10 @@ import com.rout.app.runningman.klip.PreviewPage
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
 import com.rout.app.runningman.ui.RunningManSort
+import com.rout.app.runningman.ui.SebabGagal
+import com.rout.app.runningman.ui.pesanGagal
+import com.rout.app.runningman.ui.rincianGagal
+import com.rout.app.runningman.ui.sebabGagal
 import com.rout.app.runningman.viu.ViuEpisodePage
 import com.rout.app.runningman.viu.ViuPlayerScreen
 
@@ -92,7 +96,7 @@ private fun urutanDipulihkan(tersimpan: String): String =
 private sealed interface KeadaanIsi {
     data object Memuat : KeadaanIsi
     data class Siap(val isi: IsiRunningMan) : KeadaanIsi
-    data object Gagal : KeadaanIsi
+    data class Gagal(val sebab: SebabGagal) : KeadaanIsi
 }
 
 /**
@@ -165,7 +169,7 @@ fun RunningManScreen(
             // harus benar-benar berhenti, bukan berganti jadi keadaan gagal.
             throw tertunda
         } catch (e: Exception) {
-            KeadaanIsi.Gagal
+            KeadaanIsi.Gagal(sebabGagal(e))
         }
     }
 
@@ -175,10 +179,11 @@ fun RunningManScreen(
             modifier = modifier,
             kerangka = { KerangkaBeranda() },
         )
-        KeadaanIsi.Gagal -> IsiGagal(
-            pesan = stringResource(R.string.rm_gagal),
+        is KeadaanIsi.Gagal -> IsiGagal(
+            pesan = pesanGagal(sekarang.sebab, stringResource(R.string.rm_gagal)),
             onCobaLagi = { percobaan++ },
             modifier = modifier,
+            detail = rincianGagal(sekarang.sebab),
         )
         is KeadaanIsi.Siap -> IsiSiap(
             isi = sekarang.isi,
