@@ -106,6 +106,7 @@ fun LayarPemutar(
     onCadangan: () -> Unit,
     teksCadangan: String,
     modifier: Modifier = Modifier,
+    terjemahan: TerjemahanPemutar? = null,
 ) {
     val konteks = LocalContext.current
     val aktifitas = remember(konteks) { aktifitasDari(konteks) }
@@ -309,6 +310,7 @@ fun LayarPemutar(
                     },
                     onPilihGaya = { gaya -> pemutar.aturGayaSubtitle(gaya) },
                     onTutup = { panel = null },
+                    terjemahan = terjemahan,
                 )
 
                 PanelPemutar.LAIN -> PopupPanelLain(
@@ -373,6 +375,7 @@ fun LayarPemutar(
                         },
                         onPilihGaya = { gaya -> pemutar.aturGayaSubtitle(gaya) },
                         onTutup = { panel = null },
+                        terjemahan = terjemahan,
                     )
 
                     PanelPemutar.LAIN -> PanelLain(
@@ -452,7 +455,7 @@ private fun LayarPenuhPemutar(
                 onOrientasiBerikut = onOrientasiBerikut,
                 onLayarPenuh = onTutup,
                 onCadangan = onCadangan,
-            teksCadangan = teksCadangan,
+                teksCadangan = teksCadangan,
                 cepatAktif = cepatAktif,
                 onCepatMulai = onCepatMulai,
                 onCepatSelesai = onCepatSelesai,

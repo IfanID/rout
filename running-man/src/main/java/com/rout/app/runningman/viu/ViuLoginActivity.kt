@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.rout.app.data.runningman.viu.SimpananViu
 
 /**
  * Layar masuk Viu yang berdiri sendiri.
@@ -35,7 +36,16 @@ class ViuLoginActivity : ComponentActivity() {
             TemaPemutarViu {
                 ViuLoginScreen(
                     onSelesai = { masuk ->
-                        if (masuk) SesiViu.simpan(this, true)
+                        if (masuk) {
+                            SesiViu.simpan(this, true)
+                            // Episode berbayar hanya bisa disiapkan setelah
+                            // sesinya ada, jadi nomor terbaru yang sudah
+                            // tercatat dicoba lagi sekarang. Modelnya juga
+                            // disiapkan supaya terjemahan tidak menunggu unduhan.
+                            siapkanModelTerjemahanViu(this)
+                            val nomor = SimpananViu.baca(this)
+                            if (nomor > 0) jadwalkanTerjemahanViu(this, nomor)
+                        }
                         setResult(if (masuk) Activity.RESULT_OK else Activity.RESULT_CANCELED)
                         finish()
                     },

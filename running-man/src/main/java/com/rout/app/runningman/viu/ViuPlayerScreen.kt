@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,6 +83,8 @@ import com.rout.app.runningman.beranda.KodeSambungan
 import com.rout.app.runningman.beranda.uaChrome
 import com.rout.app.runningman.episode.pemutar.LayarPemutar
 import com.rout.app.runningman.episode.pemutar.MesinMedia
+import com.rout.app.runningman.episode.pemutar.StatusTerjemahan
+import com.rout.app.runningman.episode.pemutar.TerjemahanPemutar
 import com.rout.app.runningman.episode.pemutar.keSumberMedia
 import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.LayarPenuh
@@ -175,12 +178,38 @@ private fun IsiTontonViu(
 ) {
     val konteks = LocalContext.current
 
+    // Penanda di kepala halaman mengikuti keadaan terjemahan episode ini: saat
+    // menerjemahkan ia menunjukkan persentasenya, saat siap ia menyebut
+    // hasilnya, dan ia hilang begitu subtitle Indo resmi terbit.
+    val statusTerjemahan = TerjemahanViu.alir.collectAsState().value[diputar.nomor]
+        ?: StatusTerjemahan.BELUM
+    val progresTerjemahan = TerjemahanViu.progres.collectAsState().value[diputar.nomor]
+
     RunningManPage(
         modifier = modifier,
         tetap = {
             BackRow(stringResource(R.string.rm_viu_kembali), onClose)
             PageTitle(stringResource(R.string.rm_viu_tonton_judul, diputar.nomor))
-            PageSub(stringResource(R.string.rm_tonton_sub))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PageSub(stringResource(R.string.rm_tonton_sub))
+                when (statusTerjemahan) {
+                    StatusTerjemahan.MENYIAPKAN -> LabelTerjemahan(
+                        menyiapkan = true,
+                        persen = progresTerjemahan?.takeIf { it.total > 0 }?.persen,
+                    )
+
+                    StatusTerjemahan.SIAP -> LabelTerjemahan(
+                        menyiapkan = false,
+                        persen = null,
+                    )
+
+                    else -> Unit
+                }
+            }
 
             Spacer(Modifier.height(24.dp))
             // Kotak 16:9 yang tetap, di luar area bergulir, sama seperti halaman
@@ -243,6 +272,20 @@ private fun KotakPemutarViu(
     var memuat by remember(episode.ccsProductId) { mutableStateOf(true) }
     var aliran by remember(episode.ccsProductId) { mutableStateOf<AliranViu?>(null) }
 
+    val statusTerjemahan = TerjemahanViu.alir.collectAsState().value[episode.nomor]
+        ?: StatusTerjemahan.BELUM
+    val progresTerjemahan = TerjemahanViu.progres.collectAsState().value[episode.nomor]
+
+    // Episode yang baru dibuka ikut memicu penyiapan terjemahannya, walau
+    // pemeriksa episode baru belum sempat menjadwalkannya. Yang pernah menyerah
+    // tidak dijadwalkan ulang di sini, karena memicunya lagi otomatis bisa
+    // berputar tanpa henti; pemakai memakainya lewat tombol di panel subtitle.
+    LaunchedEffect(episode.ccsProductId, statusTerjemahan) {
+        if (statusTerjemahan == StatusTerjemahan.BELUM) {
+            jadwalkanTerjemahanViu(konteks, episode.nomor)
+        }
+    }
+
     LaunchedEffect(episode.ccsProductId) {
         memuat = true
         // Token akun dipinjam dari cookie sesi WebView supaya episode berbayar
@@ -252,6 +295,9 @@ private fun KotakPemutarViu(
             onGagal()
             return@LaunchedEffect
         }
+        // Subtitle Indo resmi bisa muncul di tengah masa tayang episode, jadi
+        // terjemahan yang tersimpan dibuang begitu track itu ada.
+        TerjemahanViu.sinkron(konteks, episode.nomor, hasil.subtitle)
         aliran = hasil
         memuat = false
     }
@@ -262,20 +308,39 @@ private fun KotakPemutarViu(
         }
 
         aliran != null -> {
-            val pemutar = remember(episode.ccsProductId, aliran) {
+            val bahan = aliran!!
+            // Track terjemahan hanya dipasang kalau Viu belum punya subtitle
+            // Indo resmi untuk episode ini.
+            val terjemahan = TerjemahanViu.track(konteks, episode.nomor, bahan.subtitle)
+            val pemutar = remember(episode.ccsProductId, bahan) {
                 MesinMedia(
                     konteks = konteks,
-                    sumber = aliran!!.keSumberMedia(),
+                    sumber = bahan.keSumberMedia(terjemahan),
                     judul = judul,
                     kunciPosisi = "viu-${episode.nomor}",
                 )
             }
+
+            // Berkas terjemahan yang baru selesai disiapkan dipasang tanpa
+            // memulai ulang pemutaran, jadi posisi tontonan tidak hilang.
+            LaunchedEffect(statusTerjemahan) {
+                if (statusTerjemahan != StatusTerjemahan.SIAP) return@LaunchedEffect
+                val media = TerjemahanViu.track(konteks, episode.nomor, bahan.subtitle)
+                    ?: return@LaunchedEffect
+                pemutar.gantiSubtitle(listOf(media))
+            }
+
             LayarPemutar(
                 pemutar = pemutar,
                 onKembali = onKembali,
                 onCadangan = onGagal,
                 teksCadangan = stringResource(R.string.rm_viu_buka),
                 modifier = modifier,
+                terjemahan = TerjemahanPemutar(
+                    status = statusTerjemahan,
+                    onSiapkan = { jadwalkanTerjemahanViu(konteks, episode.nomor) },
+                    progres = progresTerjemahan,
+                ),
             )
         }
     }
@@ -528,6 +593,61 @@ private fun TombolGarisLayar(
                 modifier = Modifier.size(16.dp),
             )
         }
+    }
+}
+
+/**
+ * Penanda kecil di kepala halaman menonton: subtitle Indonesia episode ini
+ * disiapkan otomatis karena Viu belum menerbitkannya sendiri.
+ *
+ * Selama penyiapannya berjalan, penandanya memakai penanda putar dan menyebut
+ * persentase kalau jumlah cue-nya sudah diketahui. Saat hasilnya siap, ia
+ * berganti menjadi ikon bahasa dan label hasilnya.
+ */
+@Composable
+private fun LabelTerjemahan(
+    menyiapkan: Boolean,
+    persen: Int?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val bentuk = RoundedCornerShape(999.dp)
+
+    Row(
+        modifier = modifier
+            .clip(bentuk)
+            .background(colors.secondaryContainer)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (menyiapkan) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 2.dp,
+                color = colors.onSecondaryContainer,
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_languages),
+                contentDescription = null,
+                tint = colors.onSecondaryContainer,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = when {
+                menyiapkan && persen != null ->
+                    stringResource(R.string.rm_pemutar_terjemahan_menerjemah_ringkas, persen)
+
+                menyiapkan -> stringResource(R.string.rm_pemutar_terjemahan_menyiapkan)
+                else -> stringResource(R.string.rm_viu_terjemahan_indikator)
+            },
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = colors.onSecondaryContainer,
+        )
     }
 }
 

@@ -38,6 +38,12 @@ data class KeadaanPemutar(
     val judul: String = "",
     val trackAudio: List<TrackPemutar> = emptyList(),
     val trackSubtitle: List<TrackPemutar> = emptyList(),
+    /**
+     * Track terjemahan otomatis, dipisah dari [trackSubtitle] supaya tidak
+     * bercampur dengan subtitle resmi sumbernya. Biasanya hanya berisi satu
+     * track, atau kosong saat terjemahannya belum ada.
+     */
+    val trackTerjemahan: List<TrackPemutar> = emptyList(),
     val audioTerpilih: Int = -1,
     val subtitleTerpilih: Int = -1,
     val skala: SkalaPemutar = SkalaPemutar.IKUT_BINGKAI,

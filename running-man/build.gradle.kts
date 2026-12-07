@@ -19,6 +19,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_25
         targetCompatibility = JavaVersion.VERSION_25
     }
+
+    // Kamus terjemahan dikirim sebagai berkas SQLite; ia dibaca lewat file
+    // descriptor supaya ukurannya bisa dibandingkan tanpa membuka basisnya.
+    androidResources {
+        noCompress += "db"
+    }
 }
 
 kotlin {
@@ -51,4 +57,12 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.ui)
+
+    // Penyiap terjemahan subtitle Viu: hasilnya disiapkan sekali per episode di
+    // latar, bukan dihitung ulang setiap pemutaran.
+    implementation(libs.androidx.work.runtime.ktx)
+    // Penerjemah Inggris ke Indonesia yang berjalan di perangkat sendiri.
+    implementation(libs.google.mlkit.translate)
+
+    testImplementation(libs.junit)
 }

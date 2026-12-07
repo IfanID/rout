@@ -1,11 +1,16 @@
 package com.rout.app.runningman.episode.pemutar
 
+import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,6 +55,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,7 +86,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -750,6 +759,7 @@ fun PanelSubtitle(
     onPilihGaya: (GayaSubtitle) -> Unit,
     onTutup: () -> Unit,
     modifier: Modifier = Modifier,
+    terjemahan: TerjemahanPemutar? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         TiraiPanel(onTutup = onTutup)
@@ -766,6 +776,7 @@ fun PanelSubtitle(
                 keadaan = keadaan,
                 onPilihSubtitle = onPilihSubtitle,
                 onPilihGaya = onPilihGaya,
+                terjemahan = terjemahan,
             )
         }
     }
@@ -781,6 +792,7 @@ internal fun PopupPanelSubtitle(
     onPilihSubtitle: (Int) -> Unit,
     onPilihGaya: (GayaSubtitle) -> Unit,
     onTutup: () -> Unit,
+    terjemahan: TerjemahanPemutar? = null,
 ) {
     val jarakPx = with(LocalDensity.current) { 8.dp.roundToPx() }
     Popup(
@@ -798,13 +810,14 @@ internal fun PopupPanelSubtitle(
                 keadaan = keadaan,
                 onPilihSubtitle = onPilihSubtitle,
                 onPilihGaya = onPilihGaya,
+                terjemahan = terjemahan,
             )
         }
     }
 }
 
 /** Bagian yang sedang tampil di dalam panel subtitle. */
-private enum class BagianSubtitle { UTAMA, BAHASA, TAMPILAN }
+private enum class BagianSubtitle { UTAMA, BAHASA, TERJEMAHAN, TAMPILAN }
 
 /**
  * Isi panel subtitle, dipakai versi jendela penuh maupun versi popup.
@@ -814,19 +827,26 @@ private enum class BagianSubtitle { UTAMA, BAHASA, TAMPILAN }
  * subtitle" membuka daftar berkas subtitle dan "Tampilan subtitle" membuka
  * setelan gaya. Pada bagian tampilan, pratinjaunya dipaku di atas supaya contoh
  * selalu terlihat sambil gaya diubah.
+ *
+ * Bar "[rm_pemutar_terjemahan]" ditambahkan di bawah keduanya selama sumbernya
+ * belum punya subtitle bahasa tujuan. Track terjemahan dipisah dari daftar
+ * resmi, jadi pemilihan bahasa resmi dan pilihan terjemahan tidak bercampur.
  */
 @Composable
 private fun IsiPanelSubtitle(
     keadaan: KeadaanPemutar,
     onPilihSubtitle: (Int) -> Unit,
     onPilihGaya: (GayaSubtitle) -> Unit,
+    terjemahan: TerjemahanPemutar?,
 ) {
     var bagian by remember { mutableStateOf(BagianSubtitle.UTAMA) }
     val bahasaAktif = if (keadaan.subtitleTerpilih < 0) {
         stringResource(R.string.rm_pemutar_track_mati)
     } else {
         keadaan.trackSubtitle.firstOrNull { it.id == keadaan.subtitleTerpilih }?.nama
+            ?: keadaan.trackTerjemahan.firstOrNull { it.id == keadaan.subtitleTerpilih }?.nama
     }
+    val tampilTerjemahan = terjemahan != null && terjemahan.status != StatusTerjemahan.RESMI
 
     Column(
         modifier = Modifier
@@ -853,6 +873,21 @@ private fun IsiPanelSubtitle(
                         nilai = stringResource(keadaan.gayaSubtitle.ukuran.label()),
                         onClick = { bagian = BagianSubtitle.TAMPILAN },
                     )
+                    if (tampilTerjemahan) {
+                        PemisahPanel()
+                        BarisOpsi(
+                            ikonRes = R.drawable.ic_languages,
+                            label = stringResource(R.string.rm_pemutar_terjemahan),
+                            nilai = nilaiTerjemahan(
+                                status = terjemahan.status,
+                                terpilih = keadaan.trackTerjemahan.any {
+                                    it.id == keadaan.subtitleTerpilih
+                                },
+                                progres = terjemahan.progres,
+                            ),
+                            onClick = { bagian = BagianSubtitle.TERJEMAHAN },
+                        )
+                    }
                 }
             }
 
@@ -887,6 +922,27 @@ private fun IsiPanelSubtitle(
                 }
             }
 
+            BagianSubtitle.TERJEMAHAN -> {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 4.dp),
+                ) {
+                    KepalaBagian(
+                        judul = stringResource(R.string.rm_pemutar_terjemahan),
+                        onKembali = { bagian = BagianSubtitle.UTAMA },
+                    )
+                    if (terjemahan != null) {
+                        IsiTerjemahan(
+                            keadaan = keadaan,
+                            terjemahan = terjemahan,
+                            onPilihSubtitle = onPilihSubtitle,
+                            onSelesai = { bagian = BagianSubtitle.UTAMA },
+                        )
+                    }
+                }
+            }
+
             BagianSubtitle.TAMPILAN -> {
                 KepalaBagian(
                     judul = stringResource(R.string.rm_pemutar_subtitle),
@@ -906,6 +962,261 @@ private fun IsiPanelSubtitle(
             }
         }
     }
+}
+
+/** Nilai bar terjemahan di daftar utama, mengikuti keadaannya. */
+@Composable
+private fun nilaiTerjemahan(
+    status: StatusTerjemahan,
+    terpilih: Boolean,
+    progres: ProgresTerjemahan?,
+): String? =
+    when (status) {
+        StatusTerjemahan.SIAP -> stringResource(
+            if (terpilih) {
+                R.string.rm_pemutar_terjemahan_aktif
+            } else {
+                R.string.rm_pemutar_terjemahan_tersedia
+            },
+        )
+
+        StatusTerjemahan.MENYIAPKAN -> progres
+            ?.takeIf { it.total > 0 }
+            ?.let { stringResource(R.string.rm_pemutar_terjemahan_menerjemah_ringkas, it.persen) }
+            ?: stringResource(R.string.rm_pemutar_terjemahan_menyiapkan)
+
+        StatusTerjemahan.BELUM -> stringResource(R.string.rm_pemutar_terjemahan_belum)
+        StatusTerjemahan.GAGAL -> stringResource(R.string.rm_pemutar_terjemahan_gagal)
+        StatusTerjemahan.PERLU_MASUK -> stringResource(R.string.rm_pemutar_terjemahan_masuk)
+        StatusTerjemahan.RESMI -> null
+    }
+
+/** Isi subbagian terjemahan: satu pilihan track, atau keterangan keadaannya. */
+@Composable
+private fun IsiTerjemahan(
+    keadaan: KeadaanPemutar,
+    terjemahan: TerjemahanPemutar,
+    onPilihSubtitle: (Int) -> Unit,
+    onSelesai: () -> Unit,
+) {
+    when (terjemahan.status) {
+        StatusTerjemahan.SIAP -> {
+            val track = keadaan.trackTerjemahan.firstOrNull()
+            if (track != null) {
+                Pilihan(
+                    label = track.nama,
+                    terpilih = track.id == keadaan.subtitleTerpilih,
+                    onClick = {
+                        onPilihSubtitle(track.id)
+                        onSelesai()
+                    },
+                )
+                KeteranganTerjemahan(stringResource(R.string.rm_pemutar_terjemahan_ket))
+            } else {
+                BarisStatusTerjemahan(stringResource(R.string.rm_pemutar_terjemahan_menyiapkan))
+            }
+        }
+
+        StatusTerjemahan.MENYIAPKAN ->
+            BarisProgresTerjemahan(terjemahan.progres)
+
+        StatusTerjemahan.BELUM -> {
+            BarisStatusTerjemahan(stringResource(R.string.rm_pemutar_terjemahan_belum))
+            Pilihan(
+                label = stringResource(R.string.rm_pemutar_terjemahan_siapkan),
+                terpilih = false,
+                onClick = terjemahan.onSiapkan,
+            )
+        }
+
+        StatusTerjemahan.GAGAL -> {
+            BarisStatusTerjemahan(stringResource(R.string.rm_pemutar_terjemahan_gagal))
+            Pilihan(
+                label = stringResource(R.string.rm_pemutar_terjemahan_cobaLagi),
+                terpilih = false,
+                onClick = terjemahan.onSiapkan,
+            )
+        }
+
+        StatusTerjemahan.PERLU_MASUK ->
+            BarisStatusTerjemahan(stringResource(R.string.rm_pemutar_terjemahan_masuk))
+
+        StatusTerjemahan.RESMI -> Unit
+    }
+}
+
+/**
+ * Baris progres terjemahan: keterangan di kiri, persentase di kanan, dan bar
+ * bergerak di bawahnya.
+ *
+ * Selama jumlah cue-nya belum diketahui (model bahasanya masih diunduh, atau
+ * daftar subtitle-nya masih diambil), bar bergerak sebagai sapuan dan angkanya
+ * belum ditampilkan. Begitu jumlahnya diketahui, angkanya muncul dan barnya
+ * mengisi sesuai persentase sesungguhnya.
+ */
+@Composable
+private fun BarisProgresTerjemahan(progres: ProgresTerjemahan?) {
+    val colors = MaterialTheme.colorScheme
+    val persen = progres?.takeIf { it.total > 0 }?.persen
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(
+                    if (persen != null) {
+                        R.string.rm_pemutar_terjemahan_menerjemah
+                    } else {
+                        R.string.rm_pemutar_terjemahan_menyiapkan
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+            if (persen != null) {
+                Text(
+                    text = stringResource(R.string.rm_pemutar_terjemahan_persen, persen),
+                    // Angka tabular: lebar digitnya tetap, jadi angkanya tidak
+                    // menggeser baris saat nilainya berubah tiap persen.
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFeatureSettings = "tnum",
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = colors.primary,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        BarProgresTerjemahan(persen = persen)
+    }
+}
+
+/**
+ * Bar progres bergaya isian bergradien dengan ujung membulat.
+ *
+ * Isian yang diketahui dianimasikan supaya perpindahannya mengalir, bukan
+ * melompat; saat nilainya belum diketahui, yang bergerak adalah sapuan denyut
+ * dari kiri ke kanan supaya pekerjaan yang hidup tetap terbaca.
+ */
+@Composable
+private fun BarProgresTerjemahan(persen: Int?) {
+    val colors = MaterialTheme.colorScheme
+    val sasaran = (persen ?: 0) / 100f
+    // Saat animasi dimatikan sistem, isiannya langsung ke nilainya dan sapuan
+    // denyutnya diam, mengikuti perlakuan kerangka memuat.
+    val hidup = remember { ValueAnimator.areAnimatorsEnabled() }
+
+    val denyut = if (hidup) {
+        val transisi = rememberInfiniteTransition(label = "denyutProgresTerjemahan")
+        transisi.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1500, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "sapuanProgresTerjemahan",
+        ).value
+    } else {
+        0.32f
+    }
+
+    val animasiIsi = animateFloatAsState(
+        targetValue = sasaran,
+        animationSpec = tween(durationMillis = 450, easing = LinearEasing),
+        label = "isiProgresTerjemahan",
+    )
+    val isi = if (hidup) animasiIsi.value else sasaran
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .semantics {
+                if (persen != null) {
+                    progressBarRangeInfo = ProgressBarRangeInfo(sasaran, 0f..1f)
+                }
+            },
+    ) {
+        val radius = size.height / 2
+        drawRoundRect(
+            color = colors.onSurface.copy(alpha = 0.14f),
+            cornerRadius = CornerRadius(radius, radius),
+        )
+
+        if (persen != null) {
+            val lebar = size.width * isi.coerceIn(0f, 1f)
+            if (lebar > 0f) {
+                drawRoundRect(
+                    brush = warnaIsian(colors, lebar),
+                    size = Size(lebar, size.height),
+                    cornerRadius = CornerRadius(radius, radius),
+                )
+            }
+        } else {
+            // Sapuan cahaya selebar sepertiga bar yang berjalan dari kiri ke kanan.
+            val lebarSapuan = size.width * 0.34f
+            val mulai = (size.width + lebarSapuan) * denyut - lebarSapuan
+            drawRoundRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        colors.primary.copy(alpha = 0f),
+                        colors.primary.copy(alpha = 0.9f),
+                        colors.primary.copy(alpha = 0f),
+                    ),
+                    startX = mulai,
+                    endX = mulai + lebarSapuan,
+                ),
+                topLeft = Offset(mulai, 0f),
+                size = Size(lebarSapuan, size.height),
+                cornerRadius = CornerRadius(radius, radius),
+            )
+        }
+    }
+}
+
+/** Isian gradien: ujung kanannya paling pekat, sebagai penanda tepi bergerak. */
+private fun warnaIsian(colors: ColorScheme, lebar: Float): Brush = Brush.horizontalGradient(
+    colors = listOf(
+        colors.primary.copy(alpha = 0.55f),
+        colors.primary,
+    ),
+    startX = 0f,
+    endX = lebar,
+)
+
+/** Keterangan penjelas di bawah satu pilihan, lebih kecil dari baris statusnya. */
+@Composable
+private fun KeteranganTerjemahan(teks: String) {
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        text = teks,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Satu baris keterangan keadaan di subbagian terjemahan; tidak bisa ditekan. */
+@Composable
+private fun BarisStatusTerjemahan(teks: String) {
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        text = teks,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** Bagian yang sedang tampil di dalam menu titik-tiga. */

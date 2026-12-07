@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
+import com.rout.app.runningman.viu.jadwalkanTerjemahanViuTerakhir
+import com.rout.app.runningman.viu.siapkanModelTerjemahanViu
 import com.rout.app.ui.Shell
 import com.rout.app.ui.theme.Theme
 
@@ -19,6 +21,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Model terjemahan Viu disiapkan lebih awal, dibatasi jaringan tak
+        // terukur, supaya pengguna tidak menunggu unduhan saat episode baru
+        // datang. Kalau belum sempat, pekerjaan terjemahannya sendiri yang
+        // mengunduh modelnya.
+        siapkanModelTerjemahanViu(this)
+        // Episode terbaru yang sudah tercatat ikut disiapkan kalau hasilnya
+        // belum ada, supaya episode yang muncul sebelum fitur ini pernah jalan
+        // tidak menunggu episode berikutnya.
+        jadwalkanTerjemahanViuTerakhir(this)
         // Saat activity dibangun ulang (misalnya layar diputar), niat yang
         // sama masih menempel. Permintaannya tidak diulang supaya pemakai tidak
         // terlempar ke halaman Viu lagi setelah berpindah halaman.

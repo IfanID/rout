@@ -835,17 +835,61 @@ pesan yang datang dari YouTube sendiri tetap terbaca; di situ juga ada tombol
 coba lagi. Tombol "Buka di YouTube" tetap ada sebagai jalan cadangan. Layar penuh
 milik YouTube belum ditangani, jadi tombolnya belum berbuat apa-apa.
 
+### Terjemahan subtitle otomatis Viu
+
+Episode Viu yang belum punya subtitle Indonesia resmi diterjemahkan Rout
+sendiri di perangkat (ML Kit, Inggris ke Indonesia). Hasilnya berdiri sebagai
+track terpisah, bukan menggantikan subtitle resmi, dan berkasnya dibuang begitu
+Viu menerbitkan subtitle Indonesia-nya. Keadaannya tampil di dua tempat.
+
+Di kepala halaman menonton ada penanda kecil yang mengikuti keadaannya: saat
+menerjemahkan, ikonnya berganti penanda putar dan teksnya menyebut persentase
+kalau jumlah cue-nya sudah diketahui; saat hasilnya siap, penandanya berganti
+ikon bahasa dengan label "Terjemahan otomatis"; dan begitu subtitle resmi
+terbit, penandanya hilang.
+
+Di panel subtitle, bar "Terjemahan otomatis" duduk sebagai baris ketiga di
+bawah "Bahasa subtitle" dan "Tampilan subtitle". Subbagiannya menampilkan bar
+progres selagi menyiapkan: keterangan "Menerjemahkan subtitle" di kiri,
+persentase di kanan dengan huruf tabular supaya digitnya tidak menggeser baris,
+dan bar bergradien yang mengisi halus di bawahnya. Selama jumlah cue-nya belum
+diketahui (model bahasanya masih diunduh), barnya bergerak sebagai sapuan
+denyut tanpa angka, jadi pekerjaan yang hidup tetap terbaca. Begitu hasilnya
+siap, opsi track "Indonesia • otomatis" muncul beserta keterangan kecil bahwa
+itu hasil terjemahan otomatis, bukan terjemahan resmi.
+
+Persentasenya dihitung dari cue yang sudah selesai, bukan byte: mesin
+penerjemahnya bekerja per baris teks, jadi cue adalah langkah terbesar yang bisa
+dilaporkan dengan jujur. Pekerjaan latar hanya mengirim pembaruan saat persennya
+berubah, bukan tiap cue.
+
+Model terjemahannya bukan bagian dari APK: Play services mengunduhnya sekali
+sekitar 30 MB lalu menerjemahkan tanpa jaringan. Baris "Model terjemahan" di
+Pengaturan menampilkan keadaannya beserta aksi "Unduh", "Hapus", dan "Unduh
+ulang". Play services tidak melapor persentase unduhan model, jadi selama
+mengunduh yang tampil hanya penanda putar; yang berpersentase adalah
+terjemahan episodenya, bukan unduhan modelnya.
+
 ## Motion
 
 MOTION 1: hanya transisi Material untuk perubahan state nyata. Tidak ada
 animasi masuk per elemen, loop dekoratif, atau glow.
 
-Pengecualian: kerangka memuat (skeleton) berdenyut halus selagi data dibaca.
+Pengecualian pertama: kerangka memuat (skeleton) berdenyut halus selagi data dibaca.
 Denyutnya menandakan proses masih berjalan, dan ia cuma muncul selama
 pemuatan, bukan sepanjang pemakaian. Bloknya memakai `surfaceContainerHigh`,
 alpha turun dari 1 ke 0,55 dalam 1,3 detik, dan berhenti bergerak bila animasi
 sistem dimatikan. Kerangka ini dipakai di beranda Running Man dan halaman
 daftar episode Viu.
+
+Pengecualian kedua: bar progres terjemahan Viu. Isian yang sudah diketahui
+digerakkan halus ke nilai barunya supaya perpindahan persen tidak melompat,
+dan selama jumlah cue-nya belum diketahui barnya bergerak sebagai sapuan
+gradien yang berulang. Keduanya hanya muncul selama penerjemahan berjalan,
+bukan sepanjang pemakaian, dan sama seperti kerangka memuat, keduanya berhenti
+bila animasi sistem dimatikan. Angka persentasenya tetap ditulis sebagai teks
+yang menyertai barnya, bukan satu-satunya penanda, sebab gerak saja tidak
+terbaca oleh pembaca layar.
 
 ## Ikon
 

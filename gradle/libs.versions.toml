@@ -15,6 +15,12 @@ media3 = "1.11.1"
 orgJson = "20260814"
 # JUnit 4 dipakai uji unit modul Android; modul JVM murni memakai kotlin-test.
 junit = "4.13.2"
+# Pekerjaan latar penyiap terjemahan subtitle Viu. Dijalankan sekali per
+# episode, jadi hasilnya tidak dihitung ulang saat pemutaran.
+work = "2.12.0"
+# Penerjemah EN ke ID yang berjalan di perangkat sendiri. Model bahasanya
+# diunduh sekali oleh ML Kit, bukan dibundel ke dalam APK.
+mlkitTranslate = "17.0.3"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -33,6 +39,9 @@ androidx-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", versi
 # HLS dipakai aliran Viu: berkasnya m3u8, bukan MP4 seperti abyss.
 androidx-media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
 androidx-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
+
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+google-mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitTranslate" }
 
 org-json = { module = "org.json:json", version.ref = "orgJson" }
 junit = { module = "junit:junit", version.ref = "junit" }

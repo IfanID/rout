@@ -27,6 +27,14 @@ interface ViuRepositori {
      * akun; karena itu pemanggil menyerahkan token akun bila sesinya ada.
      */
     suspend fun aliran(ccsProductId: String, tokenAkun: String? = null): AliranViu?
+
+    /**
+     * Isi berkas VTT dari playlist subtitle Viu, atau null kalau gagal.
+     *
+     * Dipakai penyiap terjemahan: [AliranViu.subtitle] hanya memberi alamat
+     * playlist, sedangkan teks yang diterjemahkan ada di dalam berkas VTT-nya.
+     */
+    suspend fun subtitleVtt(url: String): String?
 }
 
 /**
@@ -49,6 +57,8 @@ internal class ViuJaringan : ViuRepositori {
     // Alamat berkas hasil distribute sudah bertanda tangan dan berlaku terbatas,
     // jadi hasilnya ditahan di memori saja selama aplikasi hidup supaya
     // berpindah episode bolak-balik tidak meminta distribusi berulang kali.
+    // Yang ditahan alamat videonya; daftar subtitle-nya tetap dibaca ulang
+    // setiap kali, karena Viu bisa menambah subtitle Indo resmi kapan saja.
     private val tumpukanAliran = ConcurrentHashMap<String, AliranViu>()
 
     override suspend fun muat(): List<EpisodeViu> {
@@ -63,11 +73,23 @@ internal class ViuJaringan : ViuRepositori {
 
     override suspend fun aliran(ccsProductId: String, tokenAkun: String?): AliranViu? {
         if (ccsProductId.isBlank()) return null
-        tumpukanAliran[ccsProductId]?.let { return it }
+        val tersimpan = tumpukanAliran[ccsProductId]
         return withContext(Dispatchers.IO) {
-            ResolverViu.ambil(ccsProductId, tokenAkun)
-                ?.also { tumpukanAliran[ccsProductId] = it }
+            if (tersimpan != null) {
+                // Alamat videonya tetap yang tersimpan, tapi daftar track-nya
+                // dibaca ulang supaya subtitle Indo resmi yang baru terbit
+                // langsung terlihat dan terjemahan otomatisnya ikut hilang.
+                ResolverViu.segarkanSubtitle(tersimpan)
+            } else {
+                ResolverViu.ambil(ccsProductId, tokenAkun)
+                    ?.also { tumpukanAliran[ccsProductId] = it }
+            }
         }
+    }
+
+    override suspend fun subtitleVtt(url: String): String? {
+        if (url.isBlank()) return null
+        return withContext(Dispatchers.IO) { SumberSubtitleViu.ambil(url) }
     }
 }
 

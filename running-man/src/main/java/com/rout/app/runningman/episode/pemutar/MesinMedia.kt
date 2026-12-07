@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 @OptIn(UnstableApi::class)
 class MesinMedia(
     private val konteks: Context,
-    private val sumber: SumberMedia,
+    private var sumber: SumberMedia,
     private val judul: String,
     private val kunciPosisi: String,
 ) : PemutarMedia {
@@ -84,6 +84,10 @@ class MesinMedia(
 
     private var posisiJeda = 0L
     private var lanjutSaatKembali = false
+
+    /** Label track terjemahan otomatis, kalau sumbernya memasang satu. */
+    private val namaTerjemahan: String?
+        get() = sumber.subtitle.firstOrNull { !it.bawaan }?.bahasa
 
     private data class PemetaanTrack(
         val id: Int,
@@ -205,11 +209,14 @@ class MesinMedia(
 
     private fun buatItem(mutu: MutuMedia): MediaItem {
         val sub = sumber.subtitle.map { satu ->
-            MediaItem.SubtitleConfiguration.Builder(Uri.parse(satu.url))
+            val pembangun = MediaItem.SubtitleConfiguration.Builder(Uri.parse(satu.url))
                 .setMimeType(MimeTypes.TEXT_VTT)
                 .setLabel(satu.bahasa)
-                .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
-                .build()
+            // Track terjemahan tidak boleh bertanda bawaan: ia cuma pilihan
+            // tambahan, bukan pengganti subtitle resmi Viu.
+            if (satu.bawaan) pembangun.setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+            satu.bahasaKode?.takeIf { it.isNotBlank() }?.let(pembangun::setLanguage)
+            pembangun.build()
         }
         return MediaItem.Builder()
             .setUri(mutu.url)
@@ -233,6 +240,21 @@ class MesinMedia(
         val posisi = player.currentPosition.coerceAtLeast(0L)
         indeksMutu = indeks
         keadaan = keadaan.copy(mutuTerpilih = indeks, memuat = true, galat = null)
+        muatMedia(posisi, putar = player.playWhenReady)
+    }
+
+    /**
+     * Mengganti daftar subtitle luar tanpa memulai ulang pemutaran.
+     *
+     * Dipakai saat berkas terjemahan baru selesai disiapkan di tengah
+     * pemutaran: item medianya dibangun ulang dengan posisi dan keadaan putar
+     * yang sama, jadi penonton tidak dilempar ke awal episode.
+     */
+    override fun gantiSubtitle(subtitle: List<SubtitleMedia>) {
+        if (sumber.subtitle == subtitle) return
+        sumber = sumber.copy(subtitle = subtitle)
+        val player = player ?: return
+        val posisi = player.currentPosition.coerceAtLeast(0L)
         muatMedia(posisi, putar = player.playWhenReady)
     }
 
@@ -479,6 +501,7 @@ class MesinMedia(
         val pemetaan = mutableListOf<PemetaanTrack>()
         val audio = mutableListOf<TrackPemutar>()
         val subtitle = mutableListOf<TrackPemutar>()
+        val terjemahan = mutableListOf<TrackPemutar>()
         var idBerikut = 0
         var audioTerpilih = -1
         var subtitleTerpilih = -1
@@ -501,7 +524,13 @@ class MesinMedia(
                     audio += TrackPemutar(id, nama)
                     if (grup.isTrackSelected(indeks)) audioTerpilih = id
                 } else {
-                    subtitle += TrackPemutar(id, nama)
+                    // Track terjemahan dipisah dari daftar resmi supaya bar
+                    // "Auto Translate" di panel subtitle punya isinya sendiri.
+                    if (namaTerjemahan != null && format.label == namaTerjemahan) {
+                        terjemahan += TrackPemutar(id, nama)
+                    } else {
+                        subtitle += TrackPemutar(id, nama)
+                    }
                     if (grup.isTrackSelected(indeks)) subtitleTerpilih = id
                 }
             }
@@ -511,6 +540,7 @@ class MesinMedia(
         keadaan = keadaan.copy(
             trackAudio = audio,
             trackSubtitle = subtitle,
+            trackTerjemahan = terjemahan,
             audioTerpilih = audioTerpilih,
             subtitleTerpilih = subtitleTerpilih,
         )

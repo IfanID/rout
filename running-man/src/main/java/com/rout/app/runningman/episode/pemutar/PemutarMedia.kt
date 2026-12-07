@@ -31,6 +31,7 @@ interface PemutarMedia {
 
     fun pilihAudio(id: Int)
     fun pilihSubtitle(id: Int)
+    fun gantiSubtitle(subtitle: List<SubtitleMedia>)
     fun aturGayaSubtitle(gaya: GayaSubtitle)
     fun aturSetelan(baru: SetelanPemutar)
 

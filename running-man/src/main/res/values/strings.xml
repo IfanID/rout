@@ -140,6 +140,11 @@
     <string name="rm_viu_menyiapkan">Menyiapkan pemain…</string>
     <string name="rm_viu_pemutar_gagal">Video tidak bisa dimuat. Coba lagi, atau buka di Viu.</string>
 
+    <!-- Track terjemahan otomatis: hanya muncul saat Viu belum punya subtitle
+         Indo resmi untuk episode itu. -->
+    <string name="rm_viu_subtitle_otomatis">Indonesia • otomatis</string>
+    <string name="rm_viu_terjemahan_indikator">Terjemahan otomatis</string>
+
     <!-- Masuk Viu. Layar masuk berdiri sendiri di luar shell, dan sesinya tetap
          di WebView; baris akun di kepala daftar yang menjelaskan keadaannya. -->
     <string name="rm_viu_akun_belum">Belum masuk Viu</string>
@@ -192,6 +197,19 @@
     <string name="rm_pemutar_track_subtitle">Subtitle</string>
     <string name="rm_pemutar_track_mati">Mati</string>
     <string name="rm_pemutar_subtitle_bahasa">Bahasa subtitle</string>
+    <string name="rm_pemutar_terjemahan">Terjemahan otomatis</string>
+    <string name="rm_pemutar_terjemahan_belum">Belum disiapkan</string>
+    <string name="rm_pemutar_terjemahan_menyiapkan">Menyiapkan terjemahan…</string>
+    <string name="rm_pemutar_terjemahan_menerjemah">Menerjemahkan subtitle</string>
+    <string name="rm_pemutar_terjemahan_menerjemah_ringkas">Menerjemahkan %1$d%%</string>
+    <string name="rm_pemutar_terjemahan_persen">%1$d%%</string>
+    <string name="rm_pemutar_terjemahan_tersedia">Siap dipakai</string>
+    <string name="rm_pemutar_terjemahan_aktif">Sedang dipakai</string>
+    <string name="rm_pemutar_terjemahan_gagal">Terjemahan gagal disiapkan</string>
+    <string name="rm_pemutar_terjemahan_masuk">Masuk Viu dulu untuk episode premium</string>
+    <string name="rm_pemutar_terjemahan_siapkan">Siapkan terjemahan</string>
+    <string name="rm_pemutar_terjemahan_cobaLagi">Coba lagi</string>
+    <string name="rm_pemutar_terjemahan_ket">Hasil terjemahan otomatis dari subtitle Inggris Viu, bukan terjemahan resmi.</string>
     <string name="rm_pemutar_mutu">Mutu gambar</string>
     <string name="rm_pemutar_kecepatan">Kecepatan putar</string>
     <string name="rm_pemutar_kembali_menu">Kembali</string>

@@ -3,6 +3,8 @@ package com.rout.app.notif
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.rout.app.data.runningman.viu.SimpananViu
+import com.rout.app.runningman.viu.jadwalkanTerjemahanViu
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +34,14 @@ class ViuPenerima : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val ketemu = PemeriksaViu.periksa(konteks)
+                if (ketemu) {
+                    // Episode baru sudah tercatat di SimpananViu oleh pemeriksa.
+                    // Terjemahan disiapkan di pekerjaan latar: daftar subtitle
+                    // Viu baru dibaca di sana, dan episodenya bisa saja unggul
+                    // sebelum subtitle Indo-nya ikut terbit.
+                    val nomor = SimpananViu.baca(konteks)
+                    if (nomor > 0) jadwalkanTerjemahanViu(konteks, nomor)
+                }
                 PengingatViu.selesaiPeriksa(konteks, ketemu)
             } finally {
                 hasil.finish()

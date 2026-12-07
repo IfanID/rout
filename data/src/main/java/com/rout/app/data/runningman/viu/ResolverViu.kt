@@ -58,14 +58,14 @@ internal object ResolverViu {
         // sudah kedaluwarsa.
         val akun = tokenAkun?.takeIf { it.isNotBlank() }
         if (akun != null) {
-            distribute(ccsProductId, akun)?.let { baca(it) }?.let { return it }
+            distribute(ccsProductId, akun)?.let { keAliran(it) }?.let { return it }
         }
 
         val tersimpan = tokenTersimpan
         if (tersimpan != null) {
             val jawaban = distribute(ccsProductId, tersimpan)
             if (jawaban != null) {
-                baca(jawaban)?.let { return it }
+                keAliran(jawaban)?.let { return it }
             }
             // Token lama ditolak: dibuang supaya tidak dicoba lagi, lalu
             // permintaan diulang sekali dengan token yang baru. Kalau ternyata
@@ -76,7 +76,7 @@ internal object ResolverViu {
 
         val baru = mintaToken() ?: return null
         tokenTersimpan = baru
-        return distribute(ccsProductId, baru)?.let { baca(it) }
+        return distribute(ccsProductId, baru)?.let { keAliran(it) }
     }
 
     /** Token tamu baru. Viu tidak meminta akun untuk isi yang gratis. */
@@ -140,6 +140,82 @@ internal object ResolverViu {
             hasil += MutuViu(label = satu.removePrefix("s"), url = url)
         }
         return hasil.sortedBy { it.label.filter(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE }
+    }
+
+    /**
+     * Jawaban distribute jadi aliran lengkap beserta daftar track subtitle-nya.
+     *
+     * Daftar track tidak ikut di jawaban distribute, jadi master playlist salah
+     * satu mutu diambil sekali lagi. Master mana pun membawa grup subtitle yang
+     * sama, dan berkasnya hanya beberapa kilobyte.
+     */
+    private fun keAliran(jawaban: String): AliranViu? =
+        baca(jawaban)?.let { lengkapi(it) }
+
+    /** Aliran yang daftar track-nya dibaca dari master playlist. */
+    private fun lengkapi(aliran: AliranViu): AliranViu {
+        val masterUrl = aliran.mutu.lastOrNull()?.url ?: return aliran
+        val teks = ambilTeks(masterUrl) ?: return aliran
+        return aliran.copy(subtitle = bacaSubtitle(teks, masterUrl))
+    }
+
+    /**
+     * Aliran yang sama, tapi daftar track-nya dibaca ulang dari master.
+     *
+     * Dipakai pemanggil yang menahan aliran di memori: alamat videonya sudah
+     * bertanda tangan dan tetap dipakai, sedangkan daftar subtitle disegarkan
+     * sebab Viu bisa menerbitkan subtitle Indo resmi kapan saja. Kalau master
+     * tidak bisa diambil lagi, aliran lama dikembalikan apa adanya.
+     */
+    internal fun segarkanSubtitle(aliran: AliranViu): AliranViu = lengkapi(aliran)
+
+    /**
+     * Daftar track `#EXT-X-MEDIA:TYPE=SUBTITLES` di master playlist.
+     *
+     * Dipisah dari jaringannya supaya bisa diuji dengan master sungguhan tanpa
+     * memanggil Viu. Alamat relatif di dalam master diselesaikan terhadap
+     * [masterUrl], karena Viu mengirim `URI` penuh tapi bentuk lain mungkin
+     * memakai jalur relatif.
+     */
+    internal fun bacaSubtitle(master: String, masterUrl: String): List<SubtitleViu> {
+        val hasil = mutableListOf<SubtitleViu>()
+        for (baris in master.lineSequence()) {
+            if (!baris.startsWith("#EXT-X-MEDIA")) continue
+            // Urutan atribut tidak dijamin HLS, jadi jenisnya diperiksa lewat
+            // atribut TYPE, bukan lewat posisinya di awal baris.
+            if (!baris.contains("TYPE=SUBTITLES")) continue
+            val label = atribut(baris, "NAME") ?: continue
+            val bahasa = atribut(baris, "LANGUAGE") ?: continue
+            val uri = atribut(baris, "URI") ?: continue
+            val url = runCatching { URL(URL(masterUrl), uri).toString() }.getOrNull() ?: continue
+            hasil += SubtitleViu(bahasa = bahasa, label = label, url = url)
+        }
+        return hasil
+    }
+
+    /** Nilai satu atribut bergaya `NAMA="nilai"` di dalam satu baris playlist. */
+    private fun atribut(baris: String, nama: String): String? =
+        Regex("$nama=\"([^\"]*)\"").find(baris)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+
+    /** Teks berkas playlist biasa (m3u8, vtt), bukan JSON. */
+    private fun ambilTeks(alamat: String): String? = try {
+        val sambungan = URL(alamat).openConnection() as HttpURLConnection
+        try {
+            sambungan.connectTimeout = BATAS_TUNGGU_MS
+            sambungan.readTimeout = BATAS_TUNGGU_MS
+            sambungan.setRequestProperty("Accept", "*/*")
+            sambungan.setRequestProperty("Referer", Referer)
+            sambungan.setRequestProperty("User-Agent", UA_CHROME)
+            if (sambungan.responseCode != HttpURLConnection.HTTP_OK) {
+                null
+            } else {
+                sambungan.inputStream.bufferedReader().use { it.readText() }
+            }
+        } finally {
+            sambungan.disconnect()
+        }
+    } catch (e: Exception) {
+        null
     }
 
     private fun panggil(
