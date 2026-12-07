@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-06T14:35:06.365Z",
+  "dibuat": "2026-12-07T08:12:53.580Z",
   "episode": [
     {
       "nomor": 1,
@@ -1045,13 +1045,24 @@
     },
     {
       "nomor": 96,
-      "tanggal": "2026-12-06",
-      "ukuranMb": 794,
+      "tanggal": "2026-12-07",
+      "ukuranMb": 1793,
       "resolusi": [
-        "SD",
+        "mHD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/MwpYjEsre",
+      "pemutar": "https://player.abyssplayer.com/IZbx5G5sr",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 97,
+      "tanggal": "2026-12-07",
+      "ukuranMb": 1918,
+      "resolusi": [
+        "mHD",
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/KswUMQUc9b",
       "adaSubtitle": false
     }
   ]
