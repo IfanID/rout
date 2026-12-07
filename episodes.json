@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-07T08:12:53.580Z",
+  "dibuat": "2026-12-07T13:35:10.153Z",
   "episode": [
     {
       "nomor": 1,
@@ -1046,23 +1046,53 @@
     {
       "nomor": 96,
       "tanggal": "2026-12-07",
-      "ukuranMb": 1793,
+      "ukuranMb": 1799,
       "resolusi": [
         "mHD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/IZbx5G5sr",
+      "pemutar": "https://player.abyssplayer.com/uZgzbjJUB",
       "adaSubtitle": false
     },
     {
       "nomor": 97,
       "tanggal": "2026-12-07",
-      "ukuranMb": 1918,
+      "ukuranMb": 1925,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/FJO0dlGu9",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 98,
+      "tanggal": "2026-12-07",
+      "ukuranMb": 1723,
       "resolusi": [
         "mHD",
         "HD"
       ],
-      "pemutar": "https://player.abyssplayer.com/KswUMQUc9b",
+      "pemutar": "https://player.abyssplayer.com/vPgvFHidP",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 99,
+      "tanggal": "2026-12-07",
+      "ukuranMb": 1833,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/TDyimsoUT",
+      "adaSubtitle": false
+    },
+    {
+      "nomor": 100,
+      "tanggal": "2026-12-07",
+      "ukuranMb": 1817,
+      "resolusi": [
+        "HD"
+      ],
+      "pemutar": "https://player.abyssplayer.com/bMMdqJI_V",
       "adaSubtitle": false
     }
   ]
