@@ -447,8 +447,12 @@ diturunkan dari alamat pemutarnya: abyss memberi poster berkas video dengan id
 yang sama seperti videonya, di `img.freeimagecdn.net`, dan tanpa header `Referer`
 bermuatan ranah abyss (Cloudflare menolak dengan 403). Tidak ada kolom basis data
 baru untuk ini, id berkasnya cukup dibaca dari alamat pemutar yang sudah
-tersimpan. Abyss tidak membuat poster untuk sebagian berkas, jadi baris abyss
-yang posternya kosong atau gagal turun tidak jatuh ke kotak kosong: kotaknya
+tersimpan. Abyss tidak membuat poster untuk sebagian berkas. Untuk berkas
+seperti itu, Rout mengambil satu bingkai dari videonya sendiri: satu titik acak
+antara 3% dan 95% durasi, dibaca lewat `MediaMetadataRetriever` dengan perujuk
+yang sama seperti posternya, lalu diperkecil dan disimpan permanen di
+`filesDir`, jadi sekali jadi tidak dibuat ulang. Kalau poster maupun bingkai
+videonya gagal, baris abyss tidak jatuh ke kotak kosong: kotaknya
 berisi mark play bergaris aksen cyan dengan huruf R yang juga cyan, jadi
 marknya satu warna. Segitiganya sengaja tidak diisi penuh, sebab cyan di atas
 bidang abu cuma 2,1:1 di tema gelap dan 1,1:1 di tema terang; di dalam garis
@@ -461,6 +465,8 @@ Rout, beda dari lencana R "Awal Cerita" yang menempel di baris meta. Kotak
 pengganti di luar baris abyss, termasuk Viu, tetap kotak bernomor.
 Pemuat gambarnya satu berkas bersama dengan sampul Viu: `HttpURLConnection`
 dengan `LruCache`, tanpa pustaka pihak ketiga, yang berbeda cuma perujuknya.
+Bingkai videonya dimuat berkas terpisah (`BingkaiVideo.kt`), sebab butuh
+membongkar halaman pemutar dan membaca frame, bukan sekadar mengunduh gambar.
 
 Nomor episodenya tidak cuma duduk di dalam kotak pengganti. Setiap baris abyss
 menaruh nomor itu sebagai pil monospace 10 sp tepat di atas judul, beraksen cyan

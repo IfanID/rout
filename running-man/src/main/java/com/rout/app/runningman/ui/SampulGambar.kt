@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,10 @@ private val SampulCache = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
  * [tampilNomor] diteruskan ke kotak pengganti; dimatikan kalau pemanggil sudah
  * menampilkan nomornya sendiri. [tandaR] diteruskan juga, dan mengganti ikon
  * putarnya dengan mark play berhuruf R.
+ *
+ * [cadanganPemutar] diisi alamat pemutar abyss. Kalau [alamat] kosong atau gagal
+ * turun, satu bingkai diambil dari videonya sendiri sebelum jatuh ke kotak
+ * pengganti. Viu membiarkannya kosong, jadi jalur bingkai video tidak dipakai.
  */
 @Composable
 internal fun SampulJaringan(
@@ -56,9 +61,12 @@ internal fun SampulJaringan(
     modifier: Modifier = Modifier,
     tampilNomor: Boolean = true,
     tandaR: Boolean = false,
+    cadanganPemutar: String? = null,
 ) {
-    val gambar by produceState<Bitmap?>(null, alamat, referer) {
+    val konteks = LocalContext.current
+    val gambar by produceState<Bitmap?>(null, alamat, referer, cadanganPemutar) {
         value = muatSampul(alamat, referer)
+            ?: cadanganPemutar?.let { muatBingkaiVideo(konteks, it) }
     }
 
     val isi = gambar

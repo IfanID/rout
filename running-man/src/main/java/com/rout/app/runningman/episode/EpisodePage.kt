@@ -303,6 +303,7 @@ private fun EpisodeRow(
             RefererAbyss,
             tampilNomor = false,
             tandaR = true,
+            cadanganPemutar = episode.pemutar,
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
