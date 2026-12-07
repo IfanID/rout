@@ -1,5 +1,5 @@
 {
-  "dibuat": "2026-12-07T13:35:10.153Z",
+  "dibuat": "2026-12-07T15:31:56.500Z",
   "episode": [
     {
       "nomor": 1,
@@ -9,7 +9,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/OImAOdPnAh",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/v9tASp79ygusBx6Dbw1PQpHObUI.jpg"
     },
     {
       "nomor": 2,
@@ -20,7 +21,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/EBntmea_W",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/sKUpq1mWe5DvRqzEQv9daYruGDa.jpg"
     },
     {
       "nomor": 3,
@@ -31,7 +33,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/CjGZ3Scxw",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/cGzbnPKtCR95WS9egJWGZmohe7y.jpg"
     },
     {
       "nomor": 4,
@@ -42,7 +45,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/woKwL2MHm",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/31Dqs93VcDnnB1qwVPhYlQVpfZz.jpg"
     },
     {
       "nomor": 5,
@@ -53,7 +57,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/VyT_XO7Am",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/sIw9Bq0wIGKYdsKLu3tJF72DWOC.jpg"
     },
     {
       "nomor": 6,
@@ -64,7 +69,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/JbQe7o3Pq",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/fCNr6DmBnXNUW57xryABGWoqKGp.jpg"
     },
     {
       "nomor": 7,
@@ -75,7 +81,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/K20htEf1A",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/4MCfYgB5i60UigCSIBcko0FZZv5.jpg"
     },
     {
       "nomor": 8,
@@ -86,7 +93,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/v5tlyatZo",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/wMwVTX90auH3A4H7oCIXfHtITqK.jpg"
     },
     {
       "nomor": 9,
@@ -97,7 +105,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/wju7N_h9RE",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/9dohJundJJ5QsQ4QrIayGECIiBg.jpg"
     },
     {
       "nomor": 10,
@@ -108,7 +117,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/v0aOST8Ej",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/eW74D3FGcr7cC5knoOHKSmSS74i.jpg"
     },
     {
       "nomor": 11,
@@ -119,7 +129,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/kzF7lB5mw",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/ee8DP07dQiTjkAXq7Zbq2u2OIVQ.jpg"
     },
     {
       "nomor": 12,
@@ -130,7 +141,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/QRPzrHRy9",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/pB1FytrxCA48WfeDJrAI1nUC3Vr.jpg"
     },
     {
       "nomor": 13,
@@ -141,7 +153,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/1uOP-3Nit",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/ulMaLlQ48COzS64lHMVIfy9zEyW.jpg"
     },
     {
       "nomor": 14,
@@ -152,7 +165,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/J5NjXMFBA",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/pEH1RBZH4li14bU9YXBKKFZVrXE.jpg"
     },
     {
       "nomor": 15,
@@ -163,7 +177,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/fQ4EeoxHS",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/88yULFmVLqyhxHTeXCOwlynRqih.jpg"
     },
     {
       "nomor": 16,
@@ -173,7 +188,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/IsSvrqZJA",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/ArXdsIpFZuAJIKamSkrgdS1V0QY.jpg"
     },
     {
       "nomor": 17,
@@ -184,7 +200,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/a5arc7pkc",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/5zK1T3inhpRem8fY0uvBOn52frz.jpg"
     },
     {
       "nomor": 18,
@@ -195,7 +212,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/sSZjL2BOO",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/dsCFiheCZ0R1qPAieVUsGybAxQE.jpg"
     },
     {
       "nomor": 19,
@@ -206,7 +224,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/9fnlKXggD",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/8LEpkjMokgHPRvqxdKGXcGJnfJ1.jpg"
     },
     {
       "nomor": 20,
@@ -217,7 +236,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/Wq-p9NrZo",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/ThSrdXxW7YGFvQRvck0tt5CxBy.jpg"
     },
     {
       "nomor": 21,
@@ -228,7 +248,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/mgId-FER2",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/b8snThWGJ0by8hF5RhAPg0Gjki8.jpg"
     },
     {
       "nomor": 22,
@@ -239,7 +260,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/C_e3VqJAL",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/eV90vNsY9dcffaK1k1Mo9MvNuCC.jpg"
     },
     {
       "nomor": 23,
@@ -250,7 +272,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/rNfAv7RNXt",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/jPARY4hvuFmSPyzfJGjTnoeAO1p.jpg"
     },
     {
       "nomor": 24,
@@ -261,7 +284,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/vc8Vciof8",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/pTGvoIO4VdvBHpm4JtT4cTRrkLk.jpg"
     },
     {
       "nomor": 25,
@@ -272,7 +296,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/x3FDsiUsB",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/rOIjgJClkHNfD0FWGlj5XJnX418.jpg"
     },
     {
       "nomor": 26,
@@ -283,7 +308,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/aYUSK0pQQ",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/kPOxe17aJqpWo2ZRRZ61OqQqldu.jpg"
     },
     {
       "nomor": 27,
@@ -294,7 +320,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/Hv7oXKZ6_",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/9amWtS66XzGqvUZlr3tIegkdDyX.jpg"
     },
     {
       "nomor": 28,
@@ -305,7 +332,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/TdABZrQIk",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/jRLqj4woFUWgEP7Ph3vnecBMZPz.jpg"
     },
     {
       "nomor": 29,
@@ -316,7 +344,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/JnGM1cweZx",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/zzmcHCD94iOyPqwO0MTcRCxSL1P.jpg"
     },
     {
       "nomor": 30,
@@ -327,7 +356,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/uk_i_FGdJ",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/qYcSyOXlWcn7mp8RSNHgkg8fnA5.jpg"
     },
     {
       "nomor": 31,
@@ -338,7 +368,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/0tm1PV9Jb",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/sk99rtP2Z1xU0v2S5YPSFc1AhDU.jpg"
     },
     {
       "nomor": 32,
@@ -349,7 +380,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/oPBs7gwPK",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/7ikwu7iNbYEFcCjeJpfW7srsPys.jpg"
     },
     {
       "nomor": 33,
@@ -360,7 +392,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/nD8tWhnpo",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/4Y1LRymrv9Ing640ISVuEs09mfJ.jpg"
     },
     {
       "nomor": 34,
@@ -371,7 +404,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/8QXjXdeFo",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/p5bbTRPL9JG8STsInUrrjt75nMa.jpg"
     },
     {
       "nomor": 35,
@@ -382,7 +416,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/-V_j_DVL8",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/cisRlhW6Zvof52vNtv3yfEhq0he.jpg"
     },
     {
       "nomor": 36,
@@ -393,7 +428,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/zAmClyJ99",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/r5ifzijoqV4lBaASIxQyqlzGTRw.jpg"
     },
     {
       "nomor": 37,
@@ -404,7 +440,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/H0zlGkpyW",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/sWy2y6DJlf8vzvoOr8FjaW35Fwq.jpg"
     },
     {
       "nomor": 38,
@@ -415,7 +452,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/OK75Fp2G1",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/1c93OCvzMOvAUYYPRvrHUwn7TXk.jpg"
     },
     {
       "nomor": 39,
@@ -426,7 +464,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/bSY0yqNu0",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/2Q3UdtCFk82sgFTXQKULry7qjnM.jpg"
     },
     {
       "nomor": 40,
@@ -437,7 +476,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/hPHTNroAy",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/b16w7xoWD0ExzZtyPWd1y4hDKKq.jpg"
     },
     {
       "nomor": 41,
@@ -448,7 +488,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/BibDO1kGg",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/dcWGCq70KcDxP69dgCTyl6jipGh.jpg"
     },
     {
       "nomor": 42,
@@ -459,7 +500,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/noK8Mke2L",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/blWcXLi3s65hRWdjRE5Vhi7DBH3.jpg"
     },
     {
       "nomor": 43,
@@ -470,7 +512,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/I8jS_0y0G",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/abXuloAuh5D6Hmzs9Fu3anf44h6.jpg"
     },
     {
       "nomor": 44,
@@ -481,7 +524,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/jBAY64MDBu",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/6hjgFxnmn1pqUadsDzAo7K7B7QN.jpg"
     },
     {
       "nomor": 45,
@@ -492,7 +536,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/iYUaZXNXX",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/aLM2p7ZGKef50ryfZrel7fANFNG.jpg"
     },
     {
       "nomor": 46,
@@ -503,7 +548,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/HJ5SswSuu",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/7yNoD8XNcGcVhXOlbQ7FEoZ4o3x.jpg"
     },
     {
       "nomor": 47,
@@ -514,7 +560,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/mc9j44RfG",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/A8TWqzykYtJbvENIwfKs3k5Cyve.jpg"
     },
     {
       "nomor": 48,
@@ -525,7 +572,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/_8PyQNnWd",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/f6E8HsqrVL96fOj5fg9ERS2BSOS.jpg"
     },
     {
       "nomor": 49,
@@ -536,7 +584,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/QAzNV-g1r",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/sduhdl99JlfP64F8Pftg0ziXGz3.jpg"
     },
     {
       "nomor": 50,
@@ -547,7 +596,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/YXTtUGf9Z",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/4xMhLsBKdG40bRzub8Y5IdxckI.jpg"
     },
     {
       "nomor": 51,
@@ -558,7 +608,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/0w3bI4iCtb",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/5wWd5E3o3GhifkrDlSPqpjd6O7E.jpg"
     },
     {
       "nomor": 52,
@@ -569,7 +620,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/b2ldzFzOD",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/kUtxQeBaiTN6Rq2TS8NQcuk8GCK.jpg"
     },
     {
       "nomor": 53,
@@ -580,7 +632,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/-Wa0ydH-q",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/2OckMIxH7IgnSU2Zmy6vgkrfq8f.jpg"
     },
     {
       "nomor": 54,
@@ -591,7 +644,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/ZDUd-l6Sx",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/uZUBQZWOFWN0s5dOpbBCf7eRN1v.jpg"
     },
     {
       "nomor": 55,
@@ -602,7 +656,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/uDFE7OjAr",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/jxKBXmPjq2r3rbwc8Cc8PElqfn7.jpg"
     },
     {
       "nomor": 56,
@@ -613,7 +668,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/Lm6acaPUU",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/5ZGbW7hwEta2awvgclCq34K588h.jpg"
     },
     {
       "nomor": 57,
@@ -624,7 +680,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/L_9_5OAGg",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/rjEGEPhXC3yr2weSpgPCZ2g2rkA.jpg"
     },
     {
       "nomor": 58,
@@ -635,7 +692,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/esdR4Wi6E",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/rjEGEPhXC3yr2weSpgPCZ2g2rkA.jpg"
     },
     {
       "nomor": 59,
@@ -646,7 +704,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/B3dvklnNN",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/u7NAeALY4qivsvb6vwe3fQJlftL.jpg"
     },
     {
       "nomor": 60,
@@ -657,7 +716,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/I460GeJ4O",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/pbQjnC5kfYRMSXJ3lKCLKEfnj0H.jpg"
     },
     {
       "nomor": 61,
@@ -668,7 +728,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/01aufpthA",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/1hsiMsTgMP0L4EgxwIzrsGFrwOY.jpg"
     },
     {
       "nomor": 62,
@@ -679,7 +740,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/PF0WCJbyi",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/4JVkG1WCjFTg2YtFVMFbMaQ4DWn.jpg"
     },
     {
       "nomor": 63,
@@ -690,7 +752,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/xT9-wt9gJZ",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/aLs3xSF4RC4Pd6xyF5MBskZIv07.jpg"
     },
     {
       "nomor": 64,
@@ -701,7 +764,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/j2j3EC4Ia",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/aBWyqqWBpeCZ83ZtmTMCpiX60Q4.jpg"
     },
     {
       "nomor": 65,
@@ -712,7 +776,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/X_cpf7UI_",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 66,
@@ -723,7 +788,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/ZqTpbnz4G",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 67,
@@ -734,7 +800,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/oWs5au1nd",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 68,
@@ -745,7 +812,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/ldU3cerHQh",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 69,
@@ -756,7 +824,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/BV9N61TAU",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/jFAvwfJ04myC7S8oFnawpw0AcB6.jpg"
     },
     {
       "nomor": 70,
@@ -767,7 +836,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/5FwU5DPjP",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 71,
@@ -778,7 +848,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/BrNJvJbbB",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 72,
@@ -789,7 +860,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/ZbPevsxik",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/uYuLWbgMuuJpslqm8saE7fUMcdv.jpg"
     },
     {
       "nomor": 73,
@@ -800,7 +872,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/0WuxTTLFO",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/3Yni8dxibB093DnPiuefRxDFg2E.jpg"
     },
     {
       "nomor": 74,
@@ -811,7 +884,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/MaKcCYjkt",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/lURnwTQB6ct9kL3KM2t6d6ZeCH7.jpg"
     },
     {
       "nomor": 75,
@@ -822,7 +896,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/NkIWB--Qx",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 76,
@@ -833,7 +908,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/xgaq23sdO",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 77,
@@ -844,7 +920,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/N8o5pFgtPs",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 78,
@@ -855,7 +932,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/udd8yt4Ds",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 79,
@@ -866,7 +944,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/5Y4RV6nD4",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/1KlxMqfmd0FgdrgAv81eBC59Znm.jpg"
     },
     {
       "nomor": 80,
@@ -877,7 +956,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/EBoloVU5w",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 81,
@@ -888,7 +968,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/LCVpXu7-h",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 82,
@@ -899,7 +980,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/QqxzSBfRy",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 83,
@@ -910,7 +992,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/Je4XPBN-r",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 84,
@@ -921,7 +1004,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/TyZ4I7h08",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 85,
@@ -932,7 +1016,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/_ybofgt-V",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 86,
@@ -943,7 +1028,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/LgqKbJwkI",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 87,
@@ -954,7 +1040,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/WqZZyUckb",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 88,
@@ -964,7 +1051,8 @@
         "SD"
       ],
       "pemutar": "https://player.abyssplayer.com/3KZihGZOZ",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": ""
     },
     {
       "nomor": 89,
@@ -975,7 +1063,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/He80JvMNc",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/vKejK9P8t9PTueFMmIwAhjrZYan.jpg"
     },
     {
       "nomor": 90,
@@ -986,7 +1075,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/dGlsVrOnq",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/1Jkzlr69rHwAnxa8vsn2PPDqy3R.jpg"
     },
     {
       "nomor": 91,
@@ -997,7 +1087,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/GvA_7xPzI",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/4GkIDrkbyWmqHkQIvuqR5zHX2cz.jpg"
     },
     {
       "nomor": 92,
@@ -1008,7 +1099,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/mF_bho2w-",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/cPQVlTRcEAP0HrevGrWfkFsgv6V.jpg"
     },
     {
       "nomor": 93,
@@ -1019,7 +1111,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/PDGxzAnFh",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/vkc38PZsK301qUVDsPyCSUvKAkZ.jpg"
     },
     {
       "nomor": 94,
@@ -1030,7 +1123,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/cnwakrfJk",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/tEhywFgYm7Dmscm0xwlnuqahz5W.jpg"
     },
     {
       "nomor": 95,
@@ -1041,7 +1135,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/DBQzjBrgF",
-      "adaSubtitle": false
+      "adaSubtitle": false,
+      "sampul": "https://image.tmdb.org/t/p/w300/fXfujy29qZ9NJYSzSrmSd4QynMT.jpg"
     },
     {
       "nomor": 96,
@@ -1052,7 +1147,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/uZgzbjJUB",
-      "adaSubtitle": false
+      "adaSubtitle": true,
+      "sampul": "https://image.tmdb.org/t/p/w300/3JI3PIBOjZrf4JkldxfNtm9EsEw.jpg"
     },
     {
       "nomor": 97,
@@ -1062,7 +1158,8 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/FJO0dlGu9",
-      "adaSubtitle": false
+      "adaSubtitle": true,
+      "sampul": "https://image.tmdb.org/t/p/w300/z3sN06LLKIOe9OYFwDUuJu5auAC.jpg"
     },
     {
       "nomor": 98,
@@ -1073,27 +1170,32 @@
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/vPgvFHidP",
-      "adaSubtitle": false
+      "adaSubtitle": true,
+      "sampul": "https://image.tmdb.org/t/p/w300/i70q2dMeRia2tj6lkcvJu6968oa.jpg"
     },
     {
       "nomor": 99,
       "tanggal": "2026-12-07",
       "ukuranMb": 1833,
       "resolusi": [
+        "mHD",
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/TDyimsoUT",
-      "adaSubtitle": false
+      "adaSubtitle": true,
+      "sampul": ""
     },
     {
       "nomor": 100,
       "tanggal": "2026-12-07",
       "ukuranMb": 1817,
       "resolusi": [
+        "mHD",
         "HD"
       ],
       "pemutar": "https://player.abyssplayer.com/bMMdqJI_V",
-      "adaSubtitle": false
+      "adaSubtitle": true,
+      "sampul": ""
     }
   ]
 }
