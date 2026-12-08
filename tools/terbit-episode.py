@@ -24,6 +24,11 @@ hasilnya setara:
    di luar dokumentasinya.
 5. Ukuran berkas dibulatkan ke bawah ke megabyte utuh.
 
+Tanggal yang diterbitkan adalah tanggal tayang asli di SBS, bukan tanggal
+unggah ke abyss. Petanya ada di `tanggal-tayang.json` di folder yang sama dan
+dipakai saat nomor episodenya ada di sana; kalau tidak ada, tanggal unggah
+dipakai seperti semula.
+
 Kunci dibaca dari environment ABYSS_API_KEY. Tujuan berkasnya diambil dari
 argumen pertama, default episodes.json di direktori kerja.
 """
@@ -60,6 +65,27 @@ BATAS_TUNGGU = 12
 AKHIRAN_VIDEO = (".mp4", ".mkv", ".m4v", ".mov", ".webm", ".ts")
 
 POLA_NOMOR = re.compile(r"episode\s*(\d+)", re.IGNORECASE)
+
+# Peta nomor episode ke tanggal tayang aslinya di SBS. Tanggal yang dikirim
+# abyss adalah waktu unggah, bukan waktu siar, jadi arsip akan memajang tanggal
+# unggah kalau peta ini tidak ada. Letaknya bersebelahan dengan skrip supaya
+# ikut terbawa saat CI menyiapkan ruang kerjanya.
+BERKAS_TANGGAL = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "tanggal-tayang.json"
+)
+
+
+def muat_tanggal_tayang():
+    """Peta nomor episode ke tanggal tayang ISO, atau kosong kalau tak terbaca."""
+    try:
+        with open(BERKAS_TANGGAL, encoding="utf-8") as berkas:
+            isi = json.load(berkas)
+        return {int(nomor): str(tanggal) for nomor, tanggal in isi.items()}
+    except Exception:
+        return {}
+
+
+TANGGAL_TAYANG = muat_tanggal_tayang()
 
 
 def normalisasi(nama):
@@ -239,9 +265,12 @@ def isi_folder(kunci, folder):
         if isinstance(satu, str) and satu.strip()
     ]
 
+    nomor = folder["nomor"]
+    tanggal = TANGGAL_TAYANG.get(nomor) or ke_tanggal(diubah_terpilih).isoformat()
+
     ep = {
-        "nomor": folder["nomor"],
-        "tanggal": ke_tanggal(diubah_terpilih).isoformat(),
+        "nomor": nomor,
+        "tanggal": tanggal,
         "ukuranMb": int((terpilih.get("size") or 0) // 1_000_000),
         "resolusi": resolusi,
         "pemutar": f"{PEMUTAR}/{id_berkas}",
