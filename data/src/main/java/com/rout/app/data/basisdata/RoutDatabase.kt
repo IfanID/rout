@@ -219,7 +219,7 @@ private val MigrasiKeKlipSbs = object : Migration(9, 10) {
 }
 
 /**
- * Basis data versi 11 pernah dibuat percobaan sampul TMDB, yang akhirnya
+ * Basis data versi 11 pernah dibuat percobaan sampul episode, yang akhirnya
  * dibatalkan. Kolom `sampul` di tabel episode ikut tertinggal di HP yang
  * sempat memasang percobaan itu, sedangkan aplikasi sekarang kembali ke versi
  * 10 dan menolak berkas yang lebih baru.
