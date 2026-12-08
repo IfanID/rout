@@ -1,9 +1,9 @@
 {
-  "dibuat": "2026-12-07T16:04:27.651Z",
+  "dibuat": "2026-12-08T00:45:03.224Z",
   "episode": [
     {
       "nomor": 1,
-      "tanggal": "2026-05-05",
+      "tanggal": "2010-07-11",
       "ukuranMb": 1717,
       "resolusi": [
         "HD"
@@ -13,7 +13,7 @@
     },
     {
       "nomor": 2,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-07-18",
       "ukuranMb": 727,
       "resolusi": [
         "SD",
@@ -24,7 +24,7 @@
     },
     {
       "nomor": 3,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-07-25",
       "ukuranMb": 692,
       "resolusi": [
         "SD",
@@ -35,7 +35,7 @@
     },
     {
       "nomor": 4,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-08-01",
       "ukuranMb": 731,
       "resolusi": [
         "SD",
@@ -46,7 +46,7 @@
     },
     {
       "nomor": 5,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-08-08",
       "ukuranMb": 716,
       "resolusi": [
         "SD",
@@ -57,7 +57,7 @@
     },
     {
       "nomor": 6,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-08-15",
       "ukuranMb": 795,
       "resolusi": [
         "SD",
@@ -68,7 +68,7 @@
     },
     {
       "nomor": 7,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-08-22",
       "ukuranMb": 714,
       "resolusi": [
         "SD",
@@ -79,7 +79,7 @@
     },
     {
       "nomor": 8,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-08-29",
       "ukuranMb": 761,
       "resolusi": [
         "SD",
@@ -90,7 +90,7 @@
     },
     {
       "nomor": 9,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-09-05",
       "ukuranMb": 776,
       "resolusi": [
         "SD",
@@ -101,7 +101,7 @@
     },
     {
       "nomor": 10,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-09-12",
       "ukuranMb": 756,
       "resolusi": [
         "SD",
@@ -112,7 +112,7 @@
     },
     {
       "nomor": 11,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-09-19",
       "ukuranMb": 752,
       "resolusi": [
         "SD",
@@ -123,7 +123,7 @@
     },
     {
       "nomor": 12,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-09-26",
       "ukuranMb": 752,
       "resolusi": [
         "SD",
@@ -134,7 +134,7 @@
     },
     {
       "nomor": 13,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-10-03",
       "ukuranMb": 636,
       "resolusi": [
         "SD",
@@ -145,7 +145,7 @@
     },
     {
       "nomor": 14,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-10-17",
       "ukuranMb": 772,
       "resolusi": [
         "SD",
@@ -156,7 +156,7 @@
     },
     {
       "nomor": 15,
-      "tanggal": "2026-12-06",
+      "tanggal": "2010-10-24",
       "ukuranMb": 744,
       "resolusi": [
         "SD",
@@ -167,7 +167,7 @@
     },
     {
       "nomor": 16,
-      "tanggal": "2026-05-24",
+      "tanggal": "2010-10-31",
       "ukuranMb": 723,
       "resolusi": [
         "HD"
@@ -177,7 +177,7 @@
     },
     {
       "nomor": 17,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-11-07",
       "ukuranMb": 732,
       "resolusi": [
         "SD",
@@ -188,7 +188,7 @@
     },
     {
       "nomor": 18,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-11-21",
       "ukuranMb": 741,
       "resolusi": [
         "SD",
@@ -199,7 +199,7 @@
     },
     {
       "nomor": 19,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-11-28",
       "ukuranMb": 778,
       "resolusi": [
         "SD",
@@ -210,7 +210,7 @@
     },
     {
       "nomor": 20,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-12-05",
       "ukuranMb": 720,
       "resolusi": [
         "SD",
@@ -221,7 +221,7 @@
     },
     {
       "nomor": 21,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-12-12",
       "ukuranMb": 748,
       "resolusi": [
         "SD",
@@ -232,7 +232,7 @@
     },
     {
       "nomor": 22,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-12-19",
       "ukuranMb": 676,
       "resolusi": [
         "SD",
@@ -243,7 +243,7 @@
     },
     {
       "nomor": 23,
-      "tanggal": "2026-05-25",
+      "tanggal": "2010-12-26",
       "ukuranMb": 700,
       "resolusi": [
         "SD",
@@ -254,7 +254,7 @@
     },
     {
       "nomor": 24,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-01-02",
       "ukuranMb": 728,
       "resolusi": [
         "SD",
@@ -265,7 +265,7 @@
     },
     {
       "nomor": 25,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-01-09",
       "ukuranMb": 742,
       "resolusi": [
         "SD",
@@ -276,7 +276,7 @@
     },
     {
       "nomor": 26,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-01-16",
       "ukuranMb": 755,
       "resolusi": [
         "SD",
@@ -287,7 +287,7 @@
     },
     {
       "nomor": 27,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-01-23",
       "ukuranMb": 783,
       "resolusi": [
         "SD",
@@ -298,7 +298,7 @@
     },
     {
       "nomor": 28,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-01-30",
       "ukuranMb": 770,
       "resolusi": [
         "SD",
@@ -309,7 +309,7 @@
     },
     {
       "nomor": 29,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-02-06",
       "ukuranMb": 849,
       "resolusi": [
         "SD",
@@ -320,7 +320,7 @@
     },
     {
       "nomor": 30,
-      "tanggal": "2026-05-25",
+      "tanggal": "2011-02-13",
       "ukuranMb": 726,
       "resolusi": [
         "SD",
@@ -331,7 +331,7 @@
     },
     {
       "nomor": 31,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-02-20",
       "ukuranMb": 790,
       "resolusi": [
         "SD",
@@ -342,7 +342,7 @@
     },
     {
       "nomor": 32,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-02-27",
       "ukuranMb": 830,
       "resolusi": [
         "SD",
@@ -353,7 +353,7 @@
     },
     {
       "nomor": 33,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-03-06",
       "ukuranMb": 893,
       "resolusi": [
         "SD",
@@ -364,7 +364,7 @@
     },
     {
       "nomor": 34,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-03-13",
       "ukuranMb": 844,
       "resolusi": [
         "SD",
@@ -375,7 +375,7 @@
     },
     {
       "nomor": 35,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-03-20",
       "ukuranMb": 748,
       "resolusi": [
         "SD",
@@ -386,7 +386,7 @@
     },
     {
       "nomor": 36,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-03-27",
       "ukuranMb": 882,
       "resolusi": [
         "SD",
@@ -397,7 +397,7 @@
     },
     {
       "nomor": 37,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-04-03",
       "ukuranMb": 804,
       "resolusi": [
         "SD",
@@ -408,7 +408,7 @@
     },
     {
       "nomor": 38,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-04-10",
       "ukuranMb": 781,
       "resolusi": [
         "SD",
@@ -419,7 +419,7 @@
     },
     {
       "nomor": 39,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-04-17",
       "ukuranMb": 817,
       "resolusi": [
         "SD",
@@ -430,7 +430,7 @@
     },
     {
       "nomor": 40,
-      "tanggal": "2026-05-26",
+      "tanggal": "2011-04-24",
       "ukuranMb": 784,
       "resolusi": [
         "SD",
@@ -441,7 +441,7 @@
     },
     {
       "nomor": 41,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-05-01",
       "ukuranMb": 862,
       "resolusi": [
         "SD",
@@ -452,7 +452,7 @@
     },
     {
       "nomor": 42,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-05-08",
       "ukuranMb": 643,
       "resolusi": [
         "SD",
@@ -463,7 +463,7 @@
     },
     {
       "nomor": 43,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-05-15",
       "ukuranMb": 1358,
       "resolusi": [
         "SD",
@@ -474,7 +474,7 @@
     },
     {
       "nomor": 44,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-05-22",
       "ukuranMb": 752,
       "resolusi": [
         "SD",
@@ -485,7 +485,7 @@
     },
     {
       "nomor": 45,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-05-29",
       "ukuranMb": 738,
       "resolusi": [
         "SD",
@@ -496,7 +496,7 @@
     },
     {
       "nomor": 46,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-06-05",
       "ukuranMb": 765,
       "resolusi": [
         "SD",
@@ -507,7 +507,7 @@
     },
     {
       "nomor": 47,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-06-12",
       "ukuranMb": 631,
       "resolusi": [
         "SD",
@@ -518,7 +518,7 @@
     },
     {
       "nomor": 48,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-06-19",
       "ukuranMb": 804,
       "resolusi": [
         "SD",
@@ -529,7 +529,7 @@
     },
     {
       "nomor": 49,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-06-26",
       "ukuranMb": 803,
       "resolusi": [
         "SD",
@@ -540,7 +540,7 @@
     },
     {
       "nomor": 50,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-07-03",
       "ukuranMb": 970,
       "resolusi": [
         "SD",
@@ -551,7 +551,7 @@
     },
     {
       "nomor": 51,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-07-10",
       "ukuranMb": 861,
       "resolusi": [
         "SD",
@@ -562,7 +562,7 @@
     },
     {
       "nomor": 52,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-07-17",
       "ukuranMb": 810,
       "resolusi": [
         "SD",
@@ -573,7 +573,7 @@
     },
     {
       "nomor": 53,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-07-24",
       "ukuranMb": 900,
       "resolusi": [
         "SD",
@@ -584,7 +584,7 @@
     },
     {
       "nomor": 54,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-07-31",
       "ukuranMb": 800,
       "resolusi": [
         "SD",
@@ -595,7 +595,7 @@
     },
     {
       "nomor": 55,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-08-07",
       "ukuranMb": 831,
       "resolusi": [
         "SD",
@@ -606,7 +606,7 @@
     },
     {
       "nomor": 56,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-08-14",
       "ukuranMb": 802,
       "resolusi": [
         "SD",
@@ -617,7 +617,7 @@
     },
     {
       "nomor": 57,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-08-21",
       "ukuranMb": 896,
       "resolusi": [
         "SD",
@@ -628,7 +628,7 @@
     },
     {
       "nomor": 58,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-08-28",
       "ukuranMb": 771,
       "resolusi": [
         "SD",
@@ -639,7 +639,7 @@
     },
     {
       "nomor": 59,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-09-04",
       "ukuranMb": 806,
       "resolusi": [
         "SD",
@@ -650,7 +650,7 @@
     },
     {
       "nomor": 60,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-09-11",
       "ukuranMb": 824,
       "resolusi": [
         "SD",
@@ -661,7 +661,7 @@
     },
     {
       "nomor": 61,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-09-18",
       "ukuranMb": 821,
       "resolusi": [
         "SD",
@@ -672,7 +672,7 @@
     },
     {
       "nomor": 62,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-09-25",
       "ukuranMb": 781,
       "resolusi": [
         "SD",
@@ -683,7 +683,7 @@
     },
     {
       "nomor": 63,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-10-02",
       "ukuranMb": 907,
       "resolusi": [
         "SD",
@@ -694,7 +694,7 @@
     },
     {
       "nomor": 64,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-10-09",
       "ukuranMb": 855,
       "resolusi": [
         "SD",
@@ -705,7 +705,7 @@
     },
     {
       "nomor": 65,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-10-23",
       "ukuranMb": 811,
       "resolusi": [
         "SD",
@@ -716,7 +716,7 @@
     },
     {
       "nomor": 66,
-      "tanggal": "2026-12-06",
+      "tanggal": "2011-10-30",
       "ukuranMb": 817,
       "resolusi": [
         "SD",
@@ -727,7 +727,7 @@
     },
     {
       "nomor": 67,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-11-06",
       "ukuranMb": 806,
       "resolusi": [
         "SD",
@@ -738,7 +738,7 @@
     },
     {
       "nomor": 68,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-11-13",
       "ukuranMb": 817,
       "resolusi": [
         "SD",
@@ -749,7 +749,7 @@
     },
     {
       "nomor": 69,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-11-20",
       "ukuranMb": 821,
       "resolusi": [
         "SD",
@@ -760,7 +760,7 @@
     },
     {
       "nomor": 70,
-      "tanggal": "2026-05-27",
+      "tanggal": "2011-11-27",
       "ukuranMb": 870,
       "resolusi": [
         "SD",
@@ -771,7 +771,7 @@
     },
     {
       "nomor": 71,
-      "tanggal": "2026-12-02",
+      "tanggal": "2011-12-04",
       "ukuranMb": 748,
       "resolusi": [
         "SD",
@@ -782,7 +782,7 @@
     },
     {
       "nomor": 72,
-      "tanggal": "2026-12-02",
+      "tanggal": "2011-12-11",
       "ukuranMb": 940,
       "resolusi": [
         "SD",
@@ -793,7 +793,7 @@
     },
     {
       "nomor": 73,
-      "tanggal": "2026-12-02",
+      "tanggal": "2011-12-18",
       "ukuranMb": 872,
       "resolusi": [
         "SD",
@@ -804,7 +804,7 @@
     },
     {
       "nomor": 74,
-      "tanggal": "2026-12-02",
+      "tanggal": "2011-12-25",
       "ukuranMb": 806,
       "resolusi": [
         "SD",
@@ -815,7 +815,7 @@
     },
     {
       "nomor": 75,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-01-01",
       "ukuranMb": 802,
       "resolusi": [
         "SD",
@@ -826,7 +826,7 @@
     },
     {
       "nomor": 76,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-01-08",
       "ukuranMb": 878,
       "resolusi": [
         "SD",
@@ -837,7 +837,7 @@
     },
     {
       "nomor": 77,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-01-15",
       "ukuranMb": 818,
       "resolusi": [
         "SD",
@@ -848,7 +848,7 @@
     },
     {
       "nomor": 78,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-01-22",
       "ukuranMb": 823,
       "resolusi": [
         "SD",
@@ -859,7 +859,7 @@
     },
     {
       "nomor": 79,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-01-29",
       "ukuranMb": 826,
       "resolusi": [
         "SD",
@@ -870,7 +870,7 @@
     },
     {
       "nomor": 80,
-      "tanggal": "2026-12-02",
+      "tanggal": "2012-02-05",
       "ukuranMb": 849,
       "resolusi": [
         "SD",
@@ -881,7 +881,7 @@
     },
     {
       "nomor": 81,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-02-12",
       "ukuranMb": 729,
       "resolusi": [
         "SD",
@@ -892,7 +892,7 @@
     },
     {
       "nomor": 82,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-02-19",
       "ukuranMb": 711,
       "resolusi": [
         "SD",
@@ -903,7 +903,7 @@
     },
     {
       "nomor": 83,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-02-26",
       "ukuranMb": 711,
       "resolusi": [
         "SD",
@@ -914,7 +914,7 @@
     },
     {
       "nomor": 84,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-03-04",
       "ukuranMb": 507,
       "resolusi": [
         "SD",
@@ -925,7 +925,7 @@
     },
     {
       "nomor": 85,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-03-11",
       "ukuranMb": 586,
       "resolusi": [
         "SD",
@@ -936,7 +936,7 @@
     },
     {
       "nomor": 86,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-03-18",
       "ukuranMb": 690,
       "resolusi": [
         "SD",
@@ -947,7 +947,7 @@
     },
     {
       "nomor": 87,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-03-25",
       "ukuranMb": 725,
       "resolusi": [
         "SD",
@@ -958,7 +958,7 @@
     },
     {
       "nomor": 88,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-04-01",
       "ukuranMb": 830,
       "resolusi": [
         "SD"
@@ -968,7 +968,7 @@
     },
     {
       "nomor": 89,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-04-08",
       "ukuranMb": 695,
       "resolusi": [
         "SD",
@@ -979,7 +979,7 @@
     },
     {
       "nomor": 90,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-04-15",
       "ukuranMb": 719,
       "resolusi": [
         "SD",
@@ -990,7 +990,7 @@
     },
     {
       "nomor": 91,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-04-22",
       "ukuranMb": 721,
       "resolusi": [
         "SD",
@@ -1001,7 +1001,7 @@
     },
     {
       "nomor": 92,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-04-29",
       "ukuranMb": 715,
       "resolusi": [
         "SD",
@@ -1012,7 +1012,7 @@
     },
     {
       "nomor": 93,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-05-06",
       "ukuranMb": 791,
       "resolusi": [
         "SD",
@@ -1023,7 +1023,7 @@
     },
     {
       "nomor": 94,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-05-13",
       "ukuranMb": 745,
       "resolusi": [
         "SD",
@@ -1034,7 +1034,7 @@
     },
     {
       "nomor": 95,
-      "tanggal": "2026-12-06",
+      "tanggal": "2012-05-20",
       "ukuranMb": 737,
       "resolusi": [
         "SD",
@@ -1045,7 +1045,7 @@
     },
     {
       "nomor": 96,
-      "tanggal": "2026-12-07",
+      "tanggal": "2012-05-27",
       "ukuranMb": 1799,
       "resolusi": [
         "mHD",
@@ -1056,7 +1056,7 @@
     },
     {
       "nomor": 97,
-      "tanggal": "2026-12-07",
+      "tanggal": "2012-06-03",
       "ukuranMb": 1925,
       "resolusi": [
         "HD"
@@ -1066,7 +1066,7 @@
     },
     {
       "nomor": 98,
-      "tanggal": "2026-12-07",
+      "tanggal": "2012-06-10",
       "ukuranMb": 1723,
       "resolusi": [
         "mHD",
@@ -1077,7 +1077,7 @@
     },
     {
       "nomor": 99,
-      "tanggal": "2026-12-07",
+      "tanggal": "2012-06-17",
       "ukuranMb": 1833,
       "resolusi": [
         "mHD",
@@ -1088,7 +1088,7 @@
     },
     {
       "nomor": 100,
-      "tanggal": "2026-12-07",
+      "tanggal": "2012-06-24",
       "ukuranMb": 1817,
       "resolusi": [
         "mHD",
