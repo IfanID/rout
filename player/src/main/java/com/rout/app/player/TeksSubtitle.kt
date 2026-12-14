@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

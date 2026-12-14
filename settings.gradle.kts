@@ -21,6 +21,9 @@ include(":app")
 // jaringan tanpa menyentuh layar.
 include(":data")
 include(":running-man")
+// Pemutar Media3 berdiri sendiri supaya kendali putar, setelan subtitle, dan
+// mesin pemutarnya tidak menempel pada halaman Running Man.
+include(":player")
 // Pembaca berkas terbitan abyss. Berdiri sebagai modul JVM murni supaya kode
 // jaringannya tidak bergantung pada platform Android.
 include(":abyss")

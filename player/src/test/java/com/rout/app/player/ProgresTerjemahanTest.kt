@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

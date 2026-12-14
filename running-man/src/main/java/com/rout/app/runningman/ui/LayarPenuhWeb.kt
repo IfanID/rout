@@ -1,8 +1,6 @@
 package com.rout.app.runningman.ui
 
 import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.graphics.Color as AndroidColor
 import android.view.View
@@ -11,16 +9,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.WebChromeClient.CustomViewCallback
 import android.widget.FrameLayout
-
-/** Activity terdekat dari sebuah Context, atau null kalau tidak ada. */
-internal fun aktifitasDari(konteks: Context): Activity? {
-    var sekarang: Context? = konteks
-    while (sekarang is ContextWrapper) {
-        if (sekarang is Activity) return sekarang
-        sekarang = sekarang.baseContext
-    }
-    return null
-}
 
 /**
  * Pengelola layar penuh milik WebView.

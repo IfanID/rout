@@ -3,10 +3,10 @@ package com.rout.app.runningman.viu
 import android.content.Context
 import android.net.Uri
 import com.rout.app.data.runningman.viu.SubtitleViu
+import com.rout.app.player.ProgresTerjemahan
+import com.rout.app.player.StatusTerjemahan
+import com.rout.app.player.SubtitleMedia
 import com.rout.app.runningman.R
-import com.rout.app.runningman.episode.pemutar.ProgresTerjemahan
-import com.rout.app.runningman.episode.pemutar.StatusTerjemahan
-import com.rout.app.runningman.episode.pemutar.SubtitleMedia
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow

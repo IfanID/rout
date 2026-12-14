@@ -36,12 +36,12 @@ private val BentukPil = RoundedCornerShape(999.dp)
 internal fun KerangkaViu() {
     KerangkaSkeleton {
         RunningManLazyPage(
-            bar = {
+            bar = { side ->
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background)
-                        .padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 12.dp),
+                        .padding(start = side, top = 10.dp, end = side, bottom = 12.dp),
                 ) {
                     SkeletonBlok(Modifier.fillMaxWidth(0.5f).height(12.dp))
                     Spacer(Modifier.height(10.dp))

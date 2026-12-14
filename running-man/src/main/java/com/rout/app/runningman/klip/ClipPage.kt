@@ -36,6 +36,7 @@ import com.rout.app.runningman.ui.SecondaryButton
 import com.rout.app.runningman.ui.SectionHeading
 import com.rout.app.runningman.ui.bukaTautan
 import com.rout.app.runningman.ui.durasi
+import com.rout.app.runningman.ui.nomorTiga
 import com.rout.app.runningman.ui.tanggalPendek
 
 // Jumlah klip lain di kaki halaman. Cukup untuk mengajak menjelajah tanpa
@@ -90,7 +91,7 @@ internal fun ClipPage(
                     // nomor episode di SBS, jadi barisnya ditampilkan tanpa
                     // bagian itu.
                     satu.nomorEpisode?.let { nomor ->
-                        MetaItem(R.drawable.ic_tv, stringResource(R.string.rm_episode, nomor))
+                        MetaItem(R.drawable.ic_tv, stringResource(R.string.rm_episode, nomorTiga(nomor)))
                         Spacer(Modifier.width(20.dp))
                     }
                     MetaItem(R.drawable.ic_clock, durasi(satu.detik))

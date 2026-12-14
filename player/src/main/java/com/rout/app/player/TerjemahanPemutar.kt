@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 /**
  * Keadaan terjemahan otomatis satu episode, dilihat dari sisi kendali pemutar.

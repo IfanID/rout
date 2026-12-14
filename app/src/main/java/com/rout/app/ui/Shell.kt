@@ -36,9 +36,12 @@ import com.rout.app.data.runningman.abyss.buatAbyssRepositori
 import com.rout.app.data.runningman.klip.buatKlipRepositori
 import com.rout.app.data.runningman.label.buatLabelRepositori
 import com.rout.app.data.runningman.buatRunningManRepositori
+import com.rout.app.data.runningman.sbs.vod.buatSbsVodRepositori
 import com.rout.app.data.runningman.viu.buatViuRepositori
 import com.rout.app.data.runningman.model.Jadwal
 import com.rout.app.notif.PengingatTayang
+import com.rout.app.notif.PilihanPengingat
+import com.rout.app.notif.masihDiDepan
 import com.rout.app.notif.PengingatViu
 import com.rout.app.runningman.RunningManScreen
 import com.rout.app.runningman.panaskanRunningMan
@@ -117,6 +120,9 @@ fun Shell(
     // SBS saat bagian klipnya digulir, jadi dipisah dari isi beranda.
     val repositoriKlip = remember(konteks) { buatKlipRepositori(konteks) }
     val repositoriViu = remember { buatViuRepositori() }
+    // Arsip video asli SBS: sumbernya VOD resmi SBS, diunduh sekali saat halaman
+    // arsipnya dibuka, bukan saat aplikasi dibuka.
+    val repositoriSbs = remember { buatSbsVodRepositori() }
     // Daftarnya datang dari berkas terbitan di GitHub, jadi APK tidak membawa
     // kunci abyss sama sekali. Daftarnya tetap baru dibaca saat halaman episode
     // dibuka, bukan saat aplikasi dibuka.
@@ -143,10 +149,10 @@ fun Shell(
         )
     }
 
-    // Pengingat tayang tidak dipasang sendiri saat aplikasi dibuka: yang
-    // memasangnya lonceng di kartu jadwal beranda Running Man. Keadaannya dibaca
-    // sekali dari simpanan waktu yang dipakai alarmnya, lalu diperbarui setiap
-    // kali loncengnya ditekan.
+    // Pengingat tayang dipasang sendiri saat aplikasi dibuka untuk episode
+    // terbaru, dan bisa dilepas lewat lonceng di kartu jadwal beranda Running
+    // Man. Keadaannya dibaca sekali dari simpanan waktu yang dipakai alarmnya,
+    // lalu diperbarui setiap kali loncengnya ditekan.
     var pengingatAktif by remember {
         mutableStateOf(PengingatTayang.terpasang(konteks) != null)
     }
@@ -199,7 +205,20 @@ fun Shell(
     LaunchedEffect(repositoriRunningMan) {
         launch(Dispatchers.Default) { panaskanRunningMan() }
         try {
-            repositoriRunningMan.muat()
+            val isi = repositoriRunningMan.muat()
+
+            // Lonceng pengingat tayang menyala bawaan: di sini pengingat episode
+            // terbaru dipasang sendiri, jadi pemakainya tidak perlu menekan
+            // loncengnya lebih dulu. Waktunya sekalian ditimpa dengan jadwal
+            // terbaru, sama seperti yang terjadi saat loncengnya ditekan.
+            // Pilihan pemakai untuk melepasnya disimpan, jadi pembukaan
+            // berikutnya tidak memasangnya lagi. Jadwal yang jam tayangnya
+            // sudah lewat dilewati, bukan dipasang: alarmnya akan langsung
+            // berbunyi dan terulang tiap aplikasi dibuka.
+            if (PilihanPengingat.nyala(konteks) && masihDiDepan(isi.jadwal)) {
+                PengingatTayang.jadwalkan(konteks, isi.jadwal)
+                pengingatAktif = true
+            }
         } catch (batal: CancellationException) {
             throw batal
         } catch (_: Exception) {
@@ -211,12 +230,16 @@ fun Shell(
     // Lonceng di kartu jadwal: tekanan pertama memasang pengingat untuk episode
     // yang sedang tampil, tekanan berikutnya melepasnya. Jadwalnya ikut dari
     // kartu, jadi tanggal yang dipasang selalu yang terlihat di layar.
+    // Pilihannya ikut disimpan supaya lonceng yang dimatikan tidak menyala lagi
+    // sendiri saat aplikasi dibuka berikutnya.
     val ubahPengingat: (Jadwal) -> Unit = { jadwal ->
         if (pengingatAktif) {
             PengingatTayang.batalkan(konteks)
+            PilihanPengingat.simpan(konteks, nyala = false)
             pengingatAktif = false
         } else {
             PengingatTayang.jadwalkan(konteks, jadwal)
+            PilihanPengingat.simpan(konteks, nyala = true)
             pengingatAktif = true
 
             // Tanpa izin alarm tepat waktu alarmnya bisa telat sampai sekitar
@@ -280,6 +303,7 @@ fun Shell(
                         repositoriViu = repositoriViu,
                         repositoriAbyss = repositoriAbyss,
                         repositoriLabel = repositoriLabel,
+                        repositoriSbs = repositoriSbs,
                         pengingatAktif = pengingatAktif,
                         onTogglePengingat = ubahPengingat,
                         bukaViuAwal = bukaViuAwal,

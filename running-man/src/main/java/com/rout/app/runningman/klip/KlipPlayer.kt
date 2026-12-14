@@ -41,10 +41,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rout.app.data.runningman.klip.KlipRepositori
+import com.rout.app.player.aktifitasDari
 import com.rout.app.runningman.R
 import com.rout.app.runningman.beranda.uaChrome
 import com.rout.app.runningman.ui.LayarPenuh
-import com.rout.app.runningman.ui.aktifitasDari
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

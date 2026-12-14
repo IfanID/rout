@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modul pemutar tidak mendaftarkan komponen apa pun. Layar penuh dan jendela
+  dialognya memakai Activity milik app yang menampungnya.
+-->
+<manifest />

@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedContent
@@ -114,12 +114,34 @@ import com.rout.app.data.runningman.TepiSubtitle
 import com.rout.app.data.runningman.UkuranSubtitle
 import com.rout.app.data.runningman.WarnaSubtitle
 import com.rout.app.data.runningman.WarnaTepiSubtitle
-import com.rout.app.runningman.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Warna isi tombol dan teks di dalam HUD. Netral putih, bukan warna tema. */
 private val IsiHud = Color.White
+
+/**
+ * Warna penanda penyangga memori di bar kemajuan: bagian yang sudah terunduh
+ * tetapi belum diputar. Coral dari palet DESIGN.md, sama seperti warna error
+ * pada UI lain, dan satu-satunya warna hangat di palet.
+ */
+private val PenyanggaCari = Color(0xFFFF7A6E)
+
+/**
+ * Warna penanda simpanan disk: bagian yang datanya sudah ada di perangkat, jadi
+ * melompat ke sana tidak menyentuh jaringan. Kuning dari palet DESIGN.md,
+ * berbeda dari coral yang menandai penyangga memori, dan selalu digambar di
+ * luarnya karena isi memori berasal dari bagian yang sudah tersimpan.
+ */
+private val SimpananCari = Color(0xFFFFD166)
+
+/**
+ * Dasar jalur bar kemajuan. Pekat, bukan hitam transparan seperti sebelumnya,
+ * supaya isian jalur, penanda penyangga, dan penanda posisi diukur terhadap
+ * latar yang tetap, bukan terhadap video yang bisa terang. Warnanya laut dalam
+ * dari palet, sewarna dengan latar aplikasi.
+ */
+private val DasarCari = Color(0xFF0A1220)
 
 /** Jarak panel kecil ke tepi bawah. */
 private val JarakPanelBawah = 24.dp
@@ -332,6 +354,14 @@ private fun BarisBawah(
     val posisi = if (menggeser) nilaiGeser else keadaan.posisi.toFloat()
     val kemajuan = if (durasi > 0) (posisi / durasi).coerceIn(0f, 1f) else 0f
 
+    // Bagian yang sudah terunduh ke penyangga memori. Nol selama durasinya belum
+    // diketahui, dan saat itu penandanya tidak digambar.
+    val penyanggaCari = bagianPenyangga(keadaan.penyangga, durasi)
+
+    // Bagian yang datanya sudah ada di simpanan disk; bisa berlubang, karena
+    // tontonan yang dilompati meninggalkan celah.
+    val simpananCari = bagianRentang(keadaan.penyanggaDisk, durasi)
+
     val halus by animateFloatAsState(
         targetValue = kemajuan,
         animationSpec = tween(durationMillis = 120, easing = LinearEasing),
@@ -380,6 +410,8 @@ private fun BarisBawah(
 
         BilahCari(
             kemajuan = tampilKemajuan,
+            penyangga = penyanggaCari,
+            simpanan = simpananCari,
             teksWaktu = keWaktu(posisi.toLong()),
             menggeser = menggeser,
             aktif = durasi > 0,
@@ -609,6 +641,8 @@ private fun LabelWaktu(
 @Composable
 private fun BilahCari(
     kemajuan: Float,
+    penyangga: Float,
+    simpanan: List<ClosedFloatingPointRange<Float>>,
     teksWaktu: String,
     menggeser: Boolean,
     aktif: Boolean,
@@ -670,20 +704,57 @@ private fun BilahCari(
             val tengahY = size.height / 2f
             val radius = CornerRadius((tinggiPx + garis * 2f) / 2f)
 
-            // Garis tepi gelap tipis menjaga batas bar tetap terlihat saat
-            // video di belakangnya juga terang.
+            // Dasar bar dibuat pekat, bukan tembus pandang seperti sebelumnya:
+            // penanda penyangga dan penanda posisi perlu latar yang tetap,
+            // sedangkan video di belakangnya bisa terang atau gelap. Pada video
+            // terang dasar tembus pandang nyaris menyatu dengan gambarnya.
             drawRoundRect(
-                color = Color.Black.copy(alpha = 0.18f),
+                color = DasarCari,
                 topLeft = Offset(0f, tengahY - tinggiPx / 2f - garis),
                 size = Size(size.width, tinggiPx + garis * 2f),
                 cornerRadius = radius,
             )
             drawRoundRect(
-                color = Color.White.copy(alpha = 0.30f),
+                color = Color.White.copy(alpha = 0.24f),
                 topLeft = Offset(0f, tengahY - tinggiPx / 2f),
                 size = Size(size.width, tinggiPx),
                 cornerRadius = CornerRadius(tinggiPx / 2f),
             )
+            // Simpanan disk digambar paling belakang. Yang terlihat dari kuning
+            // hanya bagian yang tidak tertutup coral: data yang sudah ada di
+            // perangkat, tetapi belum masuk penyangga memori.
+            simpanan.forEach { rentang ->
+                drawRoundRect(
+                    color = SimpananCari,
+                    topLeft = Offset(size.width * rentang.start, tengahY - tinggiPx / 2f),
+                    size = Size(size.width * (rentang.endInclusive - rentang.start), tinggiPx),
+                    cornerRadius = CornerRadius(tinggiPx / 2f),
+                )
+            }
+            // Penyangga digambar lebih dulu, lalu posisi putar menimpanya.
+            // Yang terlihat dari coral hanya bagian di depan gambar berjalan,
+            // yaitu sisa unduhan yang belum ditonton.
+            if (penyangga > 0f) {
+                drawRoundRect(
+                    color = PenyanggaCari,
+                    topLeft = Offset(0f, tengahY - tinggiPx / 2f),
+                    size = Size(size.width * penyangga, tinggiPx),
+                    cornerRadius = CornerRadius(tinggiPx / 2f),
+                )
+            }
+            // Kuning dan coral berdampingan langsung hanya terpaut 1,76:1, jadi
+            // batasnya diberi celah sewarna dasar bar: pembedanya bentuk, bukan
+            // warna semata.
+            if (penyangga > 0f && simpanan.any { it.endInclusive > penyangga }) {
+                drawRect(
+                    color = DasarCari,
+                    topLeft = Offset(
+                        (size.width * penyangga - garis / 2f).coerceAtLeast(0f),
+                        tengahY - tinggiPx / 2f - garis,
+                    ),
+                    size = Size(garis, tinggiPx + garis * 2f),
+                )
+            }
             drawRoundRect(
                 color = aksen,
                 topLeft = Offset(0f, tengahY - tinggiPx / 2f),
@@ -760,6 +831,8 @@ fun PanelSubtitle(
     onTutup: () -> Unit,
     modifier: Modifier = Modifier,
     terjemahan: TerjemahanPemutar? = null,
+    /** Membuka pemilih berkas subtitle; null saat pemutar tidak menyediakannya. */
+    onPilihBerkas: (() -> Unit)? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         TiraiPanel(onTutup = onTutup)
@@ -777,6 +850,7 @@ fun PanelSubtitle(
                 onPilihSubtitle = onPilihSubtitle,
                 onPilihGaya = onPilihGaya,
                 terjemahan = terjemahan,
+                onPilihBerkas = onPilihBerkas,
             )
         }
     }
@@ -793,6 +867,7 @@ internal fun PopupPanelSubtitle(
     onPilihGaya: (GayaSubtitle) -> Unit,
     onTutup: () -> Unit,
     terjemahan: TerjemahanPemutar? = null,
+    onPilihBerkas: (() -> Unit)? = null,
 ) {
     val jarakPx = with(LocalDensity.current) { 8.dp.roundToPx() }
     Popup(
@@ -811,6 +886,7 @@ internal fun PopupPanelSubtitle(
                 onPilihSubtitle = onPilihSubtitle,
                 onPilihGaya = onPilihGaya,
                 terjemahan = terjemahan,
+                onPilihBerkas = onPilihBerkas,
             )
         }
     }
@@ -838,6 +914,7 @@ private fun IsiPanelSubtitle(
     onPilihSubtitle: (Int) -> Unit,
     onPilihGaya: (GayaSubtitle) -> Unit,
     terjemahan: TerjemahanPemutar?,
+    onPilihBerkas: (() -> Unit)?,
 ) {
     var bagian by remember { mutableStateOf(BagianSubtitle.UTAMA) }
     val bahasaAktif = if (keadaan.subtitleTerpilih < 0) {
@@ -917,6 +994,17 @@ private fun IsiPanelSubtitle(
                                 onPilihSubtitle(track.id)
                                 bagian = BagianSubtitle.UTAMA
                             },
+                        )
+                    }
+                    // Memilih berkas sendiri adalah tindakan, bukan pilihan track,
+                    // jadi ia duduk terpisah di bawah daftar dan tanpa tanda centang.
+                    if (onPilihBerkas != null) {
+                        PemisahPanel()
+                        BarisOpsi(
+                            ikonRes = R.drawable.ic_player_subtitles,
+                            label = stringResource(R.string.rm_pemutar_subtitle_berkas),
+                            nilai = null,
+                            onClick = onPilihBerkas,
                         )
                     }
                 }
@@ -1531,6 +1619,12 @@ private fun IsiPanelLain(
                     keterangan = stringResource(R.string.rm_pemutar_setelan_lanjutkan_ket),
                     aktif = setelan.lanjutkanTontonan,
                     onUbah = { onUbahSetelan(setelan.copy(lanjutkanTontonan = it)) },
+                )
+                BarisSaklar(
+                    label = stringResource(R.string.rm_pemutar_setelan_turun_mutu),
+                    keterangan = stringResource(R.string.rm_pemutar_setelan_turun_mutu_ket),
+                    aktif = setelan.turunkanMutuOtomatis,
+                    onUbah = { onUbahSetelan(setelan.copy(turunkanMutuOtomatis = it)) },
                 )
                 JudulBagian(stringResource(R.string.rm_pemutar_setelan_grup_orientasi))
                 OrientasiPemutar.entries.forEach { pilihan ->

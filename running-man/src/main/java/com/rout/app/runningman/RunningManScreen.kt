@@ -25,6 +25,8 @@ import com.rout.app.data.runningman.klip.KlipRepositori
 import com.rout.app.data.runningman.label.LabelRepositori
 import com.rout.app.data.runningman.viu.EpisodeViu
 import com.rout.app.data.runningman.viu.ViuRepositori
+import com.rout.app.data.runningman.sbs.vod.EpisodeSbs
+import com.rout.app.data.runningman.sbs.vod.SbsVodRepositori
 import com.rout.app.data.runningman.model.IsiRunningMan
 import com.rout.app.data.runningman.model.Jadwal
 import kotlin.coroutines.cancellation.CancellationException
@@ -37,6 +39,8 @@ import com.rout.app.runningman.episode.EpisodePage
 import com.rout.app.runningman.episode.StreamingPage
 import com.rout.app.runningman.klip.ClipPage
 import com.rout.app.runningman.klip.PreviewPage
+import com.rout.app.runningman.sbs.SbsEpisodePage
+import com.rout.app.runningman.sbs.SbsPlayerScreen
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
 import com.rout.app.runningman.ui.RunningManSort
@@ -58,6 +62,8 @@ private const val RutePreview = "preview"
 private const val RuteKlip = "klip"
 private const val RuteViu = "viu"
 private const val RuteViuTonton = "viu-tonton"
+private const val RuteSbs = "sbs"
+private const val RuteSbsTonton = "sbs-tonton"
 
 /**
  * Penyimpan daftar episode yang sedang ditonton.
@@ -72,6 +78,18 @@ private val SaverDaftarViuTonton = listSaver<List<EpisodeViu>, EpisodeViu>(
 )
 
 /**
+ * Penyimpan daftar arsip SBS yang sedang ditonton.
+ *
+ * Sama seperti daftar Viu: daftarnya dibawa dari halaman daftar arsip dan
+ * ditahan di keadaan rute, jadi layar menonton tidak mengunduh ulang belasan
+ * permintaan tahunan dari SBS.
+ */
+private val SaverDaftarSbsTonton = listSaver<List<EpisodeSbs>, EpisodeSbs>(
+    save = { it },
+    restore = { it },
+)
+
+/**
  * Rute yang aman dipulihkan dari simpanan.
  *
  * Halaman yang butuh data bawaan (pemutar, halaman tonton yang membawa daftar,
@@ -80,9 +98,10 @@ private val SaverDaftarViuTonton = listSaver<List<EpisodeViu>, EpisodeViu>(
  * beranda.
  */
 private fun ruteDipulihkan(tersimpan: String): String = when (tersimpan) {
-    RuteIndex, RuteDetail, RuteEpisode, RutePreview, RuteViu -> tersimpan
+    RuteIndex, RuteDetail, RuteEpisode, RutePreview, RuteViu, RuteSbs -> tersimpan
     RuteStreaming -> RuteEpisode
     RuteViuTonton -> RuteViu
+    RuteSbsTonton -> RuteSbs
     RuteKlip -> RutePreview
     else -> RuteIndex
 }
@@ -129,8 +148,8 @@ private sealed interface KeadaanIsi {
  *
  * [ingatHalaman] dan [ingatGulir] datang dari saklar di layar Pengaturan.
  * [ingatHalaman] memulihkan halaman terakhir saat aplikasi dibuka ulang, dan
- * [ingatGulir] menyimpan posisi gulir Arsip Episode dan Episode by.viu sampai
- * aplikasi ditutup.
+ * [ingatGulir] menyimpan posisi gulir Arsip Episode, Episode by.viu, dan Arsip
+ * SBS sampai aplikasi ditutup.
  */
 @Composable
 fun RunningManScreen(
@@ -139,6 +158,7 @@ fun RunningManScreen(
     repositoriViu: ViuRepositori,
     repositoriAbyss: AbyssRepositori,
     repositoriLabel: LabelRepositori,
+    repositoriSbs: SbsVodRepositori,
     pengingatAktif: Boolean,
     onTogglePengingat: (Jadwal) -> Unit,
     bukaViuAwal: Boolean = false,
@@ -191,6 +211,7 @@ fun RunningManScreen(
             repositoriViu = repositoriViu,
             repositoriAbyss = repositoriAbyss,
             repositoriLabel = repositoriLabel,
+            repositoriSbs = repositoriSbs,
             pengingatAktif = pengingatAktif,
             onTogglePengingat = onTogglePengingat,
             bukaViuAwal = bukaViuAwal,
@@ -217,6 +238,7 @@ private fun IsiSiap(
     repositoriViu: ViuRepositori,
     repositoriAbyss: AbyssRepositori,
     repositoriLabel: LabelRepositori,
+    repositoriSbs: SbsVodRepositori,
     pengingatAktif: Boolean,
     onTogglePengingat: (Jadwal) -> Unit,
     bukaViuAwal: Boolean,
@@ -232,6 +254,7 @@ private fun IsiSiap(
     // penandanya sudah benar begitu pemakainya kembali ke daftar.
     var terakhirAbyss by remember { mutableStateOf(TerakhirDitonton.abyss(konteks)) }
     var terakhirViu by remember { mutableStateOf(TerakhirDitonton.viu(konteks)) }
+    var terakhirSbs by remember { mutableStateOf(TerakhirDitonton.sbs(konteks)) }
 
     fun catatTerakhirAbyss(nomor: Int) {
         terakhirAbyss = nomor
@@ -241,6 +264,11 @@ private fun IsiSiap(
     fun catatTerakhirViu(nomor: Int) {
         terakhirViu = nomor
         TerakhirDitonton.simpanViu(konteks, nomor)
+    }
+
+    fun catatTerakhirSbs(mdaId: String) {
+        terakhirSbs = mdaId
+        TerakhirDitonton.simpanSbs(konteks, mdaId)
     }
 
     // Halaman dan urutan terakhir dibaca dari simpanan saat saklar "ingat
@@ -288,6 +316,14 @@ private fun IsiSiap(
         initialFirstVisibleItemScrollOffset = posisiViu.second,
     )
 
+    // Posisi gulir arsip SBS diangkat dengan cara yang sama supaya kembali dari
+    // pemutarnya tidak melempar pemakai ke atas daftar.
+    val posisiSbs = if (ingatGulir) LokasiTerakhir.gulirSbs(konteks) else 0 to 0
+    val gulirSbs = rememberLazyListState(
+        initialFirstVisibleItemIndex = posisiSbs.first,
+        initialFirstVisibleItemScrollOffset = posisiSbs.second,
+    )
+
     // Perubahan gulir ditulis dengan jeda singkat supaya tidak menulis tiap
     // piksel, dan hanya saat saklarnya menyala.
     LaunchedEffect(gulirEpisode, ingatGulir) {
@@ -306,6 +342,15 @@ private fun IsiSiap(
             LokasiTerakhir.simpanGulirViu(konteks, index, offset)
         }
     }
+    LaunchedEffect(gulirSbs, ingatGulir) {
+        if (!ingatGulir) return@LaunchedEffect
+        snapshotFlow {
+            gulirSbs.firstVisibleItemIndex to gulirSbs.firstVisibleItemScrollOffset
+        }.collectLatest { (index, offset) ->
+            delay(300)
+            LokasiTerakhir.simpanGulirSbs(konteks, index, offset)
+        }
+    }
 
     // Daftar dan nomor episode Viu yang sedang ditonton. Ditahan di sini supaya
     // layar menonton tidak mengunduh ulang daftar dari Viu setiap kali dibuka.
@@ -313,6 +358,22 @@ private fun IsiSiap(
         mutableStateOf(emptyList<EpisodeViu>())
     }
     var nomorViuTonton by rememberSaveable { mutableStateOf(0) }
+
+    // Daftar arsip SBS dan id episode yang sedang ditonton. Alasannya sama
+    // dengan Viu: daftarnya panjang dan mahal diunduh, jadi ditahan di sini.
+    var daftarSbsTonton by rememberSaveable(stateSaver = SaverDaftarSbsTonton) {
+        mutableStateOf(emptyList<EpisodeSbs>())
+    }
+    var mdaSbsTonton by rememberSaveable { mutableStateOf("") }
+
+    // Episode yang dinaikkan ke layar begitu daftar Arsip SBS hidup lagi, yaitu
+    // episode yang barusan dibuka dari sini. Diset saat membukanya, lalu dilepas
+    // halaman daftar setelah lompatannya jalan, supaya sekali saja. Cuma di
+    // memori, karena lompatan ini tidak perlu bertahan lebih lama dari pemutar.
+    var lompatSbs by remember { mutableStateOf<String?>(null) }
+
+    // Sama untuk daftar Episode by.viu, dengan nomor episode sebagai penandanya.
+    var lompatViu by remember { mutableStateOf<Int?>(null) }
 
     fun buka(ruteBaru: String, arg: String = "") {
         rute = ruteBaru
@@ -340,6 +401,8 @@ private fun IsiSiap(
                 RuteKlip -> RutePreview
                 RuteViu -> RuteIndex
                 RuteViuTonton -> RuteViu
+                RuteSbs -> RuteIndex
+                RuteSbsTonton -> RuteSbs
                 else -> RuteIndex
             },
         )
@@ -407,9 +470,12 @@ private fun IsiSiap(
                 catatTerakhirViu(episode.nomor)
                 daftarViuTonton = daftar
                 nomorViuTonton = episode.nomor
+                lompatViu = episode.nomor
                 buka(RuteViuTonton)
             },
             terakhir = terakhirViu,
+            lompatKe = lompatViu,
+            onLompatSelesai = { lompatViu = null },
         )
 
         RuteViuTonton -> if (daftarViuTonton.any { it.nomor == nomorViuTonton }) {
@@ -418,6 +484,13 @@ private fun IsiSiap(
                 daftar = daftarViuTonton,
                 nomor = nomorViuTonton,
                 onClose = { buka(RuteViu) },
+                // Pindah episode di dalam pemutar ikut dicatat sebagai episode
+                // terakhir, sekaligus jadi titik mendarat saat daftar dibuka
+                // lagi, sama seperti pemutar SBS.
+                onPindah = { nomor ->
+                    catatTerakhirViu(nomor)
+                    lompatViu = nomor
+                },
                 modifier = modifier,
             )
         } else {
@@ -425,6 +498,48 @@ private fun IsiSiap(
             // daftarnya ikut kembali: kembali ke halaman daftar, bukan menahan
             // pemakai di layar menonton yang tidak punya apa-apa.
             LaunchedEffect(Unit) { buka(RuteViu) }
+        }
+
+        RuteSbs -> SbsEpisodePage(
+            repositori = repositoriSbs,
+            listState = gulirSbs,
+            modifier = modifier,
+            onBack = { buka(RuteIndex) },
+            // Layar menontonnya memakai kerangka Rout yang sama, dan daftar
+            // penuh ditahan di keadaan rute supaya tidak diunduh ulang dari SBS.
+            onOpenEpisode = { episode, daftar ->
+                catatTerakhirSbs(episode.mdaId)
+                daftarSbsTonton = daftar
+                mdaSbsTonton = episode.mdaId
+                lompatSbs = episode.mdaId
+                buka(RuteSbsTonton)
+            },
+            terakhir = terakhirSbs,
+            lompatKe = lompatSbs,
+            onLompatSelesai = { lompatSbs = null },
+        )
+
+        RuteSbsTonton -> if (daftarSbsTonton.any { it.mdaId == mdaSbsTonton }) {
+            SbsPlayerScreen(
+                repositori = repositoriSbs,
+                daftar = daftarSbsTonton,
+                mdaId = mdaSbsTonton,
+                onClose = { buka(RuteSbs) },
+                // Pindah episode di dalam pemutar ikut dicatat sebagai episode
+                // terakhir, sekaligus jadi titik mendarat saat daftar dibuka
+                // lagi: pemakai kembali ke episode yang terakhir ditonton,
+                // bukan yang pertama dibuka dari daftar.
+                onPindah = { mdaId ->
+                    catatTerakhirSbs(mdaId)
+                    lompatSbs = mdaId
+                },
+                modifier = modifier,
+            )
+        } else {
+            // Daftarnya kosong, misalnya saat keadaan rute dipulihkan tanpa
+            // daftarnya ikut kembali: kembali ke halaman daftar, bukan menahan
+            // pemakai di layar menonton yang tidak punya apa-apa.
+            LaunchedEffect(Unit) { buka(RuteSbs) }
         }
 
         else -> IndexPage(
@@ -438,6 +553,7 @@ private fun IsiSiap(
             onOpenPreview = { buka(RutePreview) },
             onOpenClip = { id -> buka(RuteKlip, id) },
             onOpenViu = { buka(RuteViu) },
+            onOpenSbs = { buka(RuteSbs) },
             pengingatAktif = pengingatAktif,
             onTogglePengingat = onTogglePengingat,
         )

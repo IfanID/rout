@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import android.view.ViewGroup
 import com.rout.app.data.runningman.GayaSubtitle

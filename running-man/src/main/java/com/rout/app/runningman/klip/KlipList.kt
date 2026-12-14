@@ -45,6 +45,7 @@ import com.rout.app.data.runningman.model.Klip
 import com.rout.app.runningman.R
 import com.rout.app.runningman.ui.durasi
 import com.rout.app.runningman.ui.muatSampul
+import com.rout.app.runningman.ui.nomorTiga
 import com.rout.app.runningman.ui.tanggalPendek
 
 private val RowShape = RoundedCornerShape(12.dp)
@@ -191,7 +192,7 @@ private fun Thumbnail(klip: Klip) {
  */
 @Composable
 private fun keteranganKlip(klip: Klip): String {
-    val episode = klip.nomorEpisode?.let { stringResource(R.string.rm_episode, it) }
+    val episode = klip.nomorEpisode?.let { stringResource(R.string.rm_episode, nomorTiga(it)) }
     val tanggal = klip.tanggal?.let { tanggalPendek(it) }
     return listOfNotNull(episode, tanggal).joinToString(" · ")
 }

@@ -191,3 +191,15 @@ internal fun waktuTayangJadwal(jadwal: Jadwal): Long =
         .atZone(ZonaAcara)
         .toInstant()
         .toEpochMilli()
+
+/**
+ * Apakah jam tayang jadwal masih di depan.
+ *
+ * Jadwal yang jatuh di hari ini dibiarkan bertanggal hari ini walau jam
+ * tayangnya sudah lewat, jadi waktunya bisa sudah lampau. Alarm dengan waktu
+ * lampau langsung berbunyi, dan pemasangan otomatis saat aplikasi dibuka akan
+ * mengulanginya tiap kali dibuka sampai harinya berganti. Karena itu jalur
+ * otomatis cuma memasang yang waktunya masih di depan.
+ */
+internal fun masihDiDepan(jadwal: Jadwal): Boolean =
+    waktuTayangJadwal(jadwal) > System.currentTimeMillis()

@@ -50,13 +50,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    // Pemutar Arsip Episode berjalan di perangkat ini sendiri, bukan di WebView
-    // abyss. ExoPlayer memutar berkasnya, dan media3-ui memasang permukaan
-    // gambar beserta penampil subtitle-nya. hls ikut karena aliran Viu berbentuk
-    // m3u8, sedangkan abyss berbentuk MP4.
-    implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.exoplayer.hls)
-    implementation(libs.androidx.media3.ui)
+    // Pemutar Arsip Episode berdiri sebagai modul sendiri: kendali putar,
+    // setelan subtitle, dan mesin Media3-nya dipakai lewat LayarPemutar dan
+    // MesinMedia dari sana.
+    implementation(project(":player"))
 
     // Penyiap terjemahan subtitle Viu: hasilnya disiapkan sekali per episode di
     // latar, bukan dihitung ulang setiap pemutaran.

@@ -12,7 +12,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.rout.app.data.runningman.viu.SimpananViu
 import com.rout.app.data.runningman.viu.buatViuRepositori
-import com.rout.app.runningman.episode.pemutar.StatusTerjemahan
+import com.rout.app.player.StatusTerjemahan
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 

@@ -177,7 +177,7 @@ private fun IsiEpisode(
     RunningManPage(
         backToTop = true,
         scrollState = scrollState,
-        bar = {
+        bar = { side ->
             KotakCari(
                 status = if (mencari) {
                     stringResource(R.string.rm_cari_hasil, cocok.size)
@@ -188,6 +188,7 @@ private fun IsiEpisode(
                 onKueriChange = { kueri = it },
                 label = stringResource(R.string.rm_episode_cari_label),
                 placeholder = stringResource(R.string.rm_episode_cari_placeholder),
+                side = side,
             )
         },
     ) {
@@ -276,6 +277,7 @@ private fun saringEpisode(daftar: List<Episode>, jarum: String): List<Episode> {
     if (jarum.isEmpty()) return daftar
     return daftar.filter { episode ->
         episode.nomor.toString().contains(jarum) ||
+            nomorTiga(episode.nomor).contains(jarum) ||
             tanggalPendek(episode.tanggal).contains(jarum, ignoreCase = true) ||
             episode.tanggal.year.toString().contains(jarum)
     }

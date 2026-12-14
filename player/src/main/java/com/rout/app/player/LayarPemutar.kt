@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import android.app.Activity
 import android.content.Context
@@ -46,8 +46,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rout.app.data.runningman.PosisiSubtitle
-import com.rout.app.runningman.R
-import com.rout.app.runningman.ui.aktifitasDari
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -107,6 +105,10 @@ fun LayarPemutar(
     teksCadangan: String,
     modifier: Modifier = Modifier,
     terjemahan: TerjemahanPemutar? = null,
+    /** Pesan singkat yang tampil sebentar di atas gambar, misalnya hasil pemasangan subtitle. */
+    pesan: String? = null,
+    /** Membuka pemilih berkas subtitle dari perangkat; null berarti tidak ada. */
+    onPilihBerkasSubtitle: (() -> Unit)? = null,
 ) {
     val konteks = LocalContext.current
     val aktifitas = remember(konteks) { aktifitasDari(konteks) }
@@ -280,6 +282,7 @@ fun LayarPemutar(
             aktifitas = aktifitas,
             petunjuk = petunjuk,
             petunjukTampil = petunjukTampil,
+            pesan = pesan,
             onKembali = onKembali,
             onBukaPanel = bukaPanel,
             onPutarJeda = { pemutar.putarJeda() },
@@ -311,6 +314,7 @@ fun LayarPemutar(
                     onPilihGaya = { gaya -> pemutar.aturGayaSubtitle(gaya) },
                     onTutup = { panel = null },
                     terjemahan = terjemahan,
+                    onPilihBerkas = onPilihBerkasSubtitle,
                 )
 
                 PanelPemutar.LAIN -> PopupPanelLain(
@@ -336,6 +340,7 @@ fun LayarPemutar(
             aktifitas = aktifitas,
             petunjuk = petunjuk,
             petunjukTampil = petunjukTampil,
+            pesan = pesan,
             onTutup = { penuh = false },
             onBukaPanel = bukaPanel,
             onPutarJeda = { pemutar.putarJeda() },
@@ -376,6 +381,7 @@ fun LayarPemutar(
                         onPilihGaya = { gaya -> pemutar.aturGayaSubtitle(gaya) },
                         onTutup = { panel = null },
                         terjemahan = terjemahan,
+                        onPilihBerkas = onPilihBerkasSubtitle,
                     )
 
                     PanelPemutar.LAIN -> PanelLain(
@@ -407,6 +413,7 @@ private fun LayarPenuhPemutar(
     aktifitas: Activity?,
     petunjuk: String?,
     petunjukTampil: String?,
+    pesan: String?,
     onTutup: () -> Unit,
     onBukaPanel: (PanelPemutar) -> Unit,
     onPutarJeda: () -> Unit,
@@ -448,6 +455,7 @@ private fun LayarPenuhPemutar(
                 aktifitas = aktifitas,
                 petunjuk = petunjuk,
                 petunjukTampil = petunjukTampil,
+                pesan = pesan,
                 onKembali = onTutup,
                 onBukaPanel = onBukaPanel,
                 onPutarJeda = onPutarJeda,
@@ -520,6 +528,7 @@ private fun LapisanKendali(
     aktifitas: Activity?,
     petunjuk: String?,
     petunjukTampil: String?,
+    pesan: String?,
     onKembali: () -> Unit,
     onBukaPanel: (PanelPemutar) -> Unit,
     onPutarJeda: () -> Unit,
@@ -720,6 +729,17 @@ private fun LapisanKendali(
             exit = fadeOut(tween(180)),
         ) {
             petunjukTampil?.let { PetunjukGestur(teks = it) }
+        }
+
+        // Pesan dari luar pemutar, misalnya hasil memasang berkas subtitle.
+        // Ia memakai pil yang sama dengan petunjuk gestur, tetapi umurnya diatur
+        // pemanggil karena hanya pemanggil yang tahu kapan pesannya basi.
+        AnimatedVisibility(
+            visible = pesan != null,
+            enter = fadeIn(tween(120)),
+            exit = fadeOut(tween(180)),
+        ) {
+            pesan?.let { PetunjukGestur(teks = it) }
         }
 
         // Pil kecepatan tahan layar, di atas tengah supaya tidak menutupi

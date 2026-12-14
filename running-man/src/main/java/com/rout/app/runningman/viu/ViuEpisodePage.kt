@@ -3,14 +3,12 @@ package com.rout.app.runningman.viu
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,13 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +44,7 @@ import com.rout.app.runningman.ui.CountPill
 import com.rout.app.runningman.ui.EmptyNote
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
+import com.rout.app.runningman.ui.JudulTahun
 import com.rout.app.runningman.ui.KotakCari
 import com.rout.app.runningman.ui.MicroLabel
 import com.rout.app.runningman.ui.PageSub
@@ -65,6 +61,11 @@ import com.rout.app.runningman.ui.tanggalPendek
  *
  * Halaman ini sengaja terpisah dari daftar episode Running Man biasa. Sumbernya
  * berbeda, dan yang bisa diputar lewat Rout cuma episode yang ada di Viu.
+ *
+ * [lompatKe] adalah nomor episode yang harus ditampilkan begitu halaman ini
+ * hidup lagi, mis. saat pemakainya baru kembali dari pemutar. Pilihannya dilepas
+ * lagi lewat [onLompatSelesai] supaya lompatannya terjadi sekali, bukan tiap
+ * halaman ini dibuka.
  */
 @Composable
 internal fun ViuEpisodePage(
@@ -73,6 +74,8 @@ internal fun ViuEpisodePage(
     onBack: () -> Unit,
     onOpenEpisode: (EpisodeViu, List<EpisodeViu>) -> Unit,
     terakhir: Int? = null,
+    lompatKe: Int? = null,
+    onLompatSelesai: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     ViuGate(
@@ -95,6 +98,8 @@ internal fun ViuEpisodePage(
             onBack = onBack,
             onOpenEpisode = onOpenEpisode,
             terakhir = terakhir,
+            lompatKe = lompatKe,
+            onLompatSelesai = onLompatSelesai,
         )
     }
 }
@@ -112,6 +117,8 @@ private fun IsiViu(
     onBack: () -> Unit,
     onOpenEpisode: (EpisodeViu, List<EpisodeViu>) -> Unit,
     terakhir: Int?,
+    lompatKe: Int?,
+    onLompatSelesai: () -> Unit,
 ) {
     val konteks = LocalContext.current
     var kueri by rememberSaveable { mutableStateOf("") }
@@ -155,9 +162,48 @@ private fun IsiViu(
     }
     val tampil = daftar.count { it.tahun !in tahunTertutup }
 
+    // Baris episode yang barusan ditonton dinaikkan ke layar begitu halamannya
+    // hidup lagi. Caranya sama dengan Arsip SBS: tahunnya dibuka dulu kalau
+    // sedang tertutup supaya barisnya benar benar bisa dilihat; efek ini jalan
+    // lagi setelahnya. Penanda lompatannya dilepas di ujung supaya ini terjadi
+    // sekali, bukan tiap halaman dibuka.
+    LaunchedEffect(lompatKe, daftar, mencari, tahunTertutup) {
+        val target = lompatKe ?: return@LaunchedEffect
+        if (mencari) return@LaunchedEffect
+
+        val episode = daftar.firstOrNull { it.nomor == target }
+        if (episode == null) {
+            onLompatSelesai()
+            return@LaunchedEffect
+        }
+
+        if (episode.tahun in tahunTertutup) {
+            tahunTertutup = tahunTertutup - episode.tahun
+            return@LaunchedEffect
+        }
+
+        val idx = indeksBarisViu(perTahun, tahunTertutup, target)
+        if (idx != null) {
+            listState.scrollToItem(idx)
+            // Barisnya diangkat ke tengah layar sesudah mendarat di tepi atas:
+            // judul tahun menempel di sana dan bisa menutupi barisnya. Geserannya
+            // dihitung dari posisi baris sekarang, dan hanya kalau barisnya masih
+            // di atas tengah. Baris yang sudah mentok di dasar daftar dibiarkan:
+            // menggeser ke arah sebaliknya justru membuangnya keluar layar bawah.
+            val tinggiLayar = listState.layoutInfo.viewportSize.height
+            val baris = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == idx }
+            val tinggiBaris = baris?.size ?: 0
+            if (baris != null && tinggiBaris > 0 && tinggiLayar > tinggiBaris) {
+                val tengah = (tinggiLayar - tinggiBaris) / 2f
+                if (baris.offset < tengah) listState.scrollBy(baris.offset - tengah)
+            }
+        }
+        onLompatSelesai()
+    }
+
     RunningManLazyPage(
         state = listState,
-        bar = {
+        bar = { side ->
             KotakCari(
                 status = statusViu(
                     mencari = mencari,
@@ -170,6 +216,7 @@ private fun IsiViu(
                 onKueriChange = { kueri = it },
                 label = stringResource(R.string.rm_viu_cari_label),
                 placeholder = stringResource(R.string.rm_viu_cari_placeholder),
+                side = side,
             )
         },
     ) {
@@ -213,7 +260,7 @@ private fun IsiViu(
                 perTahun.forEach { (tahun, isiTahun) ->
                     val tertutup = tahun in tahunTertutup
                     stickyHeader(key = "tahun-$tahun") {
-                        TahunHeader(
+                        JudulTahun(
                             tahun = tahun,
                             jumlah = isiTahun.size,
                             tertutup = tertutup,
@@ -382,71 +429,6 @@ private fun AkunViu(sesi: Boolean) {
                 )
             }
         }
-    }
-}
-
-/**
- * Judul satu tahun di daftar. Bisa diketuk untuk menutup atau membuka isinya.
- *
- * Jumlah episode selalu terlihat, jadi saat tertutup pemakai tetap tahu ada
- * berapa episode yang sedang disembunyikan. Chevron menunjuk ke bawah saat
- * terbuka dan ke kanan saat tertutup, jadi keadaannya terbaca tanpa warna.
- */
-@Composable
-private fun TahunHeader(
-    tahun: Int,
-    jumlah: Int,
-    tertutup: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.background)
-            .heightIn(min = 48.dp)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = stringResource(
-                    if (tertutup) R.string.rm_viu_buka_tahun else R.string.rm_viu_tutup_tahun,
-                    tahun,
-                ),
-                onClick = onClick,
-            )
-            .drawBehind {
-                val garis = 1.dp.toPx()
-                val y = size.height - garis / 2f
-                drawLine(colors.outlineVariant, Offset(0f, y), Offset(size.width, y), garis)
-            }
-            .padding(top = 12.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = tahun.toString(),
-            fontSize = 15.sp,
-            lineHeight = 21.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (tertutup) colors.onSurfaceVariant else colors.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.rm_jumlah_episode, jumlah),
-            modifier = Modifier.padding(start = 8.dp),
-            fontSize = 12.sp,
-            lineHeight = 16.8.sp,
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
-        )
-        Spacer(Modifier.weight(1f))
-        Icon(
-            painter = painterResource(R.drawable.ic_chevron_down),
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier
-                .size(18.dp)
-                .rotate(if (tertutup) -90f else 0f),
-        )
     }
 }
 

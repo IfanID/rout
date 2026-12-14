@@ -1,4 +1,4 @@
-package com.rout.app.runningman.episode.pemutar
+package com.rout.app.player
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -40,6 +40,14 @@ data class SetelanPemutar(
     val kecepatanTahan: Float = 2f,
     /** Melanjutkan episode dari posisi terakhir, bukan dari awal. */
     val lanjutkanTontonan: Boolean = true,
+    /**
+     * Menurunkan mutu satu tingkat kalau gambar tersendat lama.
+     *
+     * Sumber yang mengirim di bawah bitrate videonya tidak membaik dengan
+     * menunggu lebih lama. Turun ke mutu berikutnya membuat gambar jalan lagi;
+     * pemakai selalu bisa menaikkannya sendiri dari panel Mutu.
+     */
+    val turunkanMutuOtomatis: Boolean = true,
     /** Orientasi layar saat pemutar dibuka. */
     val orientasi: OrientasiPemutar = OrientasiPemutar.OTOMATIS,
 )
@@ -64,6 +72,7 @@ object SetelanPemutarPrefs {
     private const val KUNCI_TAHAN_CEPAT = "tahan_cepat"
     private const val KUNCI_KECEPATAN_TAHAN = "kecepatan_tahan"
     private const val KUNCI_LANJUT = "lanjutkan_tontonan"
+    private const val KUNCI_TURUN_MUTU = "turunkan_mutu_otomatis"
     private const val KUNCI_ORIENTASI = "orientasi"
 
     fun baca(konteks: Context): SetelanPemutar {
@@ -81,6 +90,7 @@ object SetelanPemutarPrefs {
             kecepatanTahan = prefs.getFloat(KUNCI_KECEPATAN_TAHAN, 2f)
                 .coerceIn(KECEPATAN_TAHAN_MIN, KECEPATAN_TAHAN_MAX),
             lanjutkanTontonan = prefs.getBoolean(KUNCI_LANJUT, true),
+            turunkanMutuOtomatis = prefs.getBoolean(KUNCI_TURUN_MUTU, true),
             orientasi = bacaEnum(prefs, KUNCI_ORIENTASI, OrientasiPemutar.entries, OrientasiPemutar.OTOMATIS),
         )
     }
@@ -97,6 +107,7 @@ object SetelanPemutarPrefs {
             .putBoolean(KUNCI_TAHAN_CEPAT, setelan.tahanCepat)
             .putFloat(KUNCI_KECEPATAN_TAHAN, setelan.kecepatanTahan)
             .putBoolean(KUNCI_LANJUT, setelan.lanjutkanTontonan)
+            .putBoolean(KUNCI_TURUN_MUTU, setelan.turunkanMutuOtomatis)
             .putString(KUNCI_ORIENTASI, setelan.orientasi.name)
             .apply()
     }

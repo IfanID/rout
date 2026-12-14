@@ -31,9 +31,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rout.app.player.aktifitasDari
 import com.rout.app.runningman.beranda.uaChrome
 import com.rout.app.runningman.ui.LayarPenuh
-import com.rout.app.runningman.ui.aktifitasDari
 import com.rout.app.runningman.ui.bukaTautan
 
 /**

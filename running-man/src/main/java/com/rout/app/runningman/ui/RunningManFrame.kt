@@ -37,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -79,7 +80,8 @@ private val BottomWide = 64.dp
  *
  * [bar] menahan isi tetap di bawah area gulir, tidak ikut bergulir. Dipakai
  * kotak cari Arsip Episode, meniru `RunningManLazyPage`. Tombol kembali ke atas
- * ikut naik supaya tidak menutupi bar.
+ * ikut naik supaya tidak menutupi bar. Seperti di `RunningManLazyPage`, [bar]
+ * menerima jarak samping halaman supaya isinya segaris dengan isi yang digulir.
  */
 @Composable
 internal fun RunningManPage(
@@ -87,7 +89,7 @@ internal fun RunningManPage(
     backToTop: Boolean = false,
     scrollState: ScrollState = rememberScrollState(),
     tetap: (@Composable ColumnScope.() -> Unit)? = null,
-    bar: (@Composable () -> Unit)? = null,
+    bar: (@Composable (Dp) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -164,7 +166,7 @@ internal fun RunningManPage(
                         .fillMaxWidth()
                         .align(Alignment.CenterHorizontally),
                 ) {
-                    bar()
+                    bar(side)
                 }
             }
         }
@@ -320,9 +322,11 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Tombol bundar kembali ke atas, mengambang di pojok kanan bawah halaman. */
+/** Tombol bundar kembali ke atas, mengambang di pojok kanan bawah halaman.
+ *  Dipakai kedua bentuk kerangka: `RunningManPage`, `RunningManListPage`, dan
+ *  `RunningManLazyPage`. */
 @Composable
-private fun BackToTopButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BackToTopButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
 
     Box(

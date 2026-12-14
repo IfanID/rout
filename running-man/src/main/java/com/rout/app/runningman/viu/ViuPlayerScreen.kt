@@ -16,6 +16,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,20 +80,22 @@ import kotlinx.coroutines.delay
 import com.rout.app.data.runningman.viu.AliranViu
 import com.rout.app.data.runningman.viu.EpisodeViu
 import com.rout.app.data.runningman.viu.ViuRepositori
+import com.rout.app.player.LayarPemutar
+import com.rout.app.player.MesinMedia
+import com.rout.app.player.PilihBerkasSubtitle
+import com.rout.app.player.R as RPemutar
+import com.rout.app.player.StatusTerjemahan
+import com.rout.app.player.SubtitleMedia
+import com.rout.app.player.TerjemahanPemutar
+import com.rout.app.player.aktifitasDari
 import com.rout.app.runningman.R
 import com.rout.app.runningman.beranda.KodeSambungan
 import com.rout.app.runningman.beranda.uaChrome
-import com.rout.app.runningman.episode.pemutar.LayarPemutar
-import com.rout.app.runningman.episode.pemutar.MesinMedia
-import com.rout.app.runningman.episode.pemutar.StatusTerjemahan
-import com.rout.app.runningman.episode.pemutar.TerjemahanPemutar
-import com.rout.app.runningman.episode.pemutar.keSumberMedia
 import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.LayarPenuh
 import com.rout.app.runningman.ui.PageSub
 import com.rout.app.runningman.ui.PageTitle
 import com.rout.app.runningman.ui.RunningManPage
-import com.rout.app.runningman.ui.aktifitasDari
 import com.rout.app.runningman.ui.bukaTautan
 
 // Tinggi minimum panel bawah supaya isinya masih terbaca. Di bawah ini panel
@@ -135,10 +139,19 @@ internal fun ViuPlayerScreen(
     daftar: List<EpisodeViu>,
     nomor: Int,
     onClose: () -> Unit,
+    onPindah: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var nomorDipilih by remember { mutableStateOf(nomor) }
     val diputar = daftar.firstOrNull { it.nomor == nomorDipilih }
+
+    // Pindah episode di dalam pemutar ikut dicatat sebagai episode terakhir,
+    // sama seperti pemutar SBS: begitu pemakainya kembali, daftar mendarat di
+    // episode yang barusan ditonton, bukan yang pertama dibuka.
+    val pilih: (Int) -> Unit = { nomorBaru ->
+        nomorDipilih = nomorBaru
+        onPindah(nomorBaru)
+    }
 
     // Episode yang tidak ada di daftar dan episode yang alirannya gagal dibaca
     // ditonton lewat halaman Viu di WebView.
@@ -150,6 +163,7 @@ internal fun ViuPlayerScreen(
             daftar = daftar,
             nomor = nomorDipilih,
             onClose = onClose,
+            onPindah = onPindah,
             modifier = modifier,
         )
     } else {
@@ -158,7 +172,7 @@ internal fun ViuPlayerScreen(
             daftar = daftar,
             diputar = diputar,
             onClose = onClose,
-            onPilih = { nomorDipilih = it },
+            onPilih = pilih,
             onGagalKeWeb = { paksaWeb = true },
             modifier = modifier,
         )
@@ -330,6 +344,38 @@ private fun KotakPemutarViu(
                 pemutar.gantiSubtitle(listOf(media))
             }
 
+            // Berkas subtitle pilihan pemakai dipasang tanpa memulai ulang
+            // pemutaran, dan hasilnya diberitahukan sebentar.
+            var pesanSubtitle by remember(episode.ccsProductId) { mutableStateOf<String?>(null) }
+            val pemilihSubtitle = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument(),
+            ) { berkas ->
+                if (berkas == null) return@rememberLauncherForActivityResult
+                val dipilih = PilihBerkasSubtitle.dari(konteks.contentResolver, berkas)
+                pesanSubtitle = if (dipilih == null) {
+                    konteks.getString(RPemutar.string.rm_pemutar_subtitle_tak_dikenal)
+                } else {
+                    // Track terjemahan yang sudah ada ikut dipasang ulang supaya
+                    // memilih berkas tidak mencabutnya. Berkas pilihan pemakai
+                    // bertanda bawaan, jadi ia yang terpilih lebih dulu.
+                    pemutar.gantiSubtitle(
+                        listOfNotNull(TerjemahanViu.track(konteks, episode.nomor, bahan.subtitle)) +
+                            SubtitleMedia(
+                                bahasa = dipilih.nama,
+                                url = berkas.toString(),
+                                jenis = dipilih.jenis,
+                            ),
+                    )
+                    konteks.getString(RPemutar.string.rm_pemutar_subtitle_dipasang, dipilih.nama)
+                }
+            }
+            LaunchedEffect(pesanSubtitle) {
+                if (pesanSubtitle != null) {
+                    delay(3_000)
+                    pesanSubtitle = null
+                }
+            }
+
             LayarPemutar(
                 pemutar = pemutar,
                 onKembali = onKembali,
@@ -341,6 +387,15 @@ private fun KotakPemutarViu(
                     onSiapkan = { jadwalkanTerjemahanViu(konteks, episode.nomor) },
                     progres = progresTerjemahan,
                 ),
+                pesan = pesanSubtitle,
+                // Penyaringnya luas karena jenis yang dilaporkan pengelola berkas
+                // beragam; berkas yang salah pilih tetap ditolak setelah dipilih,
+                // dari ekstensi namanya.
+                onPilihBerkasSubtitle = {
+                    pemilihSubtitle.launch(
+                        arrayOf("text/*", "application/x-subrip", "application/octet-stream"),
+                    )
+                },
             )
         }
     }
@@ -375,6 +430,7 @@ private fun LayarViuWeb(
     daftar: List<EpisodeViu>,
     nomor: Int,
     onClose: () -> Unit,
+    onPindah: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val konteks = LocalContext.current
@@ -443,7 +499,7 @@ private fun LayarViuWeb(
                         tinggiPemutar = tinggiPemutar,
                         rasioBawah = rasioBawah,
                         onBukaViu = { bukaTautan(konteks, tautan) },
-                        onPilih = { nomorDipilih = it },
+                        onPilih = { nomorDipilih = it; onPindah(it) },
                     )
                 }
             }
@@ -638,9 +694,9 @@ private fun LabelTerjemahan(
         Text(
             text = when {
                 menyiapkan && persen != null ->
-                    stringResource(R.string.rm_pemutar_terjemahan_menerjemah_ringkas, persen)
+                    stringResource(RPemutar.string.rm_pemutar_terjemahan_menerjemah_ringkas, persen)
 
-                menyiapkan -> stringResource(R.string.rm_pemutar_terjemahan_menyiapkan)
+                menyiapkan -> stringResource(RPemutar.string.rm_pemutar_terjemahan_menyiapkan)
                 else -> stringResource(R.string.rm_viu_terjemahan_indikator)
             },
             fontSize = 12.sp,

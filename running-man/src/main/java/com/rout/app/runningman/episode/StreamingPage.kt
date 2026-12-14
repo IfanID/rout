@@ -1,5 +1,7 @@
 package com.rout.app.runningman.episode
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,10 +40,12 @@ import androidx.compose.ui.unit.sp
 import com.rout.app.data.runningman.abyss.AbyssRepositori
 import com.rout.app.data.runningman.abyss.AliranAbyss
 import com.rout.app.data.runningman.model.Episode
+import com.rout.app.player.LayarPemutar
+import com.rout.app.player.MesinMedia
+import com.rout.app.player.PilihBerkasSubtitle
+import com.rout.app.player.SubtitleMedia
+import com.rout.app.player.R as RPemutar
 import com.rout.app.runningman.R
-import com.rout.app.runningman.episode.pemutar.LayarPemutar
-import com.rout.app.runningman.episode.pemutar.MesinMedia
-import com.rout.app.runningman.episode.pemutar.keSumberMedia
 import com.rout.app.runningman.ui.BackRow
 import com.rout.app.runningman.ui.IsiGagal
 import com.rout.app.runningman.ui.IsiMemuat
@@ -57,6 +61,7 @@ import com.rout.app.runningman.ui.nomorTiga
 import com.rout.app.runningman.ui.pesanGagal
 import com.rout.app.runningman.ui.rincianGagal
 import com.rout.app.runningman.ui.tanggalPendek
+import kotlinx.coroutines.delay
 
 // Jumlah stream lain yang ditampilkan. Satu layar lebih dari cukup, dan
 // daftar yang lebih panjang hanya mengulang arsip.
@@ -126,7 +131,7 @@ private fun IsiTonton(
     RunningManPage(
         tetap = {
             BackRow(stringResource(R.string.rm_kembali_episode), onBack)
-            PageTitle(stringResource(R.string.rm_tonton_judul, nomor))
+            PageTitle(stringResource(R.string.rm_tonton_judul, nomorTiga(nomor)))
             PageSub(stringResource(R.string.rm_tonton_sub))
 
             Spacer(Modifier.height(24.dp))
@@ -180,7 +185,7 @@ private fun IsiTonton(
             ) {
                 if (sebelum != null) {
                     SecondaryButton(
-                        text = stringResource(R.string.rm_tonton_sebelum, sebelum.nomor),
+                        text = stringResource(R.string.rm_tonton_sebelum, nomorTiga(sebelum.nomor)),
                         onClick = { onOpenEpisode(sebelum.nomor) },
                         iconRes = R.drawable.ic_arrow_left,
                     )
@@ -189,7 +194,7 @@ private fun IsiTonton(
                 }
                 if (sesudah != null) {
                     SecondaryButton(
-                        text = stringResource(R.string.rm_tonton_sesudah, sesudah.nomor),
+                        text = stringResource(R.string.rm_tonton_sesudah, nomorTiga(sesudah.nomor)),
                         onClick = { onOpenEpisode(sesudah.nomor) },
                         iconRes = R.drawable.ic_arrow_right,
                         iconAtEnd = true,
@@ -230,7 +235,7 @@ private fun KotakPemutar(
     modifier: Modifier = Modifier,
 ) {
     val konteks = LocalContext.current
-    val judul = stringResource(R.string.rm_tonton_judul, episode.nomor)
+    val judul = stringResource(R.string.rm_tonton_judul, nomorTiga(episode.nomor))
 
     var memuat by remember(episode.pemutar) { mutableStateOf(true) }
     var aliran by remember(episode.pemutar) { mutableStateOf<AliranAbyss?>(null) }
@@ -265,12 +270,51 @@ private fun KotakPemutar(
                     kunciPosisi = "abyss-${episode.nomor}",
                 )
             }
+            // Berkas subtitle pilihan pemakai dipasang ke episode yang sedang
+            // dibuka, dan hasilnya diberitahukan sebentar supaya berkas yang
+            // ditolak tidak lolos tanpa kabar.
+            var pesanSubtitle by remember(episode.pemutar) { mutableStateOf<String?>(null) }
+            val pemilihSubtitle = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument(),
+            ) { berkas ->
+                if (berkas == null) return@rememberLauncherForActivityResult
+                val dipilih = PilihBerkasSubtitle.dari(konteks.contentResolver, berkas)
+                pesanSubtitle = if (dipilih == null) {
+                    konteks.getString(RPemutar.string.rm_pemutar_subtitle_tak_dikenal)
+                } else {
+                    pemutar.gantiSubtitle(
+                        listOf(
+                            SubtitleMedia(
+                                bahasa = dipilih.nama,
+                                url = berkas.toString(),
+                                jenis = dipilih.jenis,
+                            ),
+                        ),
+                    )
+                    konteks.getString(RPemutar.string.rm_pemutar_subtitle_dipasang, dipilih.nama)
+                }
+            }
+            LaunchedEffect(pesanSubtitle) {
+                if (pesanSubtitle != null) {
+                    delay(3_000)
+                    pesanSubtitle = null
+                }
+            }
             LayarPemutar(
                 pemutar = pemutar,
                 onKembali = onKembali,
                 onCadangan = { paksaAbyss = true },
-                teksCadangan = stringResource(R.string.rm_pemutar_buka_abyss),
+                teksCadangan = stringResource(RPemutar.string.rm_pemutar_buka_abyss),
                 modifier = modifier,
+                pesan = pesanSubtitle,
+                // Penyaringnya luas karena jenis yang dilaporkan pengelola berkas
+                // beragam; berkas yang salah pilih tetap ditolak setelah dipilih,
+                // dari ekstensi namanya.
+                onPilihBerkasSubtitle = {
+                    pemilihSubtitle.launch(
+                        arrayOf("text/*", "application/x-subrip", "application/octet-stream"),
+                    )
+                },
             )
         }
 
@@ -296,7 +340,7 @@ private fun CadanganAbyss(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                text = stringResource(R.string.rm_pemutar_gagal),
+                text = stringResource(RPemutar.string.rm_pemutar_gagal),
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

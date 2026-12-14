@@ -1,0 +1,79 @@
+{
+  "list": [
+    {
+      "mediaid": "22000155405",
+      "title": "279회 런닝맨 X 2015 2탄",
+      "broaddate": "2015-12-27T18:10:00.000Z",
+      "free": true,
+      "content": {
+        "contentnumber": 279,
+        "contenttitle": "런닝맨 X 2015 2탄",
+        "division": ""
+      },
+      "thumb": {
+        "large": "https://img2.sbs.co.kr/img/sbs_cms/SR/2017/12/21/SR85078731_w1280_h720.JPG",
+        "medium": "https://img2.sbs.co.kr/img/sbs_cms/SR/2017/12/21/SR85078731_w640_h360.JPG"
+      }
+    },
+    {
+      "mediaid": "22000154471",
+      "title": "278회 런닝맨 X 2015",
+      "broaddate": "2015-12-20T18:10:00.000Z",
+      "content": {
+        "contentnumber": 278,
+        "contenttitle": "런닝맨 X 2015",
+        "division": ""
+      },
+      "thumb": {
+        "large": "",
+        "medium": ""
+      }
+    },
+    {
+      "mediaid": "22000153511",
+      "title": "277회 좀비전쟁",
+      "broaddate": "2015-12-13T18:10:00.000Z",
+      "free": false,
+      "content": {
+        "contentnumber": 277,
+        "contenttitle": "좀비전쟁",
+        "division": ""
+      },
+      "thumb": {
+        "large": "https://img2.sbs.co.kr/img/sbs_cms/SR/2017/12/21/SR85078730_w1280_h720.JPG"
+      }
+    },
+    {
+      "mediaid": "22000442594",
+      "title": "1회 런닝맨 외전 - 토크맨",
+      "broaddate": "2022-03-20T18:10:00.000Z",
+      "content": {
+        "contentnumber": 1,
+        "contenttitle": "런닝맨 외전 - 토크맨",
+        "division": "스페셜"
+      },
+      "thumb": {
+        "large": "https://img2.sbs.co.kr/img/sbs_cms/WE/2022/03/21/Bt21647826373979-1280-720.png"
+      }
+    },
+    {
+      "title": "baris tanpa mediaid dilewati",
+      "broaddate": "2015-12-06T18:10:00.000Z",
+      "content": {
+        "contentnumber": 276,
+        "contenttitle": "x",
+        "division": ""
+      }
+    },
+    {
+      "mediaid": "22000152621",
+      "title": "baris tanpa nomor dilewati",
+      "broaddate": "2015-11-29T18:10:00.000Z",
+      "content": {
+        "contentnumber": 0,
+        "contenttitle": "x",
+        "division": ""
+      }
+    }
+  ]
+}

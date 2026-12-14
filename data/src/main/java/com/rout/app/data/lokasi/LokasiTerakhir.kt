@@ -23,6 +23,8 @@ object LokasiTerakhir {
     private const val KUNCI_GULIR_EPISODE = "gulir_episode"
     private const val KUNCI_GULIR_VIU_INDEX = "gulir_viu_index"
     private const val KUNCI_GULIR_VIU_OFFSET = "gulir_viu_offset"
+    private const val KUNCI_GULIR_SBS_INDEX = "gulir_sbs_index"
+    private const val KUNCI_GULIR_SBS_OFFSET = "gulir_sbs_offset"
 
     /** Tab navbar terakhir. 0 kalau belum pernah tercatat. */
     fun slot(konteks: Context): Int = prefs(konteks).getInt(KUNCI_SLOT, 0)
@@ -72,6 +74,19 @@ object LokasiTerakhir {
         prefs(konteks).edit()
             .putInt(KUNCI_GULIR_VIU_INDEX, index)
             .putInt(KUNCI_GULIR_VIU_OFFSET, offset)
+            .apply()
+    }
+
+    /** Posisi gulir daftar Arsip SBS: baris pertama dan geserannya. */
+    fun gulirSbs(konteks: Context): Pair<Int, Int> =
+        prefs(konteks).getInt(KUNCI_GULIR_SBS_INDEX, 0) to
+            prefs(konteks).getInt(KUNCI_GULIR_SBS_OFFSET, 0)
+
+    /** Menyimpan posisi gulir daftar Arsip SBS. */
+    fun simpanGulirSbs(konteks: Context, index: Int, offset: Int) {
+        prefs(konteks).edit()
+            .putInt(KUNCI_GULIR_SBS_INDEX, index)
+            .putInt(KUNCI_GULIR_SBS_OFFSET, offset)
             .apply()
     }
 

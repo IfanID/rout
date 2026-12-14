@@ -67,6 +67,7 @@ import com.rout.app.runningman.ui.RunningManSort
 import com.rout.app.runningman.ui.SectionHeading
 import com.rout.app.runningman.ui.SkeletonBaris
 import com.rout.app.runningman.ui.SortTabs
+import com.rout.app.runningman.ui.nomorTiga
 import com.rout.app.runningman.ui.tanggalPanjang
 
 // Jam tayang disimpan dalam waktu Korea; pembanding hitung mundur memakai zona
@@ -93,6 +94,7 @@ internal fun IndexPage(
     onOpenPreview: () -> Unit,
     onOpenClip: (String) -> Unit,
     onOpenViu: () -> Unit,
+    onOpenSbs: () -> Unit,
     pengingatAktif: Boolean,
     onTogglePengingat: (Jadwal) -> Unit,
     modifier: Modifier = Modifier,
@@ -130,9 +132,9 @@ internal fun IndexPage(
         )
 
         SectionHeading(stringResource(R.string.rm_bagian_daftar_episode))
-        // Dua sumber episode dijejajarkan sebagai pilihan, bukan daftar panjang.
-        // Tinggi keduanya disamakan supaya kartu yang isinya lebih pendek tidak
-        // terlihat setengah jadi di sebelah kartu yang lebih tinggi.
+        // Tiga sumber episode dijejajarkan sebagai pilihan yang setara, bukan
+        // daftar panjang. Tingginya disamakan supaya kartu yang isinya lebih
+        // pendek tidak terlihat setengah jadi di sebelah kartu yang lebih tinggi.
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -149,6 +151,13 @@ internal fun IndexPage(
                 judul = stringResource(R.string.rm_jalan_viu_judul),
                 keterangan = stringResource(R.string.rm_jalan_viu_keterangan),
                 onClick = onOpenViu,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+            KategoriCard(
+                iconRes = R.drawable.ic_film,
+                judul = stringResource(R.string.rm_jalan_sbs_judul),
+                keterangan = stringResource(R.string.rm_jalan_sbs_keterangan),
+                onClick = onOpenSbs,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
@@ -275,7 +284,7 @@ private fun TayangCard(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.rm_episode, jadwal.nomor),
+                        text = stringResource(R.string.rm_episode, nomorTiga(jadwal.nomor)),
                         fontSize = 28.sp,
                         lineHeight = 33.6.sp,
                         fontWeight = FontWeight.Bold,
@@ -495,12 +504,12 @@ private fun PintasanCard(
 }
 
 /**
- * Kartu kategori episode setengah lebar: satu sumber, satu area tekan.
+ * Kartu kategori episode satu kolom dari deretan: satu sumber, satu area tekan.
  *
- * Dipakai berpasangan, jadi isinya menumpuk ke bawah dan tingginya direntangkan
- * pemanggil supaya kedua kartu rata. Keduanya sengaja berbobot sama: abyss dan
- * Viu adalah pilihan setara, bukan sumber utama dan tambahan. Tanpa panah,
- * karena bentuk kartunya sendiri yang menandai ini pilihan.
+ * Dipakai berdampingan, jadi isinya menumpuk ke bawah dan tingginya direntangkan
+ * pemanggil supaya kartu-kartunya rata. Semuanya sengaja berbobot sama: abyss,
+ * Viu, dan SBS adalah pilihan setara, bukan sumber utama dan tambahan. Tanpa
+ * panah, karena bentuk kartunya sendiri yang menandai ini pilihan.
  */
 @Composable
 private fun KategoriCard(

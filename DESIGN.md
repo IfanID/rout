@@ -45,6 +45,12 @@ tidak dipakai supaya warna Rout tidak berubah mengikuti wallpaper.
 | ridge terang | `#304564` | border panel dan garis yang berdiri di atas `ridge` |
 | pit | `#0D1524` | kolom input dan bidang sisip |
 | coral | `#FF7A6E` | error, satu-satunya warna hangat |
+| kuning simpanan | `#FFD166` | penanda simpanan disk di bar kemajuan pemutar |
+
+Kuning simpanan satu-satunya tambahan di luar palet lama: bar kemajuan pemutar
+perlu membedakan data yang ada di penyimpanan perangkat dari yang sedang di
+penyangga memori, dan coral sudah dipakai untuk yang kedua. Diukur terhadap
+dasar bar, kontrasnya 13,00:1.
 
 Pemetaan ke peran Material 3 ada di
 `app/src/main/java/com/rout/app/ui/theme/Theme.kt`.
@@ -186,16 +192,30 @@ zona HP tidak ikut menggesernya.
 
 Pengingatnya dipasang dari lonceng di kanan baris tanggal dan waktu pada kartu
 "Tayang berikutnya" di beranda Running Man: satu tekanan memasang, tekanan
-berikutnya melepas.
-Loncengnya sengaja di kartu itu dan bukan di layar Pengaturan, karena di situlah
-tanggal tayangnya terlihat, jadi pengingatnya dipasang tepat untuk episode yang
-sedang dibaca. Tidak ada aset baru: loncengnya ikon yang sama dengan lonceng
-header. Keadaannya dibaca dari bentuknya, lonceng berisi berwarna aksen saat
-terpasang dan lonceng garis sewarna teks keterangan saat belum, dan perannya
-diminta `toggleable` supaya pembaca layar menyebut keadaan beserta tindakannya,
-bukan cuma tindakannya. Modul `:running-man` tidak mengenal alarm maupun
-simpanan app, jadi keadaan dan tindakannya masuk sebagai parameter dari `app`,
-dan jadwal yang dipasang ikut dari kartunya, bukan dibaca ulang di sana.
+berikutnya melepas. Loncengnya sengaja di kartu itu dan bukan di layar
+Pengaturan, karena di situlah tanggal tayangnya terlihat, jadi pengingatnya
+dipasang tepat untuk episode yang sedang dibaca. Tidak ada aset baru: loncengnya
+ikon yang sama dengan lonceng header. Keadaannya dibaca dari bentuknya, lonceng
+berisi berwarna aksen saat terpasang dan lonceng garis sewarna teks keterangan
+saat belum, dan perannya diminta `toggleable` supaya pembaca layar menyebut
+keadaan beserta tindakannya, bukan cuma tindakannya. Modul `:running-man` tidak
+mengenal alarm maupun simpanan app, jadi keadaan dan tindakannya masuk sebagai
+parameter dari `app`, dan jadwal yang dipasang ikut dari kartunya, bukan dibaca
+ulang di sana.
+
+Loncengnya menyala bawaan: saat aplikasi dibuka, pengingat episode terbaru
+dipasang sendiri dari jadwal yang baru dibaca, jadi pemakainya tidak perlu
+menekan loncengnya lebih dulu. Membuka aplikasi sekaligus menimpa waktu alarmnya
+dengan jadwal terbaru, sama seperti yang terjadi saat loncengnya ditekan. Pilihan
+pemakai untuk melepasnya disimpan di berkas preferensi tersendiri
+(`PilihanPengingat`), bukan menumpang di berkas waktu alarmnya: berkas waktu itu
+ikut dihapus saat pengingatnya dibatalkan, jadi menumpang di sana membuat "mati"
+tak bisa dibedakan dari "belum pernah dipasang". Karena itu lonceng yang dimatikan
+tetap mati saat aplikasi dibuka lagi, sampai pemakainya menyalakannya sendiri.
+Jadwal yang jam tayangnya sudah lewat dilewati, bukan dipasang: jadwal hari ini
+tetap bertanggal hari ini walau jamnya sudah lewat, dan alarm dengan waktu lampau
+langsung berbunyi sehingga akan terulang tiap aplikasi dibuka sampai harinya
+berganti.
 
 Saat alarmnya berbunyi, penerimanya menampilkan kartu notifikasi lalu memasang
 alarm minggu depan dari waktu itu sendiri, tanpa membaca jaringan lagi, karena
@@ -313,16 +333,16 @@ judul 30 sp bold). Angkanya ditulis ulang di dalam modul, bukan disatukan dengan
 kerangka layar Cari dan Pengaturan, supaya perubahan di satu tempat tidak
 menggeser yang lain.
 
-Delapan halaman itu: beranda, info acara, daftar episode, halaman menonton,
-daftar klip, satu klip, daftar episode Viu, dan pemutar episode Viu. Halaman Viu
-dipisah dari daftar episode Running Man biasa karena sumbernya beda: jadwal dan
-arsip Running Man datang dari SBS, sedangkan daftar episode Viu datang dari Viu.
-Yang bisa diputar di dalam Rout cuma episode yang ada di Viu, jadi beranda
-menaruh dua pintasan episode berdampingan di bagian Daftar Episode: kartu
-"Arsip Episode" ke daftar abyss dan kartu "Viu" ke daftar Viu. Keduanya berbobot
-sama, karena dua-duanya sumber setara dan bukan sumber utama dengan tambahan,
-dan tinggi keduanya disamakan supaya kartu yang isinya lebih pendek tidak
-terlihat setengah jadi.
+Sepuluh halaman itu: beranda, info acara, daftar episode, halaman menonton,
+daftar klip, satu klip, daftar episode Viu, pemutar episode Viu, Arsip SBS, dan
+pemutarnya. Halaman Viu dan SBS dipisah dari daftar episode Running Man
+biasa karena sumbernya beda: jadwal dan arsip Running Man datang dari SBS,
+sedangkan daftar episode Viu datang dari Viu. Beranda menaruh tiga pintasan
+episode berdampingan di bagian Daftar Episode: kartu "Arsip Episode" ke daftar
+abyss, kartu "Viu" ke daftar Viu, dan kartu "Arsip SBS" ke arsip resmi SBS.
+Ketiganya berbobot sama, karena semuanya sumber setara dan bukan sumber utama
+dengan tambahan, dan tingginya disamakan supaya kartu yang isinya lebih pendek
+tidak terlihat setengah jadi.
 Info acara
 tidak lagi sebaris dengan pintasan episode: kartunya sendiri, selebar penuh,
 tepat di bawah pil rekap episode, karena isinya soal acaranya dan bukan soal
@@ -378,7 +398,9 @@ jumlah episode selalu ikut tertulis di sebelah tahun dan chevron menunjuk ke
 bawah saat terbuka dan ke kanan saat tertutup, jadi keadaannya tidak
 bergantung warna. Kedua, kotak cari dipaku di kaki halaman dan naik di atas
 papan ketik memakai tinggi keyboard yang sudah dikurangi tinggi area bawah
-layar, sama seperti panel pencarian di app. Kotak itu menyaring nomor, judul,
+layar, sama seperti panel pencarian di app. Kotak itu memakai jarak samping yang
+sama dengan baris daftar di atasnya (16 dp di layar sempit, 24 dp di layar
+lebar), jadi tepinya sebaris, bukan lebih melebar. Kotak itu menyaring nomor, judul,
 dan tahun tanpa peduli besar-kecil huruf; saat ada kueri, daftarnya jadi datar
 tanpa judul tahun supaya hasilnya tidak tersembunyi di balik tahun yang
 tertutup, dan bagian judul yang cocok dicetak tebal beraksen. Satu baris status
@@ -439,6 +461,118 @@ hitam. Permintaan layar penuh dari halaman ditangani dengan menempelkan view vid
 ke dekor jendela, satu lapis di atas seluruh isi layar, karena view itu tidak bisa
 ditaruh di dalam Compose. Di jalur Media3, layar penuh ditangani jendela dialog Rout
 sendiri, sama seperti abyss.
+
+### Arsip SBS
+
+Bagian "Daftar Episode" di beranda berisi tiga kartu kategori yang setara: Arsip
+Episode, Viu, dan Arsip SBS. Kartu terakhir adalah pintu masuk arsip dari
+sumbernya, SBS. Bedanya dengan Arsip Episode: abyss adalah salinan dengan subtitle
+Indonesia, sedangkan berkas SBS adalah videonya apa adanya dari SBS. Pintunya
+sengaja ditaruh di beranda, bukan di kepala daftar abyss, karena sumbernya
+pilihan yang berdiri sendiri, bukan tambahan di dalam daftar abyss.
+
+Halamannya (`running-man/.../sbs/`, data di `data/.../sbs/vod/`) memakai kerangka
+Rout yang sama dengan daftar lain: judul, sub, pil jumlah, jangkauan nomor, dan
+catatan asal video. Karena arsipnya berjalan dari 2010 sampai sekarang, daftarnya
+dikelompokkan per tahun dan tiap tahun bisa ditutup-buka; kotak cari di kaki
+halaman mendatarkan hasilnya. Judul tahunnya satu komponen bersama dengan daftar
+Viu (`ui/JudulTahun.kt`), jadi bentuk dan labelnya tidak bisa berbeda. Barisnya
+memakai sampul asli SBS, dengan jatuhan kotak bernomor yang sama seperti baris
+lain, dan nomor episodenya ditulis tiga digit (`nomorTiga`), sama seperti daftar
+abyss sampai daftar klip. Judul Korea-nya dipangkas satu baris supaya tinggi
+barisnya seragam walau judulnya panjang; judul lengkapnya ada di kartu keterangan
+layar menonton. Episode khusus jadi satu-satunya pengecualian: barisnya
+bertuliskan "Spesial", bukan nomornya.
+
+Episode yang tidak gratis diberi label kecil "Pratinjau": di Rout yang bisa
+diputar cuma cuplikan satu menitnya. Penandanya datang dari `free` di daftar
+arsip, dan itu cuma petunjuk, bukan keputusan. Empat episode di ujung 2025
+(nomor 780 sampai 783) ditandai gratis padahal jawaban detailnya berbayar, jadi
+label satu-dua baris di sekitar batas itu bisa meleset. Karena itu batasnya
+ditambal: baris gratis pertama versi daftar dan beberapa baris sesudahnya
+ditanyakan ke jawaban detail sampai ketemu baris yang benar-benar gratis, dan
+yang ternyata berbayar ikut ditandai. Pemeriksaannya beberapa permintaan yang
+tidak perlu ditunggu daftarnya: halaman menampilkan daftar lebih dulu, lalu
+penandanya menyusul. Batas pemeriksanya enam belas baris; kalau penanda daftarnya
+meleset lebih jauh dari itu, yang sudah diperiksa tetap ditandai dan selebihnya
+dibiarkan. Meleset di tengah arsip tidak ikut ditambal: itu butuh memeriksa
+seluruh daftar satu per satu. Yang benar-benar menentukan tetap jawaban detail
+saat episodenya dibuka. Arti labelnya dijelaskan di kepala halaman, bukan cuma
+di barisnya atau di layar menonton: satu catatan kecil di bawah catatan asal
+video menyebutkan bahwa episode bertanda itu hanya bisa diputar cuplikan satu
+menitnya, dan episode penuhnya ada di arsip resmi SBS.
+
+Soal episode khusus itu bukan hiasan. SBS memakai ulang nomor kecil untuknya:
+nomor 1 dipakai episode pertama 2010 dan episode khusus 2022, nomor 3 dipakai
+episode 2010 dan episode khusus 2025. Kalau nomornya tetap ditulis, mencari "001"
+memunculkan dua episode berbeda dan pemakainya tidak bisa tahu mana yang dimaksud.
+Jadi baris episode khusus ditulis "Spesial" tanpa nomor, nomornya tidak ikut
+dicari, dan sebagai gantinya kata "Spesial" itu sendiri yang bisa dicari: judul
+aslinya berbahasa Korea, dan nomornya justru menyesatkan.
+
+Daftarnya diunduh ulang tiap kali halaman ini dibuka, satu permintaan untuk
+seluruh arsip lewat endpoint yang dipakai aplikasi resmi SBS (`sbs_vodalllist`),
+yang juga menyebut penanda episode khusus itu. Arsip yang kosong dianggap gagal:
+arsip Running Man yang benar tidak pernah kosong, dan bentuk jawaban yang berubah
+lebih baik jatuh ke salinan memori daripada tampil sebagai daftar kosong yang
+membingungkan. Hasil terakhir ditahan di memori saja sebagai cadangan, tidak
+ditulis ke disk: yang dibutuhkan cuma dibaca ulang dari jaringan, dan berkas
+daftar di disk menambah yang harus dijaga tanpa mengubah apa pun yang dilihat
+pemakai.
+
+Dua hal yang sama dengan Arsip Episode dan Episode by.viu ikut berlaku di sini.
+Posisi gulir daftarnya diangkat ke layar induk, jadi kembali dari pemutar tidak
+melempar pemakai ke atas daftar, dan ikut disimpan ke disk lewat saklar "Posisi
+gulir". Baris yang terakhir dibuka bertanda R "Terakhir" seperti di dua daftar
+itu, dengan `mdaId` sebagai penandanya: satu nomor episode bisa punya beberapa
+entri di arsip SBS, jadi nomornya tidak cukup untuk memisahkannya.
+
+Arsipnya jauh lebih panjang dari satu layar, jadi di pojok kanan bawah ada tombol
+kembali ke atas. Tombolnya muncul begitu daftarnya bergerak, sama ambangnya dengan
+daftar Arsip Episode, dan ia duduk di atas kotak cari supaya tidak menutupinya.
+`RunningManLazyPage` menerima `backToTop` untuk ini; daftar Viu memakai kerangka
+yang sama tetapi belum menyalakannya.
+
+Selain posisi gulir yang diangkat itu, episode yang terakhir ditonton dinaikkan lagi
+ke layar begitu kembali dari pemutar (`sbs/IndeksSbs.kt` menghitung barisnya), dan
+barisnya diletakkan di tengah layar, bukan menempel di tepi atas: judul tahun
+menempel di sana dan akan menutupi barisnya. Di ujung arsip barisnya hanya bisa
+sejauh yang halaman izinkan: episode terbaru berhenti di atas, episode paling lama
+di bawah. Yang dinaikkan adalah episode yang terakhir ditonton, termasuk yang
+ditukar di dalam pemutar. Alasannya kotak cari dan tahun yang ditutup tidak ikut
+bertahan saat halamannya dilepas: pemakai bisa mencari satu nomor, menontonnya,
+lalu kembali dan mendarat tepat di episode itu, bukan di ujung atas arsip yang
+panjang. Lompatannya sekali saja, jadi membuka Arsip SBS dari beranda tanpa
+menonton apa pun tetap memakai posisi gulir yang tersimpan.
+
+Daftar yang dioper ke layar menonton selalu seluruh arsip, termasuk saat episode
+dibuka dari hasil pencarian. Layar menonton menyusun episode sebelum, sesudah, dan
+bagian "Episode lain" dari daftar itu; kalau yang dioper cuma hasil pencarian, satu
+kecocokan saja sudah menghapus ketiganya. Daftar Viu diperlakukan sama.
+
+Pemutarannya lewat `LayarPemutar` yang sama dengan abyss dan Viu: aliran HLS SBS
+dibaca Rout sendiri lewat Media3 dengan perujuk `RefererSbs`. Tiap episode
+diminta pada dua kode mutu (720p lalu 480p) yang dijalankan bersamaan, lalu label
+yang sama dibuang saat digabung: episode lama menjawab satu mutu untuk kedua
+permintaan, dan episode baru menjawab 1080p untuk keduanya. SBS kadang mengenal
+episodenya tetapi menolaknya (`service_yn` bukan `Y`), dan keadaan itu
+ditampilkan apa adanya sebagai keterangan, berbeda dari kegagalan jaringan yang
+bisa dicoba lagi. Tidak ada cadangan WebView di dalam Rout: tombol cadangan
+pemutar membuka arsip resmi SBS di peramban.
+
+Episode yang berbayar cuma dilayani sebagai cuplikan satu menit, dan keadaan itu
+dituliskan sebagai keterangan di bawah pemutar, lengkap dengan tombol "Buka di
+SBS": episode penuhnya memang hanya bisa ditonton di sana. Keterangan itu muncul
+dari jawaban detail saat episodenya dibuka (`SbsVodRepositori.aliran`), bukan dari
+label di daftar, jadi cuplikan tidak pernah tampil seolah episode utuh.
+
+Bentuk kartu pintunya sama dengan dua kartu kategori di sebelahnya: ikon di kotak
+lembut, judul 16 sp, keterangan 13 sp sampai dua baris, latar `surfaceContainer`
+bergaris `outlineVariant`, sudut 12 dp. Ketiganya diberi bobot sama dan tingginya
+disamakan `IntrinsicSize.Min`, jadi tidak ada yang terlihat sebagai sumber utama
+atau tambahan. Teksnya sengaja tidak diredupkan: peredupan menurunkan kontras di
+bawah 4,5:1, sedangkan keadaannya tetap terbaca dari bentuk dan ikonnya. Dialnya
+tetap ENERGY 2 / RHYTHM 2 / MOTION 1: tidak ada gerak maupun warna baru.
 
 ### Sampul dan lencana episode abyss
 
@@ -528,26 +662,31 @@ aksen penuh supaya beda dari label biasa yang latarnya aksen tipis.
 ### Terakhir ditonton
 
 Tiap daftar episode menandai satu barisnya: episode terakhir yang dibuka pemakai.
-Arsip Episode dan Episode by.viu punya catatannya sendiri (`TerakhirDitonton`),
-sebab nomor abyss tidak berarti di daftar Viu dan sebaliknya. Pencatatannya
-berdiri sendiri, tidak ikut saklar "Ingat" di Pengaturan: yang diingat di sini
-posisi menonton, bukan halaman yang sedang dibuka.
+Arsip Episode, Episode by.viu, dan Arsip SBS punya catatannya sendiri
+(`TerakhirDitonton`), sebab nomor abyss tidak berarti di daftar Viu dan
+sebaliknya, sedangkan SBS menyimpan `mdaId` entrinya. Pencatatannya berdiri
+sendiri, tidak ikut saklar "Ingat" di Pengaturan: yang diingat di sini posisi
+menonton, bukan halaman yang sedang dibuka.
 
-Nomornya dicatat begitu episode dibuka, bukan saat videonya benar-benar jalan:
-dari kartu di kedua daftar, maupun saat pindah episode di dalam pemutar. Dengan
-begitu penandanya sudah benar begitu pemakainya kembali ke daftar. Nomor yang
-tersimpan tapi sudah tidak ada lagi di daftar cukup tidak menampilkan apa-apa,
-dan penandanya ikut tersaring bersama barisnya saat halaman sedang dicari.
+Catatannya ditulis saat episode dibuka dari daftar, bukan saat videonya benar-benar
+jalan: dengan begitu penandanya sudah benar begitu pemakainya kembali ke daftar.
+Di pemutar abyss pindah episode juga tercatat, sebab layar menontonnya membuka
+episode lewat jalur yang sama dengan daftarnya; di pemutar SBS pindah episode di
+dalam pemutar juga menulis ulang catatannya, supaya pemakainya kembali ke episode
+yang terakhir ditonton; di pemutar Viu pindah episode di dalam pemutar tidak
+menulis ulang catatannya. Nomor yang tersimpan tapi sudah tidak ada lagi di daftar
+cukup tidak menampilkan apa-apa, dan penandanya ikut tersaring bersama barisnya
+saat halaman sedang dicari.
 
 Bentuk penandanya pil berlatar aksen penuh berisi mark huruf R lalu kata
 "Terakhir", ditaruh di sisi kanan kartu: di Arsip Episode di puncak kolom kanan
-yang memuat ukuran dan mutu berkas, di daftar Viu di ujung kanannya. Latar aksen
-penuh dipakai supaya teksnya lolos kontras di kedua tema, sama seperti lencana R
-"Awal Cerita". Bedanya, pil ini bertulisan: R telanjang tanpa teks gampang
-disangka penanda Awal Cerita. Kata "Terakhir" dijaga pendek supaya barisnya tidak
-memanjang, sedangkan keterangan "Terakhir ditonton" cuma dibunyikan TalkBack.
-Baris yang ditandai bertambah tinggi sekitar 20 dp sendirian, tanpa menggeser
-baris lain.
+yang memuat ukuran dan mutu berkas, di daftar Viu dan Arsip SBS di ujung
+kanannya. Latar aksen penuh dipakai supaya teksnya lolos kontras di kedua tema,
+sama seperti lencana R "Awal Cerita". Bedanya, pil ini bertulisan: R telanjang
+tanpa teks gampang disangka penanda Awal Cerita. Kata "Terakhir" dijaga pendek
+supaya barisnya tidak memanjang, sedangkan keterangan "Terakhir ditonton" cuma
+dibunyikan TalkBack. Baris yang ditandai bertambah tinggi sekitar 20 dp
+sendirian, tanpa menggeser baris lain.
 
 ### Pencarian Arsip Episode
 
@@ -624,7 +763,8 @@ subbagian di dalam menu yang sama, lengkap dengan tombol kembali. Dengan begitu
 menunya tetap pendek walau daftar mutunya panjang. Subbagian "Setelan pemutar"
 mengelompokkan perilakunya jadi Gestur, Tahan cepat, Pemutaran, dan Orientasi:
 saklar untuk tiap gestur, penggeser jarak lompatan ketuk ganda dan kecepatan
-tahan, saklar melanjutkan dari posisi terakhir, serta daftar orientasi. Saklar
+tahan, saklar melanjutkan dari posisi terakhir, saklar menurunkan mutu saat
+gambar tersendat, serta daftar orientasi. Saklar
 dan penggeser yang bergantung pada pilihan lain diredupkan saat pilihan
 induknya mati. Tombol layar penuh ada di samping kiri
 titik tiga, karena itu pintu yang paling sering dicari; pemutar acuan tidak
@@ -668,6 +808,8 @@ huruf, ketebalan tepi, warna tepi, posisi tegak). Semuanya dikumpulkan di panel
 subtitle yang dibuka tombol kiri bar kendali. Panel itu dipisah menjadi dua
 bagian supaya tidak bercampur: "Bahasa subtitle" membuka daftar berkas subtitle
 yang diputar, sedangkan "Tampilan subtitle" membuka kesembilan setelan gaya.
+Di bawah daftar berkas itu ada baris "Tambahkan dari berkas" untuk memasang
+subtitle luar dari perangkat.
 Bagian tampilan dibuat lebih lapang karena isinya paling banyak, dan
 pratinjaunya dipaku di atas panel: header dan
 pratinjau tetap terlihat sementara deretan setelan di bawahnya
@@ -686,6 +828,44 @@ mendatar, jadi pilihan yang panjang tetap muat di panel sempit. Baris "Atur
 ulang tampilan" mengembalikan semuanya ke bawaan, yaitu teks putih dengan garis
 tepi hitam. Pilihannya disimpan di preferensi, terpisah dari track, dan bertahan
 antar pemutaran; nilai lama yang tidak lagi dikenal jatuh ke bawaan.
+
+Subtitle luar juga bisa dipasang sendiri dari berkas di perangkat (`.vtt`,
+`.srt`, atau `.ass`) lewat baris "Tambahkan dari berkas" di panel subtitle.
+Berkasnya dibaca langsung dari perangkat apa adanya, tanpa konversi dan tanpa
+jaringan, dan hanya berlaku selama episode itu dibuka. Jenisnya dibaca dari
+ekstensi nama berkas, bukan dari MIME yang dilaporkan pengelola berkas, karena
+banyak pengelola melaporkan `.srt` sebagai teks biasa. Berkas yang tidak
+didukung ditolak dengan pesan singkat di atas gambar.
+
+Segmen video yang sudah terunduh ditulis ke penyimpanan privat aplikasi (batas
+3 GB, pembuangan LRU), jadi keluar dari episode lalu membukanya lagi tidak
+mengunduh ulang bagian yang sudah pernah ditonton. Begitu penyangga memori
+penuh, unduhan diteruskan di latar ke simpanan yang sama, sehingga episode bisa
+dilanjutkan tanpa jaringan pada bagian yang sudah tersimpan. Playlist dan
+subtitle sengaja tidak ikut disimpan: alamat keduanya membawa token sesi, dan
+menyalinnya justru membuat pemutaran berikutnya gagal.
+
+Simpanan disk hanya dipakai sumber bersegmen (Viu). Viu mengemas seluruh episode
+jadi satu berkas dan memotongnya dengan `#EXT-X-BYTERANGE`, jadi segmen
+dibedakan lewat rentang bytenya, bukan lewat nama berkas, dan penanda kuning
+baru menyala setelah potongan itu benar-benar tersimpan utuh. Sumber yang berupa
+satu berkas utuh (abyss) sengaja tidak ikut disimpan: pemutar membacanya sebagai
+satu aliran panjang tanpa ujung yang diketahui, sehingga Media3 memegang kunci
+simpanan dari byte 0 sampai ujung berkas selama sesi, dan kunci itu membuat
+penulis simpanan mana pun dibatalkan diam-diam. Untuk sumber seperti itu hanya
+penyangga memori yang bekerja.
+
+Bar kemajuan menggambar dua penanda di belakang posisi putar. **Kuning** menandai
+bagian yang datanya sudah ada di simpanan disk, **coral** menandai bagian yang
+sedang ditahan penyangga memori. Penandanya digambar sebagai beberapa rentang,
+karena bagian yang dilompati tanpa ditonton memang tidak ada di perangkat.
+
+Mutu gambar turun sendiri satu tingkat kalau gambar tersendat lebih dari enam
+detik, dan tidak pernah naik sendiri: naik-turun otomatis membuat gambar
+berkedip dan item medianya terunduh ulang. Tersendat baru dihitung setelah
+gambar pertama tampil, karena pemuatan awal bukan tanda jaringan lemah.
+Pemakainya bisa mematikan perilaku ini di panel Setelan pemutar, dan menaikkan
+mutunya sendiri kapan saja lewat panel Mutu.
 
 Perilaku latar juga diatur: ExoPlayer memegang fokus audio sendiri sehingga ia
 menjeda saat ditelepon dan melanjut setelahnya, video dijeda saat aplikasi
@@ -753,12 +933,26 @@ Daftar Episode by.viu mendapat perlakuan yang sama. State gulirnya diangkat ke
 atas daftar. Kata kunci pencarian dan tahun yang ditutup sengaja tidak ikut
 diangkat: keduanya keadaan sekali pakai milik layarnya, bukan posisi baca.
 
+Selain posisi gulir itu, episode yang terakhir ditonton dinaikkan lagi ke layar
+begitu kembali dari pemutar (`viu/IndeksViu.kt` menghitung barisnya), persis
+seperti Arsip SBS: tahunnya dibuka dulu kalau sedang tertutup, barisnya
+diletakkan di tengah layar, dan kalau sudah mentok di dasar daftar ia dibiarkan
+supaya tidak terlempar keluar layar. Yang dinaikkan termasuk episode yang
+ditukar di dalam pemutar Viu, karena pemutarnya memberitahu halaman daftar lewat
+`onPindah`. Lompatannya juga sekali saja.
+
+Arsip SBS ikut memakai cara yang sama: state gulirnya diangkat ke `IsiSiap` lalu
+diteruskan lewat `SbsEpisodePage`, jadi kembali dari pemutarnya tidak melempar
+pemakai ke atas daftar.
+
 Posisi gulir bertahan selama aplikasi berjalan. Saklar "Posisi gulir" di
 Pengaturan, mati secara bawaan, menambah ingatan lintas tutup aplikasi: saat
-menyala, posisi Arsip Episode (offset piksel) dan Episode by.viu (baris dan
-geserannya) dibaca saat aplikasi dibuka dan ditulis lagi setelah gulir berhenti
-sesaat. Saat mati, kedua daftar mulai dari atas tiap aplikasi dibuka, sesuai
-bagian "Tempat terakhir".
+menyala, posisi Arsip Episode (offset piksel) serta Episode by.viu dan Arsip SBS
+(baris dan geserannya) dibaca saat aplikasi dibuka dan ditulis lagi setelah gulir
+berhenti sesaat. Karena daftar SBS berkelompok per tahun dan bertambah di ujung
+atas, posisi tersimpannya bisa meleset beberapa baris; yang penting pemakainya
+tidak dilempar jauh dari tempat terakhir. Saat saklar mati, ketiga daftar mulai
+dari atas tiap aplikasi dibuka, sesuai bagian "Tempat terakhir".
 
 ### Masuk Viu dan episode premium
 
@@ -949,6 +1143,10 @@ atas ridge 10.02:1, teks aksen di atas cyan 11.95:1, cyan gelap di atas foam
 5.77:1, foam di atas laut dalam 17.45:1, muted 7.02:1, coral 7.37:1, cyan ikon
 di atas hitam 16.75:1, foam pesan panel di atas ridge 11.69:1, muted judul dan
 teks kosong panel di atas ridge 4.70:1, cyan kaki panel di atas ridge 10.02:1.
+Penanda penyangga (`coral`) 7.37:1 di atas dasar bar, dan penanda simpanan
+(`kuning simpanan`) 13.00:1. Keduanya hanya terpaut 1.76:1 satu sama lain, jadi
+batasnya tidak diserahkan pada warna: kuning selalu berada di luar coral, dan
+pada perbatasannya diberi celah 1 dp sewarna dasar bar.
 
 Garis pemisah dan border (`ridge` di atas `hull` 1.26:1, `ridge terang` di
 atas `ridge` 1.29:1) memang di bawah 3:1 dan itu disengaja: ia hiasan, bukan

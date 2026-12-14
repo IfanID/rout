@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rout.app.runningman.R
@@ -55,6 +56,11 @@ private val KotakBentuk = RoundedCornerShape(10.dp)
  *
  * [label] dan [placeholder] diisi tiap pemanggil karena kalimatnya berbeda:
  * daftar Episode by.viu menyebut Viu, daftar Arsip Episode tidak.
+ *
+ * [side] adalah jarak samping kerangka halaman yang menampungnya, jadi kotak ini
+ * selalu segaris dengan baris daftar di atasnya: 16 dp di layar sempit, 24 dp di
+ * layar lebar. Latar kotaknya tetap dipasang selebar halaman, cuma isinya yang
+ * digeser sejauh itu.
  */
 @Composable
 internal fun KotakCari(
@@ -63,6 +69,7 @@ internal fun KotakCari(
     onKueriChange: (String) -> Unit,
     label: String,
     placeholder: String,
+    side: Dp = 16.dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -74,7 +81,7 @@ internal fun KotakCari(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.background)
-            .padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 12.dp),
+            .padding(start = side, top = 10.dp, end = side, bottom = 12.dp),
     ) {
         // Satu baris saja: status dua baris membuat tinggi kotak cari berubah
         // saat lebarnya bergeser, dan kotaknya terlihat melompat.
@@ -114,7 +121,12 @@ internal fun KotakCari(
                 if (kueri.isEmpty()) {
                     Text(
                         text = placeholder,
-                        modifier = Modifier.clearAndSetSemantics {},
+                        // Jarak tegak yang sama dengan isian di bawahnya supaya
+                        // baris pertamanya duduk sejajar dengan teks yang diketik;
+                        // tanpa itu placeholder-nya naik setinggi jarak itu.
+                        modifier = Modifier
+                            .clearAndSetSemantics {}
+                            .padding(vertical = 12.dp),
                         fontSize = 15.sp,
                         lineHeight = 21.sp,
                         color = colors.onSurfaceVariant,

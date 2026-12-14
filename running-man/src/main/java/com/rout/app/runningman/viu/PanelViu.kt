@@ -78,7 +78,7 @@ internal fun PanelViu(
             ) {
                 if (sebelum != null) {
                     SecondaryButton(
-                        text = stringResource(R.string.rm_tonton_sebelum, sebelum.nomor),
+                        text = stringResource(R.string.rm_tonton_sebelum, nomorTiga(sebelum.nomor)),
                         onClick = { onPilih(sebelum.nomor) },
                         iconRes = R.drawable.ic_arrow_left,
                     )
@@ -87,7 +87,7 @@ internal fun PanelViu(
                 }
                 if (sesudah != null) {
                     SecondaryButton(
-                        text = stringResource(R.string.rm_tonton_sesudah, sesudah.nomor),
+                        text = stringResource(R.string.rm_tonton_sesudah, nomorTiga(sesudah.nomor)),
                         onClick = { onPilih(sesudah.nomor) },
                         iconRes = R.drawable.ic_arrow_right,
                         iconAtEnd = true,

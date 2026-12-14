@@ -27,6 +27,7 @@ import com.rout.app.data.runningman.viu.EpisodeViu
 import com.rout.app.runningman.R
 import com.rout.app.runningman.ui.Badge
 import com.rout.app.runningman.ui.EpisodeTerakhirBadge
+import com.rout.app.runningman.ui.nomorTiga
 import com.rout.app.runningman.ui.sorot
 
 /**
@@ -78,7 +79,7 @@ internal fun ViuRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = sorot(
-                        teks = stringResource(R.string.rm_episode, episode.nomor),
+                        teks = stringResource(R.string.rm_episode, nomorTiga(episode.nomor)),
                         kueri = kueri,
                         warna = colors.primary,
                     ),
